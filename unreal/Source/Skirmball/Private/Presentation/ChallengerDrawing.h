@@ -12,8 +12,11 @@ public:
     FChallengerDrawing();
     ~FChallengerDrawing();
     bool Draw(int Seat, const float (&Channels)[32], UTexture2D& Target, FVector2D& BallSocket);
-    static constexpr int Side = 212;
-    static constexpr float PixelsPerMeter = 64.f;
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+    const TArray<uint8>* UploadedPixels(int Seat, float& SimulationTime) const;
+#endif
+    static constexpr int Side = 173;
+    static constexpr float PixelsPerMeter = 52.f;
 
 private:
     struct FUpload;
@@ -22,6 +25,10 @@ private:
         void* Worker = nullptr;
         bool bHasFrame = false;
         bool bLoadingStarted = false;
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+        float PaintedAt = -1.f;
+        const FUpload* LastUpload = nullptr;
+#endif
         TFuture<void*> Loading;
         TSharedPtr<FUpload, ESPMode::ThreadSafe> Uploads[3];
     };

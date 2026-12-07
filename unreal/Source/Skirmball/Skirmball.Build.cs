@@ -14,7 +14,7 @@ public class Skirmball : ModuleRules
         if (Target.Platform == UnrealTargetPlatform.Win64 && Target.Type != TargetType.Server)
         {
             string folder = Path.Combine(ModuleDirectory, "../../ThirdParty/ChallengerDrawing/Win64");
-            foreach (string library in new[] { "ChallengerDrawing.dll", "libSkiaSharp.dll" })
+            foreach (string library in new[] { "ChallengerDrawing.dll", "libSkiaSharp.dll", "StadiumShow.dll" })
             {
                 RuntimeDependencies.Add("$(TargetOutputDir)/SkirmballDrawing/" + library, Path.Combine(folder, library));
             }

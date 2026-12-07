@@ -4,6 +4,7 @@
 #include "../Network/MatchState.h"
 #include "../Presentation/ArenaHud.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
 #include "GameFramework/SpectatorPawn.h"
 
 AArenaGameMode::AArenaGameMode()
@@ -19,7 +20,16 @@ AArenaGameMode::AArenaGameMode()
 void AArenaGameMode::InitGame(const FString& MapName, const FString& Options, FString& Error)
 {
     Super::InitGame(MapName, Options, Error);
-    Match = Skirmball::FSportMatch(UGameplayStatics::GetIntOption(Options, TEXT("TeamSize"), 2));
+    const int DefaultSize = UGameplayStatics::GetIntOption(Options, TEXT("TeamSize"), 2);
+    Match = Skirmball::FSportMatch(UGameplayStatics::GetIntOption(Options, TEXT("HomeSize"), DefaultSize),
+        UGameplayStatics::GetIntOption(Options, TEXT("AwaySize"), DefaultSize));
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+    bCircleReview = FParse::Param(FCommandLine::Get(),TEXT("SkirmballCircleReview")) && GetNetMode()==NM_Standalone;
+    if (bCircleReview) { Match.EnableFleet(false); }
+#endif
+#if UE_SERVER && !UE_BUILD_SHIPPING
+    bMeasureTicks = FParse::Param(FCommandLine::Get(),TEXT("SkirmballTickProbe"));
+#endif
     Match.Reinforce(UGameplayStatics::HasOption(Options, TEXT("Reinforced")));
     if (UGameplayStatics::HasOption(Options, TEXT("Pressure"))) { Match.PreparePressure(); }
 }
@@ -32,11 +42,12 @@ FString AArenaGameMode::InitNewPlayer(APlayerController* NewPlayer, const FUniqu
     const FString Desired = UGameplayStatics::ParseOption(Options, TEXT("SkirmTeam"));
     if (!Desired.IsEmpty() && Desired != TEXT("0") && Desired != TEXT("1")) { return TEXT("Équipe inconnue."); }
     const int Preferred = Desired.IsEmpty() ? -1 : FCString::Atoi(*Desired);
-    const int Size = Match.NumPlayers() / 2;
     auto* Controller = CastChecked<AMatchController>(NewPlayer);
-    for (int I = 0; I < Match.NumPlayers(); ++I)
+    for (int I = 0; I < Skirmball::FSportMatch::MaxPlayers; ++I)
     {
-        const int Team = I % 2, Seat = Team * Size + I / 2;
+        const int Team = I % 2, Slot = I / 2;
+        if (Slot >= Match.TeamCount(Team)) { continue; }
+        const int Seat = Match.TeamStart(Team) + Slot;
         if ((Preferred == -1 || Preferred == Team) && !Controllers[Seat].IsValid())
         {
             Controllers[Seat] = Controller;
@@ -51,10 +62,9 @@ FString AArenaGameMode::InitNewPlayer(APlayerController* NewPlayer, const FUniqu
 bool AArenaGameMode::SelectOfflineTeam(AMatchController& Controller, int Team)
 {
     if (GetNetMode() != NM_Standalone || Team < 0 || Team > 1 || Controller.GetSeat() < 0) { return false; }
-    const int Size = Match.NumPlayers() / 2;
     const int OldSeat = Controller.GetSeat();
-    if (OldSeat / Size == Team) { return true; }
-    for (int Seat = Team * Size; Seat < (Team + 1) * Size; ++Seat)
+    if (Match.Player(OldSeat).Team == Team) { return true; }
+    for (int Seat = Match.TeamStart(Team); Seat < Match.TeamStart(Team) + Match.TeamCount(Team); ++Seat)
     {
         if (Controllers[Seat].IsValid()) { continue; }
         Controllers[OldSeat].Reset();
@@ -63,6 +73,25 @@ bool AArenaGameMode::SelectOfflineTeam(AMatchController& Controller, int Team)
         return true;
     }
     return false;
+}
+
+bool AArenaGameMode::SampleLocalChallenger(int Seat, Skirmball::FChallengerPose& Pose, float& MatchSeconds) const
+{
+    if (Seat<0 || Seat>=Match.NumPlayers()) { return false; }
+    const auto& Body=Match.Player(Seat);
+    const auto Latest=Skirmball::FChallengerPose::Read(Body);
+    const float Alpha=FMath::Clamp(float(Accumulator*60.),0.f,1.f);
+    MatchSeconds=(FMath::Max(0.,double(Match.Tick())-1.)+Alpha)/60.;
+    if (!Body.bHasPosePair || !Body.Health || Body.bInLocker || Match.IsFinished())
+    {
+        Pose=Latest;
+    }
+    else
+    {
+        Pose=Alpha<.5f ? Skirmball::FChallengerPose::Sample(Body.StartPose,Body.HalfPose,Alpha*2.f)
+            : Skirmball::FChallengerPose::Sample(Body.HalfPose,Latest,(Alpha-.5f)*2.f);
+    }
+    return true;
 }
 
 void AArenaGameMode::Logout(AController* Exiting)
@@ -77,6 +106,10 @@ void AArenaGameMode::Logout(AController* Exiting)
 void AArenaGameMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+#if UE_SERVER && !UE_BUILD_SHIPPING
+    const double StartedAt = bMeasureTicks ? FPlatformTime::Seconds() : 0.;
+    const uint32 Before = Match.Tick();
+#endif
     Accumulator += DeltaSeconds;
     while (Accumulator + 1.e-9 >= 1.0 / 60.0)
     {
@@ -93,7 +126,29 @@ void AArenaGameMode::Tick(float DeltaSeconds)
                 Commands[S] = {{Input.X / 127.f, Input.Y / 127.f}, {Input.AimX / 127.f, Input.AimY / 127.f}, Input.Held, Input.Pressed, Input.Released, Input.Receiver, Input.Focus};
             }
         }
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+        if (bCircleReview)
+        {
+            Commands = {};
+            const float Phase = Match.Tick() * (.8f/60.f);
+            Commands[0].Move = {FMath::Cos(Phase), FMath::Sin(Phase)};
+            HumanSeats = 0xff;
+        }
+#endif
         Match.Step(Commands, HumanSeats);
+        if (GetNetMode() != NM_Standalone)
+        {
+            for (int Seat=0; Seat<Match.NumPlayers(); ++Seat)
+            {
+                if (auto* C=Controllers[Seat].Get())
+                {
+                    C->CaptureCorrection(Match.Tick(),Match.Player(Seat),Match.Ball().Carrier==Seat,Match.IsFinished());
+                }
+            }
+        }
         if (auto* State = GetGameState<AMatchState>()) { State->Capture(Match); }
     }
+#if UE_SERVER && !UE_BUILD_SHIPPING
+    if (bMeasureTicks) { Timing.Record(Before, Match.Tick(), StartedAt); }
+#endif
 }

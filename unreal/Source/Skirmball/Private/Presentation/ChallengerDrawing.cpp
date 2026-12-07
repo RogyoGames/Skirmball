@@ -79,6 +79,10 @@ bool FChallengerDrawing::Draw(int Seat, const float (&Channels)[32], UTexture2D&
             if (Slot->Busy.Exchange(true)) { continue; }
             Instance.bHasFrame = true;
             FMemory::Memcpy(Slot->Pixels.GetData(), Pixels, Slot->Pixels.Num());
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+            Instance.PaintedAt = Sockets[7];
+            Instance.LastUpload = Slot.Get();
+#endif
             Target.UpdateTextureRegions(0, 1, &Slot->Region, Side * 4, 4, Slot->Pixels.GetData(),
                 [KeepAlive = Slot](uint8*, const FUpdateTextureRegion2D*) { KeepAlive->Busy.Store(false); });
             break;
@@ -86,3 +90,12 @@ bool FChallengerDrawing::Draw(int Seat, const float (&Channels)[32], UTexture2D&
     }
     return Instance.bHasFrame;
 }
+
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+const TArray<uint8>* FChallengerDrawing::UploadedPixels(int Seat, float& SimulationTime) const
+{
+    const FInstance& Instance = Instances[Seat];
+    SimulationTime = Instance.PaintedAt;
+    return Instance.LastUpload ? &Instance.LastUpload->Pixels : nullptr;
+}
+#endif

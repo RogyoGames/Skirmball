@@ -1,11 +1,12 @@
 #include "SportCourt.h"
 #include <iterator>
+#include <limits>
 
 namespace Skirmball
 {
 namespace
 {
-struct FBarrier { FPoint Start; FPoint End; float Radius; };
+struct FBarrier { FPoint Points[15]; float Stations[15]; float Radius; FPoint Min, Max; };
 #include "CourtData.inl"
 
 FPoint PushBox(FPoint Point, FPoint Center, FPoint HalfSize, float Radius)
@@ -31,22 +32,50 @@ FPoint FSportCourt::Clip(FPoint Point, float Radius)
 FPoint FSportCourt::Constrain(FPoint Point, float Radius)
 {
     Point = Clip(Point, Radius);
-    for (const FBarrier& Barrier : Barriers)
+    for (int I = 0; I < WallCount(); ++I)
     {
-        const FPoint Segment = Barrier.End - Barrier.Start;
-        const float Fraction = std::clamp((Point - Barrier.Start).Dot(Segment) / std::max(.000001f, Segment.LengthSquared()), 0.f, 1.f);
-        const FPoint Nearest = Barrier.Start + Segment * Fraction;
-        const FPoint Delta = Point - Nearest;
-        const float Minimum = Radius + Barrier.Radius;
-        if (Delta.LengthSquared() < Minimum * Minimum)
-        {
-            const FPoint Unit = Delta.LengthSquared() < .000001f ? FPoint{1, 0} : Delta * (1.f / std::sqrt(Delta.LengthSquared()));
-            Point = Nearest + Unit * Minimum;
-        }
+        const auto& B = Barriers[I];
+        if (Point.X < B.Min.X-Radius || Point.X > B.Max.X+Radius || Point.Y < B.Min.Y-Radius || Point.Y > B.Max.Y+Radius) { continue; }
+        FPoint Nearest; float Station;
+        const float Distance = NearestWall(I,Point,Nearest,Station);
+        if (Distance >= B.Radius+Radius) { continue; }
+        const FPoint Normal = Distance*Distance > .00001f ? (Point-Nearest)*(1.f/Distance) : FPoint{1,0};
+        Point = Nearest + Normal*(B.Radius+Radius);
     }
     for (FPoint Station : Stations) { Point = PushBox(Point, Station, {1.1f, 1.1f}, Radius); }
     for (float Side : {-1.f, 1.f}) { Point = PushBox(Point, {Side * 33.08f, 0}, {1.08f, 3.5f}, Radius); }
     return Clip(Point, Radius);
+}
+
+int FSportCourt::WallCount() { return static_cast<int>(std::size(Barriers)); }
+float FSportCourt::WallRadius(int Wall) { return Barriers[Wall].Radius; }
+float FSportCourt::WallLength(int Wall) { return Barriers[Wall].Stations[14]; }
+
+float FSportCourt::NearestWall(int Wall, FPoint Position, FPoint& Nearest, float& Station)
+{
+    const auto& B = Barriers[Wall];
+    float Best = std::numeric_limits<float>::max();
+    for (int I=1; I<15; ++I)
+    {
+        const FPoint Segment = B.Points[I]-B.Points[I-1];
+        const float T = std::clamp((Position-B.Points[I-1]).Dot(Segment)/std::max(.000001f,Segment.LengthSquared()),0.f,1.f);
+        const FPoint Sample = B.Points[I-1]+Segment*T;
+        const float Squared = (Position-Sample).LengthSquared();
+        if (Squared >= Best) { continue; }
+        Best = Squared; Nearest = Sample;
+        Station = B.Stations[I-1]+std::sqrt((Sample-B.Points[I-1]).LengthSquared());
+    }
+    return std::sqrt(Best);
+}
+
+FPoint FSportCourt::WallAt(int Wall, float Station, FPoint& Tangent)
+{
+    const auto& B = Barriers[Wall];
+    int I = 1;
+    while (I<14 && Station>B.Stations[I]) { ++I; }
+    const FPoint Segment = B.Points[I]-B.Points[I-1];
+    Tangent = Segment*(1.f/std::sqrt(Segment.LengthSquared()));
+    return B.Points[I-1]+Tangent*(std::clamp(Station,B.Stations[I-1],B.Stations[I])-B.Stations[I-1]);
 }
 
 FPoint FSportCourt::Gate(int Index) { return Gates[std::clamp(Index, 0, 5)]; }

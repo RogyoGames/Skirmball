@@ -22,7 +22,7 @@ bool FLoadout::Buy(ECapacity Offer)
 FPoint FLockerRoom::Station(int Index) const
 {
     const int Owner = Index / 2;
-    const float Y = Size == 2 ? .45f : Owner < 2 ? .28f : .73f;
+    const float Y = Size <= 2 ? .45f : Owner < 2 ? .28f : .73f;
     return {(Owner % 2 == 0 ? -1.f : 1.f) * (Width() / 2.f - 1.71f),
             Height() * (.5f - Y) - (Index % 2 - .5f) * 2.385f};
 }

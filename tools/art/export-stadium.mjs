@@ -31,7 +31,7 @@ async function bake(){
  const resin=await read('./resin-floor.svg');
  svg.querySelector('#stadium-resin').setAttribute('href','data:image/svg+xml;charset=utf-8,'+encodeURIComponent(resin));
  const lift=art.kickoffMount.ball.cloneNode(true),pad=art.kickoffMount.rising.closest('[aria-label]').cloneNode(true);
- art.handles.remove();art.kickoffMount.ball.remove();art.kickoffMount.rising.remove();
+ art.handles.remove();art.kickoffMount.ball.remove();svg.querySelector('[aria-label="Trappe d’engagement"]').remove();
  svg.querySelectorAll('foreignObject').forEach(n=>n.remove());
  const ns='http://www.w3.org/2000/svg',style=document.createElementNS(ns,'style');
  style.textContent='.apron-slabs{filter:brightness(.7)}.floor-neon,.gate-emission{opacity:0}';svg.append(style);
@@ -61,11 +61,11 @@ async function bake(){
   pictures['Door'+i]=atlas.toDataURL();
   doors.push({x:gate.x/9,y:-gate.y/9,angle:-gate.a,team:gate.kind==='robot'?-1:Number(gate.team==='b')});
  }
- const kick=canvas(8*96,4*96),kc=kick.getContext('2d');const under=pad.querySelector('[data-carriage] use:last-child');
+ const kickPixels=256,kick=canvas(8*kickPixels,4*kickPixels),kc=kick.getContext('2d');const under=pad.querySelector('[data-carriage] use:last-child');
  for(let i=0;i<32;i++){const t=i/31,opening=Math.min(1,t/.29,(1-t)/.34),u=Math.min(1,t/.54);
  for(const leaf of pad.querySelectorAll('[data-leaf]'))leaf.setAttribute('transform','translate(0 '+(Number(leaf.dataset.leaf)*15*opening)+')');
  under?.setAttribute('opacity',t<.54?1:0);under?.setAttribute('transform','scale('+(.66+.34*u)+')');lift.setAttribute('opacity',t>=.54?1:0);
- const src=wrap('-18 -18 36 36',96,96,defs+xml(pad)+xml(lift));kc.drawImage(await pic(src),(i%8)*96,Math.floor(i/8)*96);}
+ const src=wrap('-18 -18 36 36',kickPixels,kickPixels,defs+xml(pad)+xml(lift));kc.drawImage(await pic(src),(i%8)*kickPixels,Math.floor(i/8)*kickPixels);}
  pictures.Kickoff=kick.toDataURL();
  const fieldHatch=art.hatch.cloneNode(true),hatchPixels=256,hatchSheet=canvas(8*hatchPixels,2*hatchPixels),hatchContext=hatchSheet.getContext('2d');
  for(let i=0;i<16;i++){

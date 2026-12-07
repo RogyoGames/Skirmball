@@ -25,11 +25,12 @@ class FLockerRoom
 {
 public:
     explicit FLockerRoom(int TeamSize = 2) : Size(TeamSize) {}
-    float Width() const { return Size == 2 ? 15.84f : 22.5f; }
-    float Height() const { return Size == 2 ? 12.33f : 15.975f; }
+    float Width() const { return Size <= 2 ? 15.84f : 22.5f; }
+    float Height() const { return Size <= 2 ? 12.33f : 15.975f; }
     FPoint Walk(FPoint Position) const;
     FPoint Station(int Index) const;
     bool Buy(int Owner, FPoint Position, FLoadout& Kit);
+    uint8_t SoldMask() const { return Sold; }
     void Refresh() { ++Rotation; Sold = 0; }
 private:
     int Size;

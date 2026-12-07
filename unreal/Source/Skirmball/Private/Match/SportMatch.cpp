@@ -15,9 +15,11 @@ FPoint Direction(FPoint Delta, FPoint Fallback)
 float AttackSign(int Team) { return Team == 0 ? 1.f : -1.f; }
 }
 
-FSportMatch::FSportMatch(int TeamSize) : PlayerCount(TeamSize == 4 ? 8 : 4)
+FSportMatch::FSportMatch(int TeamSize) : FSportMatch(TeamSize, TeamSize) {}
+
+FSportMatch::FSportMatch(int Home, int Away) : HomeSize(std::clamp(Home, 1, 4)), PlayerCount(HomeSize + std::clamp(Away, 1, 4))
 {
-    Rooms = {FLockerRoom(PlayerCount / 2), FLockerRoom(PlayerCount / 2)};
+    Rooms = {FLockerRoom(TeamCount(0)), FLockerRoom(TeamCount(1))};
     Kickoff();
 }
 
@@ -25,18 +27,17 @@ void FSportMatch::Kickoff()
 {
     MatchBall = {};
     ShotCount = 0;
-    const int TeamSize = PlayerCount / 2;
     for (int I = 0; I < PlayerCount; ++I)
     {
-        const int Team = I / TeamSize;
-        const int Number = I % TeamSize;
+        const int Team = I < HomeSize ? 0 : 1;
+        const int Number = I - TeamStart(Team);
         const float Side = -AttackSign(Team);
         auto& Player = Players[I];
         const auto Equipment = Player.Kit;
         Player = {};
         Player.Kit = Equipment;
         Player.Team = Team;
-        Player.Facing = {-Side, 0};
+        Player.Facing = Player.Sight = {-Side, 0};
         Player.Position = {Side * 32.f * (Number == 0 ? .23f : Number == 1 ? .46f : .66f),
             Side * (Number % 2 == 0 ? 1.f : -1.f) * (2.6f + Number * 1.35f)};
         Player.Previous = Player.Position;
@@ -72,44 +73,6 @@ FSeatCommand FSportMatch::BotCommand(int Index) const
     return Result;
 }
 
-void FSportMatch::AdvanceMovement(FChallenger& Player, const FSeatCommand& Command)
-{
-    Player.Previous = Player.Position;
-    Player.DashCooldown = std::max(0.f, Player.DashCooldown - FSportMatch::StepSeconds);
-    Player.ShotCooldown = std::max(0.f, Player.ShotCooldown - FSportMatch::StepSeconds);
-    const FPoint Move = Command.Move.Limited();
-    Player.DashWindow = std::max(0.f, Player.DashWindow - FSportMatch::StepSeconds);
-    if (Player.DashWindow <= 0.f) { Player.DashChain = 0; }
-    if ((Command.Pressed & Dash) && Player.DashCooldown <= 0.f && Player.DashChain < 3)
-    {
-        Player.DashDirection = Direction(Move, Player.Facing);
-        Player.DashSeconds = .235f;
-        Player.DashCooldown = .215f;
-        Player.DashWindow = .59f;
-        Player.DashTravel = 0;
-        Player.DashContacts = 0;
-        ++Player.DashChain;
-    }
-    Player.bAdvancedByDash = Player.DashSeconds > 0;
-    if (Player.bAdvancedByDash)
-    {
-        const float Duration = std::min(Player.DashSeconds, FSportMatch::StepSeconds);
-        Player.Facing = Player.DashDirection;
-        Player.Position = FSportCourt::Constrain(Player.Position + Player.DashDirection * (17.8f * Duration), .49f);
-        Player.DashTravel += std::sqrt((Player.Position - Player.Previous).LengthSquared());
-        Player.DashSeconds = std::max(0.f, Player.DashSeconds - FSportMatch::StepSeconds);
-    }
-    else
-    {
-        Player.Facing = Direction(Command.Aim, Direction(Move, Player.Facing));
-        const float Rate = Move.LengthSquared() > .86f * .86f ? 6.1f : 3.85f;
-        const FPoint Desired = Move * (Rate * (Player.BoostSeconds > 0.f ? 1.65f : 1.f));
-        Player.Velocity = Player.Velocity + (Desired - Player.Velocity) * (1.f - std::exp(-17.f * FSportMatch::StepSeconds));
-        Player.Position = FSportCourt::Constrain(Player.Position + Player.Velocity * FSportMatch::StepSeconds, .49f);
-    }
-    Player.Velocity = (Player.Position - Player.Previous) * (1.f / FSportMatch::StepSeconds);
-}
-
 void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command)
 {
     auto& Player = Players[Index];
@@ -122,8 +85,8 @@ void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command)
     const int Selector = std::clamp<int>(Command.Receiver, -1, 1);
     if (Selector != 0 && Selector != Player.PreviousSelector)
     {
-        const int Size = PlayerCount / 2;
-        const int Base = Player.Team * Size;
+        const int Size = TeamCount(Player.Team);
+        const int Base = TeamStart(Player.Team);
         int Current = Player.Receiver >= 0 ? Player.Receiver - Base : Index - Base;
         for (int I = 0; I < Size; ++I)
         {
@@ -136,7 +99,11 @@ void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command)
     if (Command.Pressed & CycleLeft) { Player.Kit.Cycle(-1); }
     if (Command.Pressed & CycleRight) { Player.Kit.Cycle(1); }
     if (VisitLocker(Index, Command)) { return; }
-    AdvanceMovement(Player, Command);
+    Player.ShotCooldown = std::max(0.f,Player.ShotCooldown-StepSeconds);
+    Player.bGuard = MatchBall.Carrier != Index && (Command.Held & Through) && MatchBall.Thrower != Index;
+    if (Player.bGuard && MatchBall.Carrier >= 0 && Players[MatchBall.Carrier].Team != Player.Team)
+        { Player.Sight = Direction(Players[MatchBall.Carrier].Position-Player.Position,Player.Sight); }
+    AdvanceMovement(Player, Command, MatchBall.Carrier == Index, Players.data(), PlayerCount);
     if ((Command.Held & EAction::Fire) && Player.ShotCooldown == 0.f && ShotCount < MaxShots)
     {
         Player.WeaponTick = TickNumber;
@@ -214,7 +181,8 @@ void FSportMatch::ReleaseBall(int Carrier, uint8_t Kind)
         }
         Speed = (350.f + 760.f * Power) * .045f;
     }
-    else if (Kind == Shot || Kind == Clear)
+    else if (Kind == Clear) { Distance = (175.f + 305.f * Power) * .045f; Speed = 525.f * .045f; }
+    else if (Kind == Shot)
     {
         Distance = (240.f + 330.f * Power) * .045f;
         Speed = (435.f + 1025.f * Power) * .045f;
@@ -225,7 +193,16 @@ void FSportMatch::ReleaseBall(int Carrier, uint8_t Kind)
     Thrower.GesturePower = static_cast<uint8_t>(Power * 255.f);
     Thrower.ThrowDirection = Ray;
     Ball.Velocity = Ray * Speed;
-    Ball.FlightSeconds = Distance / Speed;
+    Ball.FlightDuration = std::max(StepSeconds, Distance / Speed);
+    Ball.FlightSeconds = Ball.FlightDuration;
+    Ball.FlightAge = 0;
+    Ball.Height = 0;
+    Ball.FlightKind = Kind;
+    const float DistanceFactor = Kind == Through ? .063f : Kind == Pass ? .032f : .015f;
+    const float Gravity = (Kind == Through ? 248.f : Kind == Shot ? 140.f : 195.f) * .045f;
+    const float Rise = Kind == Clear ? std::min((17.f + 45.f * Power) * .045f, .17f * Distance) :
+        std::min(Distance * .095f, std::min(1.35f, std::max(Distance * DistanceFactor, Ball.FlightDuration * Ball.FlightDuration * Gravity / 8.f)));
+    Ball.Peak = Rise * 1.65f;
     Ball.Thrower = Carrier;
     Ball.Carrier = -1;
     Ball.Charge = 0;
@@ -275,26 +252,46 @@ void FSportMatch::AdvanceBall(const std::array<FSeatCommand, MaxPlayers>& Input)
     const FPoint Start = Ball.Position;
     const float Seconds = std::min(StepSeconds, Ball.FlightSeconds);
     const FPoint End = Start + Ball.Velocity * Seconds;
+    const float OldZ = Ball.Height;
+    Ball.FlightAge += StepSeconds;
+    const float T = Ball.FlightDuration > 0 ? std::clamp(Ball.FlightAge / Ball.FlightDuration,0.f,1.f) : 1.f;
+    Ball.Height = 4.f * Ball.Peak * T * (1.f - T);
+    float MinT = 0.f, MaxT = 1.f;
+    if (Ball.FlightKind == Clear)
+    {
+        constexpr float Reach = .81f;
+        if (OldZ > Reach && Ball.Height > Reach) { MinT = 2.f; }
+        else if (OldZ > Reach) { MinT = (OldZ - Reach) / (OldZ - Ball.Height); }
+        else if (Ball.Height > Reach) { MaxT = (Reach - OldZ) / (Ball.Height - OldZ); }
+    }
     float Earliest = 2.f;
     int Catcher = -1;
     for (int I = 0; I < PlayerCount; ++I)
     {
         float At;
-        if (Players[I].Health && !Players[I].bInLocker && !(Ball.Thrower == I && Ball.FlightSeconds > 0.f) &&
-            FirstContact(Start, End, Players[I].Previous, Players[I].Position, .62f, At) && At < Earliest)
+        const auto& P = Players[I];
+        if (!P.Health || P.bInLocker || (Ball.Thrower == I && Ball.FlightAge < .19f) || MinT > MaxT) { continue; }
+        const FPoint Motion = P.Position - P.Previous;
+        if (FirstContact(Start+(End-Start)*MinT, Start+(End-Start)*MaxT,
+            P.Previous+Motion*MinT, P.Previous+Motion*MaxT, .855f, At))
         {
-            Earliest = At;
-            Catcher = I;
+            At = MinT + At * (MaxT-MinT);
+            if (At < Earliest) { Earliest = At; Catcher = I; }
         }
     }
-    if (std::abs(End.X) >= 32.f && std::abs(Start.X) < 32.f && End.X != Start.X)
+    constexpr float ScoringPlane = 32.f + .37f;
+    if (std::abs(End.X) >= ScoringPlane && std::abs(Start.X) <= ScoringPlane && End.X != Start.X)
     {
-        const float GoalTime = (std::copysign(32.f, End.X) - Start.X) / (End.X - Start.X);
+        const float GoalTime = (std::copysign(ScoringPlane, End.X) - Start.X) / (End.X - Start.X);
         const float GoalY = Start.Y + (End.Y - Start.Y) * GoalTime;
-        if (std::abs(GoalY) <= 3.5f && GoalTime <= Earliest)
+        if (std::abs(GoalY) < 3.5f-.37f && Ball.Height < 2.8f && GoalTime <= Earliest)
         {
-            ++Scores[End.X > 0.f ? 0 : 1];
-            Kickoff();
+            LastScorer = End.X > 0.f ? 0 : 1;
+            ++Scores[LastScorer];
+            LastGoal = TickNumber;
+            ImpactY = GoalY;
+            Ball.Position = Start + (End-Start)*GoalTime;
+            Ball.Velocity = {}; Ball.FlightSeconds = 0; Ball.Height = 0;
             return;
         }
     }
@@ -366,7 +363,7 @@ bool FSportMatch::VisitLocker(int Seat, const FSeatCommand& Command)
     if (Player.bInLocker)
     {
         Player.Position = Room.Walk(Player.Position + Command.Move.Limited() * (5.f * StepSeconds));
-        if (Command.Pressed & Pass) { Room.Buy(Seat % (PlayerCount / 2), Player.Position, Player.Kit); }
+        if (Command.Pressed & Pass) { Room.Buy(Seat - TeamStart(Player.Team), Player.Position, Player.Kit); }
         if (Player.RoomDelay <= 0.f && std::abs(Player.Position.X) < 1.3f &&
             Player.Position.Y < -.5f * Room.Height() + .85f && Command.Move.Y < -.2f)
         {
@@ -412,8 +409,10 @@ void FSportMatch::Step(const std::array<FSeatCommand, MaxPlayers>& Input, uint8_
     }
     AdvanceShots();
     AdvanceWarnings();
-    Robots.Step(*this);
+    if (bFleetEnabled) { Robots.Step(*this); }
     if (TickNumber % 1800 == 0) { for (auto& Room : Rooms) { Room.Refresh(); } }
+    if (LastScorer >= 0 && TickNumber-LastGoal < 195) { return; }
+    if (LastScorer >= 0 && TickNumber-LastGoal == 195) { MatchBall = {}; }
     AdvanceBall(Commands);
 }
 }

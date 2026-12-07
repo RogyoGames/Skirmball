@@ -1,6 +1,8 @@
 #pragma once
 
 #include "GameFramework/PlayerController.h"
+#include "OwnerMovement.h"
+#include "../Match/ChallengerPose.h"
 #include "MatchController.generated.h"
 
 USTRUCT()
@@ -32,13 +34,16 @@ public:
     void AssignSeat(int NewSeat) { Seat = NewSeat; }
     int GetSeat() const { return Seat; }
     FSeatSample Consume();
-    FVector2D PredictedPosition(const struct FMatchFrame& Frame) const;
+    void CaptureCorrection(uint32 Tick, const Skirmball::FChallenger& Body, bool HasBall, bool Finished);
+    bool PredictLocalPose(Skirmball::FChallengerPose& Pose) const;
     uint32 GetAcknowledged() const { return Acknowledged; }
 
 private:
     UFUNCTION(Server, Unreliable) void ServerCommands(const TArray<FSeatSample>& Samples);
     UPROPERTY(Replicated) int8 Seat = -1;
-    UPROPERTY(Replicated) uint32 Acknowledged = 0;
+    UPROPERTY(ReplicatedUsing=OnRep_Correction) FOwnerMovement Correction;
+    UFUNCTION() void OnRep_Correction();
+    uint32 Acknowledged = 0;
     TArray<FSeatSample> History;
     TArray<FSeatSample> Pending;
     FSeatSample Continuous;

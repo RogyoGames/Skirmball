@@ -7,9 +7,12 @@ stage="$HOME/.cache/skirmball-build/server-project"
 config="${1:-Development}"
 case "$config" in Development|Shipping) ;; *) echo "Unsupported configuration" >&2; exit 2 ;; esac
 test -x "$engine_root/Engine/Build/BatchFiles/Linux/Build.sh"
+installed="${UE_INSTALLED_BUILD_VERSION:-/mnt/c/Program Files/Epic Games/UE_5.8/Engine/Build/Build.version}"
+python3 -B "$project_root/tools/stamp-engine-release.py" "$engine_root" "$installed"
 mkdir -p "$stage/Source" "$stage/Config"
-rsync -a "$project_root/unreal/Source/" "$stage/Source/"
-rsync -a "$project_root/unreal/Config/" "$stage/Config/"
+# Changed inputs must be newer than their Linux objects even if an earlier engine build took an hour.
+rsync -rc "$project_root/unreal/Source/" "$stage/Source/"
+rsync -rc "$project_root/unreal/Config/" "$stage/Config/"
 cp "$project_root/unreal/Skirmball.uproject" "$stage/"
 cd "$engine_root"
 Engine/Build/BatchFiles/BuildUBT.sh

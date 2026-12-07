@@ -1,6 +1,7 @@
 #include "MatchState.h"
 
 #include "../Match/SportMatch.h"
+#include "../Match/SportCourt.h"
 #include "Net/UnrealNetwork.h"
 
 namespace
@@ -20,9 +21,21 @@ AMatchState::AMatchState()
 void AMatchState::Capture(const Skirmball::FSportMatch& Match)
 {
     Frame.Tick = Match.Tick();
+    Frame.HomeSize = Match.TeamCount(0);
     Frame.Home = Match.Score(0);
     Frame.Away = Match.Score(1);
     Frame.Carrier = Match.Ball().Carrier;
+    Frame.BallHeight = FMath::RoundToInt(Match.Ball().Height*100.f);
+    const auto& Ball = Match.Ball();
+    Frame.BallFlight = Ball.FlightSeconds > 0 ? Ball.FlightKind : 0;
+    Frame.BallLaunchTick = Frame.BallFlight ? static_cast<uint16>(Match.Tick()-FMath::RoundToInt(Ball.FlightAge*60.f)) : 0;
+    Frame.BallBearing = Ball.Velocity.LengthSquared()>.04f ?
+        FMath::RoundToInt(FMath::RadiansToDegrees(FMath::Atan2(Ball.Velocity.Y,Ball.Velocity.X))*100.f) : 1700;
+    Frame.LastScorer = Match.Scorer();
+    Frame.LastGoal = Match.GoalTick();
+    Frame.GoalY = FMath::RoundToInt(Match.GoalHeightOnCourt()*100.f);
+    Frame.GateMask = 0;
+    Frame.SoldHome = Match.Room(0).SoldMask(); Frame.SoldAway = Match.Room(1).SoldMask();
     Frame.Ball = Centimeters(Match.Ball().Position);
     Frame.Players.SetNum(Match.NumPlayers());
     Frame.Velocities.SetNum(Match.NumPlayers());
@@ -38,6 +51,10 @@ void AMatchState::Capture(const Skirmball::FSportMatch& Match)
         Frame.Players[I] = Centimeters(Match.Player(I).Position);
         const auto& Player = Match.Player(I);
         auto& Gesture = Frame.Gestures[I];
+        Gesture.MoveX = FMath::RoundToInt(FMath::Clamp(Player.LastMove.X, -1.f,1.f)*127.f);
+        Gesture.MoveY = FMath::RoundToInt(FMath::Clamp(Player.LastMove.Y, -1.f,1.f)*127.f);
+        Gesture.Sight = FMath::RoundToInt(FMath::Atan2(Player.Sight.Y,Player.Sight.X)*10000.f);
+        Gesture.DashAge = FMath::RoundToInt(FMath::Clamp(Player.DashTravel/19.f,0.f,1.f)*255.f);
         Gesture.LastThrow = static_cast<uint16>(Player.GestureTick);
         Gesture.LastShot = static_cast<uint16>(Player.WeaponTick);
         Gesture.Kind = Match.Tick() - Player.GestureTick < 120 ? Player.Gesture : 0;
@@ -45,17 +62,20 @@ void AMatchState::Capture(const Skirmball::FSportMatch& Match)
         Gesture.Direction = static_cast<uint8>(FMath::RoundToInt(FMath::Atan2(Player.ThrowDirection.Y, Player.ThrowDirection.X) * (256.f/(2.f*PI))));
         Gesture.Effects = (Player.Focus > 33 ? 1 : 0) | (Player.ShieldSeconds > 0 ? 2 : 0) | (Player.BoostSeconds > 0 ? 4 : 0)
             | (Player.WeaponTick && Match.Tick() - Player.WeaponTick < 90 ? 8 : 0);
+        if (Player.RoomDelay > 0 || (!Player.bInLocker && (Player.Position - Skirmball::FSportCourt::Gate(4 + Player.Team)).LengthSquared() < 12.f))
+            { Frame.GateMask |= 1u << (4 + Player.Team); }
         Frame.Status[I] = Player.Health;
         Frame.Equipment[I] = static_cast<uint8>(Player.Kit.Active());
         Frame.Velocities[I] = Centimeters(Player.Velocity);
         Frame.Heading[I] = FMath::RoundToInt(FMath::Atan2(Player.Facing.Y, Player.Facing.X) * 10000.f);
-        Frame.Pose[I] = (Player.bAdvancedByDash ? 1 : 0) | (Player.Velocity.LengthSquared() > .2f ? 2 : 0) | (Player.bInLocker ? 4 : 0);
+        Frame.Pose[I] = (Player.DashSeconds > 0.f ? 1 : 0) | (Player.Velocity.LengthSquared() > .2f ? 2 : 0) | (Player.bInLocker ? 4 : 0) | (Player.Cover >= 0 && !Player.bPeeking ? 8 : 0) | (Player.bGuard ? 16 : 0);
     }
     Frame.Robots.SetNum(Match.Fleet().Count());
     Frame.RobotViews.SetNum(Match.Fleet().Count());
     for (int I = 0; I < Match.Fleet().Count(); ++I)
     {
         const auto& Robot = Match.Fleet().Unit(I);
+        if ((Robot.Position - Skirmball::FSportCourt::Gate(Robot.Gate)).LengthSquared() < 16.f) { Frame.GateMask |= 1u << Robot.Gate; }
         Frame.Robots[I] = Centimeters(Robot.Position);
         auto& View = Frame.RobotViews[I];
         View.Role = static_cast<uint8>(Robot.Role);

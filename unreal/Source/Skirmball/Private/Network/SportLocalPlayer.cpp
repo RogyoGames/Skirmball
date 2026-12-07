@@ -16,6 +16,10 @@ FString USportLocalPlayer::GetGameLoginOptions() const
     }
 #endif
     FString Options = Super::GetGameLoginOptions();
-    if (Team == 0 || Team == 1) { Options += FString::Printf(TEXT("?SkirmTeam=%d"), Team); }
+    if (Team == 0 || Team == 1)
+    {
+        if (!Options.IsEmpty()) { Options += TEXT("?"); }
+        Options += FString::Printf(TEXT("SkirmTeam=%d"), Team);
+    }
     return Options;
 }

@@ -3,6 +3,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "../Presentation/MatchMenu.h"
+#include "../Presentation/ArenaHud.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 
@@ -53,8 +54,15 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     float X = GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
     float Y = GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
     const float Walk = IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift) ? .54f : 1.f;
-    X += Walk * ((IsInputKeyDown(EKeys::D) || IsInputKeyDown(EKeys::Right)) - (IsInputKeyDown(EKeys::A) || IsInputKeyDown(EKeys::Q) || IsInputKeyDown(EKeys::Left)));
-    Y += Walk * ((IsInputKeyDown(EKeys::W) || IsInputKeyDown(EKeys::Z) || IsInputKeyDown(EKeys::Up)) - (IsInputKeyDown(EKeys::S) || IsInputKeyDown(EKeys::Down)));
+    const FVector2D Keys(
+        (IsInputKeyDown(EKeys::D) || IsInputKeyDown(EKeys::Right)) - (IsInputKeyDown(EKeys::A) || IsInputKeyDown(EKeys::Q) || IsInputKeyDown(EKeys::Left)),
+        (IsInputKeyDown(EKeys::W) || IsInputKeyDown(EKeys::Z) || IsInputKeyDown(EKeys::Up)) - (IsInputKeyDown(EKeys::S) || IsInputKeyDown(EKeys::Down)));
+    if (!Keys.IsNearlyZero())
+    {
+        const FVector2D Move = Keys.GetSafeNormal() * Walk;
+        X = Move.X;
+        Y = Move.Y;
+    }
     FVector2D Aim(GetInputAnalogKeyState(EKeys::Gamepad_RightX), GetInputAnalogKeyState(EKeys::Gamepad_RightY));
     Aim += FVector2D(IsInputKeyDown(EKeys::L) - IsInputKeyDown(EKeys::J), IsInputKeyDown(EKeys::I) - IsInputKeyDown(EKeys::K));
     float Focus = IsInputKeyDown(EKeys::V) || IsInputKeyDown(EKeys::RightMouseButton) ? 1.f : GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis);
@@ -66,9 +74,14 @@ void AMatchController::PlayerTick(float DeltaSeconds)
         GetViewportSize(Width, Height);
         if (State && Width && Height && GetMousePosition(MouseX, MouseY) && State->GetFrame().Players.IsValidIndex(Seat))
         {
-            const double PixelsPerMeter = FMath::Min(Width / 81.0, Height / 51.0);
-            const FVector2D Cursor((MouseX - Width * .5) / PixelsPerMeter, (Height * .5 - MouseY) / PixelsPerMeter);
-            Aim = (Cursor - PredictedPosition(State->GetFrame()) * .01).GetSafeNormal();
+            if (const auto* Hud = Cast<AArenaHud>(GetHUD()))
+            {
+                const FVector2D Cursor = Hud->ScreenToCourt({MouseX,MouseY});
+                Skirmball::FChallengerPose Pose;
+                const FVector2D Athlete = PredictLocalPose(Pose) ? FVector2D(Pose.Position.X,Pose.Position.Y)
+                    : FVector2D(State->GetFrame().Players[Seat])*.01;
+                Aim = (Cursor-Athlete).GetSafeNormal();
+            }
         }
     }
     if (Aim.SizeSquared() < .0225) { Aim = FVector2D::ZeroVector; }
@@ -113,6 +126,7 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     }
     Sample.X = FMath::RoundToInt(FMath::Clamp(X, -1.f, 1.f) * 127.f);
     Sample.Y = FMath::RoundToInt(FMath::Clamp(Y, -1.f, 1.f) * 127.f);
+#if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("SkirmballInputProbe")))
     {
         Sample.X = (Sample.Sequence / 90) % 2 == 0 ? 80 : -80;
@@ -125,6 +139,7 @@ void AMatchController::PlayerTick(float DeltaSeconds)
             UE_LOG(LogTemp, Display, TEXT("Skirmball probe seat=%d sequence=%u ack=%u tick=%u"), Seat, Sample.Sequence, Acknowledged, State ? State->GetFrame().Tick : 0u);
         }
     }
+#endif
     Sample.Held = Held;
     Sample.Pressed = Pressed;
     Sample.Released = Released;
@@ -170,29 +185,53 @@ FSeatSample AMatchController::Consume()
     return Continuous;
 }
 
-FVector2D AMatchController::PredictedPosition(const FMatchFrame& Frame) const
+void AMatchController::CaptureCorrection(uint32 Tick, const Skirmball::FChallenger& Body, bool HasBall, bool Finished)
 {
-    if (!Frame.Players.IsValidIndex(Seat)) { return {}; }
-    const auto Position = Frame.Players[Seat];
-    if (HasAuthority() || !Frame.Receipts.IsValidIndex(Seat) || !Frame.Pose.IsValidIndex(Seat) ||
-        (Frame.Pose[Seat] & 5) || Frame.Status[Seat] == 0) { return FVector2D(Position); }
-    Skirmball::FChallenger Predicted;
-    Predicted.Position = {Position.X * .01f, Position.Y * .01f};
-    const auto Velocity = Frame.Velocities[Seat];
-    Predicted.Velocity = {Velocity.X * .01f, Velocity.Y * .01f};
-    const uint32 Receipt = Frame.Receipts[Seat];
-    for (const auto& Sample : History)
+    if (!IsLocalController())
     {
-        if (Sample.Sequence <= Receipt) { continue; }
-        const Skirmball::FSeatCommand Cmd {{Sample.X / 127.f, Sample.Y / 127.f}, {Sample.AimX / 127.f, Sample.AimY / 127.f}, Sample.Held, Sample.Pressed, Sample.Released, Sample.Receiver, Sample.Focus};
-        Skirmball::FSportMatch::AdvanceMovement(Predicted, Cmd);
+        Correction.Capture(Tick, Acknowledged, Body, HasBall, Finished);
     }
-    return FVector2D(Predicted.Position.X * 100.f, Predicted.Position.Y * 100.f);
+}
+
+void AMatchController::OnRep_Correction()
+{
+    Acknowledged = Correction.Receipt;
+}
+
+bool AMatchController::PredictLocalPose(Skirmball::FChallengerPose& Pose) const
+{
+    if (HasAuthority() || !Correction.Tick || !IsLocalController())
+    {
+        return false;
+    }
+
+    Skirmball::FChallenger Body;
+    Correction.Restore(Body);
+    if (Correction.CanMove())
+    {
+        for (const FSeatSample& Sample : History)
+        {
+            if (Sample.Sequence <= Correction.Receipt) { continue; }
+            const Skirmball::FSeatCommand Cmd {{Sample.X/127.f,Sample.Y/127.f}, {Sample.AimX/127.f,Sample.AimY/127.f},
+                Sample.Held, Sample.Pressed, Sample.Released, Sample.Receiver, Sample.Focus};
+            Skirmball::FSportMatch::AdvanceMovement(Body,Cmd,Correction.Carrying());
+            Body.BoostSeconds=FMath::Max(0.f,Body.BoostSeconds-Skirmball::FSportMatch::StepSeconds);
+        }
+    }
+
+    Pose=Skirmball::FChallengerPose::Read(Body);
+    if (Body.bHasPosePair)
+    {
+        const float Fraction=FMath::Clamp(float(SendAccumulator*60.),0.f,1.f);
+        Pose=Fraction<.5f ? Skirmball::FChallengerPose::Sample(Body.StartPose,Body.HalfPose,Fraction*2.f)
+            : Skirmball::FChallengerPose::Sample(Body.HalfPose,Pose,(Fraction-.5f)*2.f);
+    }
+    return true;
 }
 
 void AMatchController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AMatchController, Seat);
-    DOREPLIFETIME(AMatchController, Acknowledged);
+    DOREPLIFETIME_CONDITION(AMatchController, Correction, COND_OwnerOnly);
 }

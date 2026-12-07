@@ -58,8 +58,11 @@ static void Measure(bool Pressure)
         WallMicros[Steps/2], WallMicros[Steps*99/100], WallMicros.back());
 }
 
+int WriteMovementTrace(const char* InputFile, const char* OutputFile);
+
 int main(int Argc, char** Argv)
 {
+    if (Argc == 4 && std::strcmp(Argv[1], "--movement-trace") == 0) { return WriteMovementTrace(Argv[2], Argv[3]); }
     if (Argc == 2 && std::strcmp(Argv[1], "--benchmark") == 0) { Measure(false); Measure(true); return 0; }
     int Hits = 0;
     for (int I = 0; I <= 300; ++I)

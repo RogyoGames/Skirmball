@@ -1,0 +1,2015 @@
+globalThis.structuredClone ??= value => JSON.parse(JSON.stringify(value));
+const libraries = {};
+libraries["neon-wave"] = (()=>{
+// Position is a fraction of a complete physical circuit. Gate openings and
+// missing perimeter LEDs occupy their normal distance on that circuit.
+const wrap=n=>n-Math.floor(n);
+const clamp=n=>Math.max(0,Math.min(1,n));
+const neonDefaults={
+  rim:{base:28,shape:'bell',crests:5,span:58,softness:100,period:1.8,duty:45,travelDirection:-1},
+  zones:{base:32,shape:'comet',crests:1,span:32,softness:100,period:2,duty:45}
+};
+
+function term(c){return {pattern:c.pattern,shape:c.shape,crests:c.crests,weight:1};}
+function blendNeonModes(from,to,t){
+  if(!from.modes&&from.pattern===to.pattern&&from.shape===to.shape&&from.crests===to.crests)return;
+  const previous=from.modes||[term(from)],modes=previous.map(v=>({...v,weight:v.weight*(1-t)}));
+  const same=modes.find(v=>v.pattern===to.pattern&&v.shape===to.shape&&v.crests===to.crests);
+  if(same)same.weight+=t;else modes.push({...term(to),weight:t});
+  return modes;
+}
+function crest(delta,shape,span,softness,orientation){
+  const half=span*.005;
+  // A comet spends more of its width behind its moving peak.
+  const skew=shape==='comet'?.62*orientation:0;
+  const lag=wrap(delta+half*(1+skew))-half*(1+skew);
+  const reach=half*(lag<0?1+skew:1-skew);
+  const u=Math.abs(lag)/reach;
+  if(u>=1)return 0;
+  const edge=(shape==='band'?.38:1)*softness*.01;
+  if(edge===0||u<=1-edge)return 1;
+  const x=clamp((1-u)/edge);
+  return x*x*(3-2*x);
+}
+function envelope(mode,count,shape,c,clock,station,reduced){
+  if(mode==='steady')return 1;
+  if(reduced)return mode==='blink'?c.duty/100:.5;
+  if(mode==='blink')return clock.beat<c.duty/100?1:0;
+  const travel=mode==='travel';
+  const delta=travel?(station-clock.turn)*count:-clock.beat;
+  return crest(delta,shape,c.span,c.softness,travel?clock.orientation:1);
+}
+function neonPower(c,clock,station,reduced=false,accent=0){
+  const base=c.base/100,depth=c.depth/100;
+  const power=(mode,count,shape)=>{
+    if(mode==='steady')return 1;
+    const wave=envelope(mode,count,shape,c,clock,station,reduced);
+    return base+(1-base)*depth*clamp(wave*(1+accent));
+  };
+  if(!c.modes)return power(c.pattern,c.crests,c.shape);
+  let value=0;for(const m of c.modes)value+=m.weight*power(m.pattern,m.crests,m.shape);
+  return value;
+}
+class NeonClock{
+  constructor(direction){this.turn=0;this.beat=0;this.orientation=direction;}
+  advance(dt,turnsPerSecond,direction,period){
+    this.turn=wrap(this.turn+dt*turnsPerSecond*direction);
+    this.beat=wrap(this.beat+dt/period);
+    this.orientation+=(direction-this.orientation)*(1-Math.exp(-dt*5));
+  }
+}
+function measureCircuit(boundary){
+  let length=0;
+  const edges=boundary.map(([x,y],i)=>{
+    const end=boundary[(i+1)%boundary.length],dx=end[0]-x,dy=end[1]-y,size=Math.hypot(dx,dy);
+    const edge={x,y,dx,dy,size,from:length};length+=size;return edge;
+  });
+  return {length,station(p){
+    let best=Infinity,distance=0;
+    for(const e of edges){
+      if(!e.size)continue;
+      const t=clamp(((p.x-e.x)*e.dx+(p.y-e.y)*e.dy)/(e.size*e.size));
+      const d=(p.x-e.x-t*e.dx)**2+(p.y-e.y-t*e.dy)**2;
+      if(d<best){best=d;distance=e.from+t*e.size;}
+    }
+    return distance/length;
+  }};
+}
+function measureTube(el,circuit){
+  const length=el.getTotalLength(),first=el.getPointAtLength(0),last=el.getPointAtLength(length);
+  const dx=last.x-first.x,dy=last.y-first.y,steps=Math.max(4,Math.ceil(length/1.8));
+  const samples=[];let offset=0;
+  for(let i=0;i<=steps;i++){
+    const p=el.getPointAtLength(i*length/steps);
+    offset=Math.max(offset,clamp(((p.x-first.x)*dx+(p.y-first.y)*dy)/(dx*dx+dy*dy)));
+    samples.push({x:p.x,y:p.y,offset:i===steps?1:offset,station:circuit.station(p),power:0});
+  }
+  return {el,first,last,samples,path:new Path2D(el.getAttribute('d')),length,
+    xy:el.dataset.xy.split(',').map(Number),angle:Math.atan2(dy,dx)*180/Math.PI};
+}
+
+return {neonDefaults,blendNeonModes,neonPower,NeonClock,measureCircuit,measureTube};
+})();
+libraries["lighting-transition"] = (()=>{
+const {blendNeonModes} = libraries["neon-wave"];
+// All times are seconds on the shared show clock. The desk owns the target mix;
+// this player owns what the audience can currently see.
+function timing(enter=.8,exit=.7){return {enter,exit,tracks:{}};}
+function windowFor(plan,key,edge){
+  if(plan[edge]===0)return {delay:0,fade:0};
+  const override=plan.tracks[key]?.[edge];
+  return {delay:override?.delay??0,fade:override?.fade??plan[edge]};
+}
+function trackIds(mix){
+  return [...Object.keys(mix.channels),'head0','head1',...Object.keys(mix.fx).map(k=>'fx.'+k),'glow'];
+}
+function values(mix,key){
+  if(key==='glow')return mix.glow;
+  if(key.startsWith('fx.'))return mix.fx[key.slice(3)];
+  if(key==='head0'||key==='head1')return mix.heads[Number(key.at(-1))];
+  return mix.channels[key];
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+const linear=Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+function colour(a,b,t){
+  if(a===b||t===0)return a;if(t===1)return b;
+  let hex='#';
+  for(const i of [1,3,5]){
+    const v=lerp(linear[parseInt(a.slice(i,i+2),16)],linear[parseInt(b.slice(i,i+2),16)],t);
+    hex+=Math.round(255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)).toString(16).padStart(2,'0');
+  }
+  return hex;
+}
+function blend(a,b,t){
+  if(t===0)return a;if(t===1)return b;
+  const state={...a};
+  for(const key of Object.keys(b)){
+    if(key==='color')state.color=colour(a.color,b.color,t);
+    else if(typeof b[key]==='number')state[key]=lerp(a[key],b[key],t);
+  }
+  return state;
+}
+function amount(elapsed,{delay,fade}){
+  if(elapsed<delay)return 0;if(fade===0||elapsed>=delay+fade)return 1;
+  const t=(elapsed-delay)/fade;return t*t*(3-2*t);
+}
+function advanceVoice(voice,dt){
+  const f=voice.settings;voice.age+=dt;voice.distance+=dt*f.speed*9;
+  if(f.loop&&f.pattern!=='pulse'&&voice.age>=f.period){voice.age%=f.period;voice.distance=voice.age*f.speed*9;}
+}
+function sameMotion(a,b){
+  return Object.keys(b).every(k=>['color','level','on'].includes(k)||JSON.stringify(a[k])===JSON.stringify(b[k]));
+}
+function voice(settings){return {settings:{...settings},weight:1,age:0,distance:0};}
+
+class LightingTransition{
+  constructor(mix){
+    this.target=mix;const {channels,heads,direction,glow}=mix;
+    this.frame=structuredClone({channels,heads,direction,glow});this.layers={};this.active=null;
+    this.serial=0;this.headMoves=[null,null];
+    for(const [key,f] of Object.entries(mix.fx))this.layers[key]=f.on?[voice(f)]:[];
+  }
+  start(mix,plan,edge,headPositions){
+    const from=structuredClone(this.frame),windows={},paths={};
+    for(const key of trackIds(mix))windows[key]=windowFor(plan,key,edge);
+    for(const [key,f] of Object.entries(mix.fx)){
+      const old=this.layers[key].filter(v=>v.weight>0);
+      const match=f.on&&old.find(v=>sameMotion(v.settings,f));
+      const pathsForKey=old.map(v=>({v,from:{...v.settings},to:v===match?f:v.settings,a:v.weight,b:v===match?1:0}));
+      if(f.on&&!match){
+        const v=voice(f);v.weight=0;pathsForKey.push({v,from:f,to:f,a:0,b:1});
+      }
+      paths[key]=pathsForKey;this.layers[key]=pathsForKey.map(p=>p.v);
+    }
+    const length=Math.max(...Object.values(windows).map(w=>w.delay+w.fade));
+    this.target=mix;this.serial++;
+    this.active={from,windows,paths,elapsed:0,length,manual:new Set()};
+    this.headMoves=headPositions.map(p=>({from:p?{x:p.x,y:p.y}:null,amount:0,serial:this.serial}));
+    this.advance(0);return length;
+  }
+  manual(key){
+    this.active?.manual.add(key);const data=values(this.target,key);
+    if(key.startsWith('fx.')){
+      const id=key.slice(3),current=this.layers[id].findLast(v=>v.weight>0);
+      if(!data.on)this.layers[id]=[];
+      else{const v=current||voice(data);v.settings={...data};v.weight=1;this.layers[id]=[v];}
+    }else if(key.startsWith('head')){
+      const i=Number(key.at(-1));this.frame.heads[i]={...data};this.headMoves[i]=null;
+    }else if(key==='glow')this.frame.glow=data;
+    else{this.frame.channels[key]={...data};if(key==='zones')this.frame.direction=this.target.direction;}
+  }
+  restart(key){for(const v of this.layers[key]){v.age=0;v.distance=0;}}
+  advance(dt){
+    const run=this.active;
+    if(!run){for(const voices of Object.values(this.layers))for(const v of voices)advanceVoice(v,dt);return;}
+    run.elapsed+=dt;
+    for(const [key,window] of Object.entries(run.windows)){
+      const t=amount(run.elapsed,window);
+      if(key.startsWith('fx.')){
+        const id=key.slice(3);
+        if(run.manual.has(key)){for(const v of this.layers[id])advanceVoice(v,dt);continue;}
+        for(const p of run.paths[id]){
+          p.v.weight=lerp(p.a,p.b,t);
+          p.v.settings=blend(p.from,p.to,t);
+          const activeDt=p.a===0?Math.min(dt,Math.max(0,run.elapsed-window.delay)):dt;
+          if(p.v.weight>0)advanceVoice(p.v,activeDt);
+        }
+        if(t===1)this.layers[id]=run.paths[id].filter(p=>p.b>0).map(p=>p.v);
+        continue;
+      }
+      if(run.manual.has(key))continue;
+      const a=values(run.from,key),b=values(this.target,key);
+      if(key==='glow')this.frame.glow=lerp(a,b,t);
+      else if(key.startsWith('head')){
+        const i=Number(key.at(-1)),h={...blend(a,b,t)};
+        h.level=lerp(a.on?a.level:0,b.on?b.level:0,t);h.on=t===1?b.on:h.level>0;
+        h.aim=b.aim;h.x=b.x;h.y=b.y;this.frame.heads[i]=h;this.headMoves[i].amount=t;
+      }else{
+        const channel=blend(a,b,t);
+        if((key==='rim'||key==='zones')&&t>0&&t<1){
+          channel.modes=blendNeonModes(a,b,t);
+        }else if(t>0&&t<1&&(a.weights||a.pattern!==b.pattern)){
+          channel.weights={};
+          for(const kind of ['travel','pulse','steady']){
+            const before=a.weights?.[kind]??Number(a.pattern===kind);
+            channel.weights[kind]=lerp(before,Number(b.pattern===kind),t);
+          }
+        }
+        this.frame.channels[key]=channel;
+        if(key==='zones')this.frame.direction=lerp(run.from.direction,this.target.direction,t);
+      }
+    }
+    if(run.elapsed>=run.length)this.active=null;
+  }
+}
+
+return {timing,windowFor,trackIds,values,LightingTransition};
+})();
+libraries["lighting-mix"] = (()=>{
+const {neonDefaults} = libraries["neon-wave"];
+const {timing} = libraries["lighting-transition"];
+const families={
+  floor:'Terrain',stands:'Tribunes',heads:'Projecteurs mobiles',rim:'Néon supérieur',walls:'Feux des murs',
+  gates:'Portes des robots',annex:'Portes sous les gradins',ground:'Spots au sol',approach:'Feux de seuil',
+  lifts:'Trappes ordinaires',sockets:'Socles d’objectif',zones:'Limite de connexion',beacon:'Balise',
+  props:'Moniteurs et rampe',ads:'Bandeau publicitaire'
+};
+const effects={
+  fixtures:'Onde sur les luminaires',floor:'Bain de lumière au sol',tiers:'Éclairage des gradins',
+  rings:'Couronnes de lumière',crowd:'Ola du public'
+};
+const waveCircuits=['rim','walls','gates','annex','ground','approach'];
+const baseColours={
+  match:[[90,'#fff4de'],[51,'#bccedd'],[88,'#ffe19b'],[83,'#ffb378'],[62,'#ff6654'],[72,'#ffe0a2'],[56,'#9bedd9'],[60,'#a2e3ca'],[64,'#ff8065'],[88,'#ffe8ac'],[63,'#a4e7cc']],
+  night:[[37,'#a4bfda'],[38,'#93a5c1'],[93,'#b7eeff'],[67,'#8bd9df'],[76,'#ff625e'],[76,'#d1b3ff'],[68,'#85e3de'],[76,'#83decd'],[78,'#ff5f55'],[94,'#ffe4a0'],[76,'#a5e5ce']],
+  copper:[[56,'#f3c6a9'],[34,'#ab9cc7'],[86,'#ffc177'],[85,'#ff916f'],[58,'#ff7b5b'],[75,'#ffc593'],[58,'#c7c9fa'],[70,'#efc097'],[68,'#ff775e'],[88,'#ffeda6'],[70,'#a6e2d4']]
+};
+const baseKeys=['floor','stands','heads','rim','walls','gates','ground','lifts','zones','beacon','props'];
+function baseMix(profile){
+  const channels={};
+  baseKeys.forEach((key,i)=>{
+    const [level,color]=baseColours[profile][i];
+    channels[key]={level,color,speed:100,depth:key==='rim'?78:52,pattern:'travel'};
+  });
+  for(const [key,base] of Object.entries({annex:'gates',approach:'ground',sockets:'lifts',ads:'props'}))channels[key]={...channels[base]};
+  channels.ads.color='#eab18a';channels.zones.speed={match:100,night:85,copper:110}[profile];channels.zones.depth=85;
+  for(const key of ['rim','zones'])Object.assign(channels[key],neonDefaults[key]);
+  const makeHead=color=>({on:true,color,level:channels.heads.level,width:18,aim:'sweep',speed:100,x:50,y:50});
+  const heads=[makeHead(channels.heads.color),makeHead({match:'#a7e6ed',night:'#f4bdde',copper:'#dfc9ff'}[profile])];
+  delete channels.heads;
+  const fx={};
+  for(const id of Object.keys(effects)){
+    fx[id]={on:false,level:100,origin:'beacon',x:50,y:50,speed:20,loop:false,period:7};
+  }
+  Object.assign(fx.fixtures,{pattern:'travel',beat:1.9,count:2,gap:.69,width:7.8,targets:[...waveCircuits]});
+  Object.assign(fx.floor,{color:'#43ee82'});Object.assign(fx.tiers,{color:'#67f5a1'});
+  Object.assign(fx.rings,{color:'#8bffae',count:2,gap:.69,width:2.4,clip:true});
+  Object.assign(fx.crowd,{hold:2.4});
+  return {transition:timing(),channels,heads,fx,direction:1,glow:{match:30,night:37,copper:34}[profile],duration:0};
+}
+
+const victoryColours={floor:'#58ee92',stands:'#67f5a1',rim:'#62ff97',walls:'#2cff80',gates:'#79ffa7',
+  annex:'#79ffa7',ground:'#65ff95',approach:'#65ff95',lifts:'#8cf4b4',sockets:'#8cf4b4',zones:'#50ff89',beacon:'#d5ffcc',props:'#72ed9c',ads:'#72ed9c'};
+
+// A recall writes the same fields that the operator edits. Renderers only see the resulting mix.
+function broadcastMix(id,base,score){
+  const mix=structuredClone(base),ch=mix.channels;
+  mix.transition=structuredClone(score.presets[id]);
+  mix.fx=baseMix('match').fx;
+  const fx=mix.fx;
+  if(id==='victory'){
+    mix.duration=6.2;
+    for(const [key,color] of Object.entries(victoryColours)){
+      ch[key].color=color;ch[key].level=Math.min(100,Math.round(ch[key].level*(key==='stands'?1.65:1.24)));
+    }
+    mix.heads.forEach((h,i)=>{h.aim='player';h.color=i?'#d9ffdb':'#88ffb2';h.level=Math.min(100,Math.round(h.level*1.24));});
+    for(const track of Object.values(fx))track.on=true;
+  }else if(id==='danger'){
+    mix.duration=0;
+    for(const [key,color] of Object.entries({zones:'#ff5248',walls:'#ff4943',gates:'#ff765a',annex:'#ff765a',rim:'#de755d'}))ch[key].color=color;
+    for(const key of ['floor','stands'])ch[key].level=Math.round(ch[key].level*.66);
+    mix.heads.forEach((h,i)=>{h.color=i?'#b6d6ef':'#ffc2a3';});
+    Object.assign(fx.fixtures,{on:true,pattern:'pulse'});
+  }else if(id==='explosive'){
+    mix.duration=5.4;
+    for(const [key,color] of Object.entries({zones:'#ffa775',rim:'#ff94bc',walls:'#ffba70',ground:'#f7a7ca',approach:'#f7a7ca'}))ch[key].color=color;
+    mix.heads.forEach((h,i)=>{h.aim='action';h.color=i?'#ff8ab7':'#ffe5a0';});
+    for(const key of ['fixtures','rings','crowd'])Object.assign(fx[key],{on:true,origin:'player',speed:20.7});
+    Object.assign(fx.rings,{color:'#ffa6b7',clip:false});fx.crowd.hold=1.25;
+  }else throw Error('Unknown broadcast cue');
+  return mix;
+}
+
+return {families,effects,waveCircuits,baseMix,broadcastMix};
+})();
+libraries["lighting-library"] = (()=>{
+const {neonDefaults} = libraries["neon-wave"];
+const {timing,trackIds} = libraries["lighting-transition"];
+const {baseMix,waveCircuits} = libraries["lighting-mix"];
+
+const prefix='bct.iron-live.shutout.mix.v1.';
+const kinds={aim:['sweep','player','beacon','action','point'],origin:['beacon','player','action','centre','point'],pattern:['travel','pulse','steady']};
+const ranges={base:[0,100],crests:[1,8],span:[5,100],softness:[0,100],duty:[5,95],level:[0,100],depth:[0,100],glow:[0,100],duration:[0,Number.MAX_SAFE_INTEGER],count:[1,5],x:[0,100],y:[0,100],period:[1,30],gap:[.1,2.5],hold:[.2,8],beat:[.4,8]};
+// Rebuild imported data from the desk schema before it reaches drawing code.
+function checked(value,model,key='',path=''){
+  if(Array.isArray(model)){
+    if(key==='targets'){
+      if(!Array.isArray(value)||!value.every(v=>waveCircuits.includes(v)))throw Error();
+      return [...new Set(value)];
+    }
+    if(!Array.isArray(value)||value.length!==model.length)throw Error();
+    return model.map((v,i)=>checked(value[i],v,String(i),path));
+  }
+  if(model&&typeof model==='object'){
+    if(!value||typeof value!=='object')throw Error();
+    return Object.fromEntries(Object.entries(model).map(([k,v])=>[k,checked(value[k],v,k,path+'.'+k)]));
+  }
+  const neon=path.startsWith('.channels.rim.')||path.startsWith('.channels.zones.');
+  if(typeof model!==typeof value)throw Error();
+  if(typeof value==='number'){
+    const range=neon&&key==='period'?[.4,8]:neon&&key==='speed'?[0,200]:key==='speed'?(path.startsWith('.fx.')?[2,45]:path.startsWith('.heads')?[10,220]:[20,200]):
+      key==='width'?(path.startsWith('.heads')?[10,26]:[.5,16]):ranges[key];
+    if(!Number.isFinite(value)||range&&(value<range[0]||value>range[1])||['direction','travelDirection'].includes(key)&&Math.abs(value)!==1||['count','crests'].includes(key)&&!Number.isInteger(value))throw Error();
+  }
+  if(key==='color'&&!/^#[a-f0-9]{6}$/i.test(value)||key==='shape'&&!['bell','comet','band'].includes(value)||kinds[key]&&!kinds[key].includes(value)&&!(neon&&key==='pattern'&&value==='blink')||key==='pattern'&&path.startsWith('.fx.')&&value==='steady')throw Error();
+  return value;
+}
+function decode(data){
+  if(![1,2,3].includes(data?.schema)||typeof data.name!=='string'||!data.name.trim())throw Error();
+  const model=baseMix('match');delete model.transition;
+  for(const [key,defaults] of Object.entries(neonDefaults)){
+    const c=data.mix?.channels?.[key];if(!c||typeof c!=='object')throw Error();
+    if(data.schema<3)data.mix.channels[key]={...defaults,...c};
+  }
+  const mix=checked(data.mix,model),seconds=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
+  mix.transition=timing(0,0);
+  if(data.schema>=2){
+    const p=data.mix.transition;
+    if(!p||!seconds(p.enter)||!seconds(p.exit)||!p.tracks||typeof p.tracks!=='object'||Array.isArray(p.tracks))throw Error();
+    const allowed=trackIds(mix),plan=timing(p.enter,p.exit);
+    for(const [key,overrides] of Object.entries(p.tracks)){
+      if(!allowed.includes(key)||!overrides||typeof overrides!=='object'||Array.isArray(overrides))throw Error();
+      const entry={};
+      for(const [edge,window] of Object.entries(overrides)){
+        if(!['enter','exit'].includes(edge)||!window||typeof window!=='object'||Array.isArray(window))throw Error();
+        entry[edge]={};
+        for(const [field,n] of Object.entries(window)){
+          if(!['delay','fade'].includes(field)||!seconds(n))throw Error();
+          entry[edge][field]=n;
+        }
+      }
+      plan.tracks[key]=entry;
+    }
+    mix.transition=plan;
+  }
+  return {schema:3,name:data.name.trim(),mix};
+}
+class MixLibrary{
+  constructor(desk){
+    this.desk=desk;this.entries=new Map();const el=desk.el;
+    try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(prefix))this.read(key);}}catch{}
+    window.addEventListener('storage',e=>{if(e.key?.startsWith(prefix)){this.read(e.key);this.list();}});
+    el('saveMix').onclick=()=>this.save(false);el('updateMix').onclick=()=>this.save(true);
+    el('mixLibrary').addEventListener('toggle',()=>{if(el('mixLibrary').open)desk.holdLive();});
+    el('customCue').onchange=()=>desk.sync();
+    el('playCustom').onclick=()=>desk.play(el('customCue').value);
+    el('exportMix').onclick=()=>{
+      const name=el('mixName').value.trim()||this.entries.get(desk.profile)?.name||el('profile').selectedOptions[0]?.textContent||'Shutout';
+      const blob=new Blob([JSON.stringify({schema:3,name,mix:desk.mix},null,2)],{type:'application/json'});
+      const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name.replace(/[\\/:*?"<>|]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    };
+    el('importMix').onclick=()=>el('mixFile').click();
+    el('mixFile').onchange=async e=>{
+      const file=e.target.files[0];if(!file)return;
+      try{const entry=decode(JSON.parse(await file.text()));const name=entry.name,names=new Set([...this.entries.values()].map(v=>v.name));let i=2;
+        while(names.has(entry.name)){entry.name=name+' ('+i+')';i++;}
+        this.add(entry);}
+      catch{el('libraryStatus').textContent='Ce fichier ne contient pas une ambiance Shutout valide.';}
+      e.target.value='';
+    };
+    this.list();
+  }
+  read(key){
+    const id=key.slice(prefix.length);
+    try{const raw=localStorage.getItem(key);if(raw)this.entries.set(id,decode(JSON.parse(raw)));else this.entries.delete(id);}catch{this.entries.delete(id);}
+  }
+  list(){
+    const el=this.desk.el,selected=el('customCue').value;
+    let group=el('profile').querySelector('optgroup');if(!group){group=document.createElement('optgroup');group.label='Mes ambiances';el('profile').append(group);}
+    group.replaceChildren();el('customCue').replaceChildren();
+    for(const [id,p] of [...this.entries].sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'))){
+      group.append(new Option(p.name,id));el('customCue').add(new Option(p.name,id));
+    }
+    group.hidden=!this.entries.size;el('personalCues').hidden=!this.entries.size;
+    if(this.entries.has(selected))el('customCue').value=selected;
+    if(this.desk.profile?.startsWith('user-')&&!this.entries.has(this.desk.profile))this.desk.profile='match';
+    el('profile').value=this.desk.profile||'match';el('updateMix').hidden=!this.entries.has(this.desk.profile);
+  }
+  save(update){
+    const d=this.desk,el=d.el,existing=this.entries.get(d.profile);
+    if(update&&!existing)return;
+    const name=el('mixName').value.trim()||(update?existing.name:'');
+    if(!name){el('libraryStatus').textContent='Donne un nom à cette ambiance.';el('mixName').focus();return;}
+    if([...this.entries].some(([id,p])=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&(!update||id!==d.profile))){
+      el('libraryStatus').textContent='Ce nom existe déjà. Choisis un autre nom ou mets à jour l’ambiance sélectionnée.';return;
+    }
+    this.add({schema:3,name,mix:structuredClone(d.mix)},update?d.profile:undefined,false);
+  }
+  add(entry,id='user-'+(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-')),recall=true){
+    this.entries.set(id,entry);const d=this.desk,el=d.el;
+    try{localStorage.setItem(prefix+id,JSON.stringify(entry));el('libraryStatus').textContent='Enregistrée sur cet appareil.';}
+    catch{el('libraryStatus').textContent='Disponible pour cette session. Exporte le fichier pour la conserver.';}
+    this.list();
+    if(recall)d.recall(id);else{d.profile=id;d.live=null;d.change();}
+    el('mixName').value=entry.name;el('customCue').value=id;
+  }
+}
+
+return {MixLibrary,decode};
+})();
+const score = {
+  "schema": 1,
+  "presets": {
+    "danger": {
+      "enter": 1.6,
+      "exit": 1.15,
+      "tracks": {}
+    },
+    "explosive": {
+      "enter": 0.4,
+      "exit": 0.85,
+      "tracks": {}
+    },
+    "victory": {
+      "enter": 1,
+      "exit": 1.4,
+      "tracks": {
+        "walls": {
+          "enter": {
+            "delay": 0,
+            "fade": 0.2
+          }
+        },
+        "floor": {
+          "enter": {
+            "delay": 0.12,
+            "fade": 1
+          }
+        },
+        "stands": {
+          "enter": {
+            "delay": 0.8,
+            "fade": 1
+          }
+        },
+        "fx.tiers": {
+          "enter": {
+            "delay": 0.8,
+            "fade": 1.2
+          }
+        },
+        "fx.crowd": {
+          "enter": {
+            "delay": 1.1,
+            "fade": 0.45
+          }
+        }
+      }
+    }
+  },
+  "demo": [
+    {
+      "at": 0,
+      "look": "night",
+      "label": "Entrée sur le plateau",
+      "enter": 2.4
+    },
+    {
+      "at": 4,
+      "look": "match",
+      "label": "Engagement",
+      "enter": 1.5
+    },
+    {
+      "at": 8,
+      "look": "explosive",
+      "label": "Percée du joueur"
+    },
+    {
+      "at": 11,
+      "look": "match",
+      "label": "Accalmie",
+      "enter": 2.6
+    },
+    {
+      "at": 16,
+      "look": "danger",
+      "label": "Pression sur la balise"
+    },
+    {
+      "at": 20,
+      "look": "explosive",
+      "label": "Riposte",
+      "enter": 0.25
+    },
+    {
+      "at": 23,
+      "look": "danger",
+      "label": "Dernière alerte",
+      "enter": 3
+    },
+    {
+      "at": 23.85,
+      "look": "victory",
+      "label": "Gong de victoire"
+    },
+    {
+      "at": 32,
+      "look": "return",
+      "label": "Retour à la régie"
+    }
+  ]
+}
+;
+const looks = {
+  "profiles": {
+    "match": {
+      "schema": 3,
+      "name": "match",
+      "mix": {
+        "transition": {
+          "enter": 0.8,
+          "exit": 0.7,
+          "tracks": {}
+        },
+        "channels": {
+          "floor": {
+            "level": 90,
+            "color": "#fff4de",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "stands": {
+            "level": 51,
+            "color": "#bccedd",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "rim": {
+            "level": 83,
+            "color": "#ffb378",
+            "speed": 100,
+            "depth": 78,
+            "pattern": "travel",
+            "base": 28,
+            "shape": "bell",
+            "crests": 5,
+            "span": 58,
+            "softness": 100,
+            "period": 1.8,
+            "duty": 45,
+            "travelDirection": -1
+          },
+          "walls": {
+            "level": 62,
+            "color": "#ff6654",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "gates": {
+            "level": 72,
+            "color": "#ffe0a2",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ground": {
+            "level": 56,
+            "color": "#9bedd9",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "lifts": {
+            "level": 60,
+            "color": "#a2e3ca",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "zones": {
+            "level": 64,
+            "color": "#ff8065",
+            "speed": 100,
+            "depth": 85,
+            "pattern": "travel",
+            "base": 32,
+            "shape": "comet",
+            "crests": 1,
+            "span": 32,
+            "softness": 100,
+            "period": 2,
+            "duty": 45
+          },
+          "beacon": {
+            "level": 88,
+            "color": "#ffe8ac",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "props": {
+            "level": 63,
+            "color": "#a4e7cc",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "annex": {
+            "level": 72,
+            "color": "#ffe0a2",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "approach": {
+            "level": 56,
+            "color": "#9bedd9",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "sockets": {
+            "level": 60,
+            "color": "#a2e3ca",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ads": {
+            "level": 63,
+            "color": "#eab18a",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          }
+        },
+        "heads": [
+          {
+            "on": true,
+            "color": "#ffe19b",
+            "level": 88,
+            "width": 18,
+            "aim": "sweep",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          },
+          {
+            "on": true,
+            "color": "#a7e6ed",
+            "level": 88,
+            "width": 18,
+            "aim": "sweep",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "fx": {
+          "fixtures": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "pattern": "travel",
+            "beat": 1.9,
+            "count": 2,
+            "gap": 0.69,
+            "width": 7.8,
+            "targets": [
+              "rim",
+              "walls",
+              "gates",
+              "annex",
+              "ground",
+              "approach"
+            ]
+          },
+          "floor": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#43ee82"
+          },
+          "tiers": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#67f5a1"
+          },
+          "rings": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#8bffae",
+            "count": 2,
+            "gap": 0.69,
+            "width": 2.4,
+            "clip": true
+          },
+          "crowd": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "hold": 2.4
+          }
+        },
+        "direction": 1,
+        "glow": 30,
+        "duration": 0
+      }
+    },
+    "night": {
+      "schema": 3,
+      "name": "night",
+      "mix": {
+        "transition": {
+          "enter": 0.8,
+          "exit": 0.7,
+          "tracks": {}
+        },
+        "channels": {
+          "floor": {
+            "level": 37,
+            "color": "#a4bfda",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "stands": {
+            "level": 38,
+            "color": "#93a5c1",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "rim": {
+            "level": 67,
+            "color": "#8bd9df",
+            "speed": 100,
+            "depth": 78,
+            "pattern": "travel",
+            "base": 28,
+            "shape": "bell",
+            "crests": 5,
+            "span": 58,
+            "softness": 100,
+            "period": 1.8,
+            "duty": 45,
+            "travelDirection": -1
+          },
+          "walls": {
+            "level": 76,
+            "color": "#ff625e",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "gates": {
+            "level": 76,
+            "color": "#d1b3ff",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ground": {
+            "level": 68,
+            "color": "#85e3de",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "lifts": {
+            "level": 76,
+            "color": "#83decd",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "zones": {
+            "level": 78,
+            "color": "#ff5f55",
+            "speed": 85,
+            "depth": 85,
+            "pattern": "travel",
+            "base": 32,
+            "shape": "comet",
+            "crests": 1,
+            "span": 32,
+            "softness": 100,
+            "period": 2,
+            "duty": 45
+          },
+          "beacon": {
+            "level": 94,
+            "color": "#ffe4a0",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "props": {
+            "level": 76,
+            "color": "#a5e5ce",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "annex": {
+            "level": 76,
+            "color": "#d1b3ff",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "approach": {
+            "level": 68,
+            "color": "#85e3de",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "sockets": {
+            "level": 76,
+            "color": "#83decd",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ads": {
+            "level": 76,
+            "color": "#eab18a",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          }
+        },
+        "heads": [
+          {
+            "on": true,
+            "color": "#b7eeff",
+            "level": 93,
+            "width": 18,
+            "aim": "sweep",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          },
+          {
+            "on": true,
+            "color": "#f4bdde",
+            "level": 93,
+            "width": 18,
+            "aim": "sweep",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "fx": {
+          "fixtures": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "pattern": "travel",
+            "beat": 1.9,
+            "count": 2,
+            "gap": 0.69,
+            "width": 7.8,
+            "targets": [
+              "rim",
+              "walls",
+              "gates",
+              "annex",
+              "ground",
+              "approach"
+            ]
+          },
+          "floor": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#43ee82"
+          },
+          "tiers": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#67f5a1"
+          },
+          "rings": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#8bffae",
+            "count": 2,
+            "gap": 0.69,
+            "width": 2.4,
+            "clip": true
+          },
+          "crowd": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "hold": 2.4
+          }
+        },
+        "direction": 1,
+        "glow": 37,
+        "duration": 0
+      }
+    },
+    "copper": {
+      "schema": 3,
+      "name": "copper",
+      "mix": {
+        "transition": {
+          "enter": 0.8,
+          "exit": 0.7,
+          "tracks": {}
+        },
+        "channels": {
+          "floor": {
+            "level": 56,
+            "color": "#f3c6a9",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "stands": {
+            "level": 34,
+            "color": "#ab9cc7",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "rim": {
+            "level": 85,
+            "color": "#ff916f",
+            "speed": 100,
+            "depth": 78,
+            "pattern": "travel",
+            "base": 28,
+            "shape": "bell",
+            "crests": 5,
+            "span": 58,
+            "softness": 100,
+            "period": 1.8,
+            "duty": 45,
+            "travelDirection": -1
+          },
+          "walls": {
+            "level": 58,
+            "color": "#ff7b5b",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "gates": {
+            "level": 75,
+            "color": "#ffc593",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ground": {
+            "level": 58,
+            "color": "#c7c9fa",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "lifts": {
+            "level": 70,
+            "color": "#efc097",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "zones": {
+            "level": 68,
+            "color": "#ff775e",
+            "speed": 110,
+            "depth": 85,
+            "pattern": "travel",
+            "base": 32,
+            "shape": "comet",
+            "crests": 1,
+            "span": 32,
+            "softness": 100,
+            "period": 2,
+            "duty": 45
+          },
+          "beacon": {
+            "level": 88,
+            "color": "#ffeda6",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "props": {
+            "level": 70,
+            "color": "#a6e2d4",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "annex": {
+            "level": 75,
+            "color": "#ffc593",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "approach": {
+            "level": 58,
+            "color": "#c7c9fa",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "sockets": {
+            "level": 70,
+            "color": "#efc097",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ads": {
+            "level": 70,
+            "color": "#eab18a",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          }
+        },
+        "heads": [
+          {
+            "on": true,
+            "color": "#ffc177",
+            "level": 86,
+            "width": 18,
+            "aim": "sweep",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          },
+          {
+            "on": true,
+            "color": "#dfc9ff",
+            "level": 86,
+            "width": 18,
+            "aim": "sweep",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "fx": {
+          "fixtures": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "pattern": "travel",
+            "beat": 1.9,
+            "count": 2,
+            "gap": 0.69,
+            "width": 7.8,
+            "targets": [
+              "rim",
+              "walls",
+              "gates",
+              "annex",
+              "ground",
+              "approach"
+            ]
+          },
+          "floor": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#43ee82"
+          },
+          "tiers": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#67f5a1"
+          },
+          "rings": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#8bffae",
+            "count": 2,
+            "gap": 0.69,
+            "width": 2.4,
+            "clip": true
+          },
+          "crowd": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "hold": 2.4
+          }
+        },
+        "direction": 1,
+        "glow": 34,
+        "duration": 0
+      }
+    }
+  },
+  "cuesFromMatch": {
+    "danger": {
+      "schema": 3,
+      "name": "danger",
+      "mix": {
+        "transition": {
+          "enter": 1.6,
+          "exit": 1.15,
+          "tracks": {}
+        },
+        "channels": {
+          "floor": {
+            "level": 59,
+            "color": "#fff4de",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "stands": {
+            "level": 34,
+            "color": "#bccedd",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "rim": {
+            "level": 83,
+            "color": "#de755d",
+            "speed": 100,
+            "depth": 78,
+            "pattern": "travel",
+            "base": 28,
+            "shape": "bell",
+            "crests": 5,
+            "span": 58,
+            "softness": 100,
+            "period": 1.8,
+            "duty": 45,
+            "travelDirection": -1
+          },
+          "walls": {
+            "level": 62,
+            "color": "#ff4943",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "gates": {
+            "level": 72,
+            "color": "#ff765a",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ground": {
+            "level": 56,
+            "color": "#9bedd9",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "lifts": {
+            "level": 60,
+            "color": "#a2e3ca",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "zones": {
+            "level": 64,
+            "color": "#ff5248",
+            "speed": 100,
+            "depth": 85,
+            "pattern": "travel",
+            "base": 32,
+            "shape": "comet",
+            "crests": 1,
+            "span": 32,
+            "softness": 100,
+            "period": 2,
+            "duty": 45
+          },
+          "beacon": {
+            "level": 88,
+            "color": "#ffe8ac",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "props": {
+            "level": 63,
+            "color": "#a4e7cc",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "annex": {
+            "level": 72,
+            "color": "#ff765a",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "approach": {
+            "level": 56,
+            "color": "#9bedd9",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "sockets": {
+            "level": 60,
+            "color": "#a2e3ca",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ads": {
+            "level": 63,
+            "color": "#eab18a",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          }
+        },
+        "heads": [
+          {
+            "on": true,
+            "color": "#ffc2a3",
+            "level": 88,
+            "width": 18,
+            "aim": "sweep",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          },
+          {
+            "on": true,
+            "color": "#b6d6ef",
+            "level": 88,
+            "width": 18,
+            "aim": "sweep",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "fx": {
+          "fixtures": {
+            "on": true,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "pattern": "pulse",
+            "beat": 1.9,
+            "count": 2,
+            "gap": 0.69,
+            "width": 7.8,
+            "targets": [
+              "rim",
+              "walls",
+              "gates",
+              "annex",
+              "ground",
+              "approach"
+            ]
+          },
+          "floor": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#43ee82"
+          },
+          "tiers": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#67f5a1"
+          },
+          "rings": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#8bffae",
+            "count": 2,
+            "gap": 0.69,
+            "width": 2.4,
+            "clip": true
+          },
+          "crowd": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "hold": 2.4
+          }
+        },
+        "direction": 1,
+        "glow": 30,
+        "duration": 0
+      }
+    },
+    "explosive": {
+      "schema": 3,
+      "name": "explosive",
+      "mix": {
+        "transition": {
+          "enter": 0.4,
+          "exit": 0.85,
+          "tracks": {}
+        },
+        "channels": {
+          "floor": {
+            "level": 90,
+            "color": "#fff4de",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "stands": {
+            "level": 51,
+            "color": "#bccedd",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "rim": {
+            "level": 83,
+            "color": "#ff94bc",
+            "speed": 100,
+            "depth": 78,
+            "pattern": "travel",
+            "base": 28,
+            "shape": "bell",
+            "crests": 5,
+            "span": 58,
+            "softness": 100,
+            "period": 1.8,
+            "duty": 45,
+            "travelDirection": -1
+          },
+          "walls": {
+            "level": 62,
+            "color": "#ffba70",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "gates": {
+            "level": 72,
+            "color": "#ffe0a2",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ground": {
+            "level": 56,
+            "color": "#f7a7ca",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "lifts": {
+            "level": 60,
+            "color": "#a2e3ca",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "zones": {
+            "level": 64,
+            "color": "#ffa775",
+            "speed": 100,
+            "depth": 85,
+            "pattern": "travel",
+            "base": 32,
+            "shape": "comet",
+            "crests": 1,
+            "span": 32,
+            "softness": 100,
+            "period": 2,
+            "duty": 45
+          },
+          "beacon": {
+            "level": 88,
+            "color": "#ffe8ac",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "props": {
+            "level": 63,
+            "color": "#a4e7cc",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "annex": {
+            "level": 72,
+            "color": "#ffe0a2",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "approach": {
+            "level": 56,
+            "color": "#f7a7ca",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "sockets": {
+            "level": 60,
+            "color": "#a2e3ca",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ads": {
+            "level": 63,
+            "color": "#eab18a",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          }
+        },
+        "heads": [
+          {
+            "on": true,
+            "color": "#ffe5a0",
+            "level": 88,
+            "width": 18,
+            "aim": "action",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          },
+          {
+            "on": true,
+            "color": "#ff8ab7",
+            "level": 88,
+            "width": 18,
+            "aim": "action",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "fx": {
+          "fixtures": {
+            "on": true,
+            "level": 100,
+            "origin": "player",
+            "x": 50,
+            "y": 50,
+            "speed": 20.7,
+            "loop": false,
+            "period": 7,
+            "pattern": "travel",
+            "beat": 1.9,
+            "count": 2,
+            "gap": 0.69,
+            "width": 7.8,
+            "targets": [
+              "rim",
+              "walls",
+              "gates",
+              "annex",
+              "ground",
+              "approach"
+            ]
+          },
+          "floor": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#43ee82"
+          },
+          "tiers": {
+            "on": false,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#67f5a1"
+          },
+          "rings": {
+            "on": true,
+            "level": 100,
+            "origin": "player",
+            "x": 50,
+            "y": 50,
+            "speed": 20.7,
+            "loop": false,
+            "period": 7,
+            "color": "#ffa6b7",
+            "count": 2,
+            "gap": 0.69,
+            "width": 2.4,
+            "clip": false
+          },
+          "crowd": {
+            "on": true,
+            "level": 100,
+            "origin": "player",
+            "x": 50,
+            "y": 50,
+            "speed": 20.7,
+            "loop": false,
+            "period": 7,
+            "hold": 1.25
+          }
+        },
+        "direction": 1,
+        "glow": 30,
+        "duration": 5.4
+      }
+    },
+    "victory": {
+      "schema": 3,
+      "name": "victory",
+      "mix": {
+        "transition": {
+          "enter": 1,
+          "exit": 1.4,
+          "tracks": {
+            "walls": {
+              "enter": {
+                "delay": 0,
+                "fade": 0.2
+              }
+            },
+            "floor": {
+              "enter": {
+                "delay": 0.12,
+                "fade": 1
+              }
+            },
+            "stands": {
+              "enter": {
+                "delay": 0.8,
+                "fade": 1
+              }
+            },
+            "fx.tiers": {
+              "enter": {
+                "delay": 0.8,
+                "fade": 1.2
+              }
+            },
+            "fx.crowd": {
+              "enter": {
+                "delay": 1.1,
+                "fade": 0.45
+              }
+            }
+          }
+        },
+        "channels": {
+          "floor": {
+            "level": 100,
+            "color": "#58ee92",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "stands": {
+            "level": 84,
+            "color": "#67f5a1",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "rim": {
+            "level": 100,
+            "color": "#62ff97",
+            "speed": 100,
+            "depth": 78,
+            "pattern": "travel",
+            "base": 28,
+            "shape": "bell",
+            "crests": 5,
+            "span": 58,
+            "softness": 100,
+            "period": 1.8,
+            "duty": 45,
+            "travelDirection": -1
+          },
+          "walls": {
+            "level": 77,
+            "color": "#2cff80",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "gates": {
+            "level": 89,
+            "color": "#79ffa7",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ground": {
+            "level": 69,
+            "color": "#65ff95",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "lifts": {
+            "level": 74,
+            "color": "#8cf4b4",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "zones": {
+            "level": 79,
+            "color": "#50ff89",
+            "speed": 100,
+            "depth": 85,
+            "pattern": "travel",
+            "base": 32,
+            "shape": "comet",
+            "crests": 1,
+            "span": 32,
+            "softness": 100,
+            "period": 2,
+            "duty": 45
+          },
+          "beacon": {
+            "level": 100,
+            "color": "#d5ffcc",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "props": {
+            "level": 78,
+            "color": "#72ed9c",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "annex": {
+            "level": 89,
+            "color": "#79ffa7",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "approach": {
+            "level": 69,
+            "color": "#65ff95",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "sockets": {
+            "level": 74,
+            "color": "#8cf4b4",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          },
+          "ads": {
+            "level": 78,
+            "color": "#72ed9c",
+            "speed": 100,
+            "depth": 52,
+            "pattern": "travel"
+          }
+        },
+        "heads": [
+          {
+            "on": true,
+            "color": "#88ffb2",
+            "level": 100,
+            "width": 18,
+            "aim": "player",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          },
+          {
+            "on": true,
+            "color": "#d9ffdb",
+            "level": 100,
+            "width": 18,
+            "aim": "player",
+            "speed": 100,
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "fx": {
+          "fixtures": {
+            "on": true,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "pattern": "travel",
+            "beat": 1.9,
+            "count": 2,
+            "gap": 0.69,
+            "width": 7.8,
+            "targets": [
+              "rim",
+              "walls",
+              "gates",
+              "annex",
+              "ground",
+              "approach"
+            ]
+          },
+          "floor": {
+            "on": true,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#43ee82"
+          },
+          "tiers": {
+            "on": true,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#67f5a1"
+          },
+          "rings": {
+            "on": true,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "color": "#8bffae",
+            "count": 2,
+            "gap": 0.69,
+            "width": 2.4,
+            "clip": true
+          },
+          "crowd": {
+            "on": true,
+            "level": 100,
+            "origin": "beacon",
+            "x": 50,
+            "y": 50,
+            "speed": 20,
+            "loop": false,
+            "period": 7,
+            "hold": 2.4
+          }
+        },
+        "direction": 1,
+        "glow": 30,
+        "duration": 6.2
+      }
+    }
+  }
+}
+;
+// Unity and every camera share a single desk. The first 12 floats are simulation inputs.
+const {LightingTransition} = libraries['lighting-transition'];
+const {neonPower, NeonClock} = libraries['neon-wave'];
+const data = new Float32Array(stageBuffer);
+const ids = ['floor','stands','rim','walls','gates','ground','lifts','zones','beacon','props','annex','approach','sockets','ads'];
+const effects = ['fixtures','floor','tiers','rings','crowd'];
+const names = ['match','night','copper','danger','explosive','victory','return','demo','custom'];
+const frame = new LightingTransition(looks.profiles.match.mix);
+const clocks = [new NeonClock(-1), new NeonClock(1)];
+const heads = [null,null];
+let base = looks.profiles.match.mix, custom = null, live = null, until = Infinity;
+let clock = 0, demo = -1, index = 0;
+const rgbCache = new Map();
+function rgb(hex) {
+  if (!rgbCache.has(hex)) {
+    if (rgbCache.size > 768) rgbCache.clear();
+    rgbCache.set(hex,[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
+  }
+  return rgbCache.get(hex);
+}
+globalThis.loadLook = json => {custom = libraries['lighting-library'].decode(JSON.parse(json)).mix;};
+function recall(id,override) {
+  if (id === 'demo') {demo=0; index=0; return;}
+  let target;
+  if (id === 'return') {
+    const plan = frame.target.transition;
+    frame.start(base,plan,'exit',heads); live=null; until=Infinity; return;
+  }
+  if (looks.profiles[id] || id === 'custom') {
+    target = id==='custom'?custom:looks.profiles[id].mix;
+    if (!target) return;
+    if (demo<0) base=target;
+    live=null;
+  } else {
+    target = libraries['lighting-mix'].broadcastMix(id,base,score);
+    live=id;
+  }
+  const plan=override==null?target.transition:{...target.transition,enter:override};
+  const duration=frame.start(target,plan,'enter',heads);
+  until=live && target.duration>0 ? clock+duration+target.duration : Infinity;
+}
+function advance(dt) {
+  clock+=dt;frame.advance(dt);
+  const c=frame.frame.channels;
+  clocks[0].advance(dt,210/data[8]*c.rim.speed/100,c.rim.travelDirection,c.rim.period);
+  clocks[1].advance(dt,c.zones.speed/400,frame.frame.direction,c.zones.period);
+}
+function advanceDesk(dt) {
+  while (demo>=0 && index<score.demo.length && score.demo[index].at<=demo+dt+1e-8) {
+    const step=score.demo[index++], part=Math.max(0,step.at-demo);
+    advance(part);dt=Math.max(0,dt-part);demo=step.at;recall(step.look,step.enter);
+  }
+  if(demo>=0) {advance(dt);demo+=dt;if(index===score.demo.length && !frame.active)demo=-1;return;}
+  if(clock+dt>=until){const part=Math.max(0,until-clock);advance(part);dt-=part;recall('return');}
+  advance(dt);
+}
+function origin(mode,s) {
+  if(mode==='point')return [(s.x-50)*.8,(50-s.y)*.5];
+  if(mode==='action')return [data[4],data[5]];
+  if(mode==='beacon')return [data[6],data[7]];
+  if(mode==='centre')return [0,0];
+  return [data[2],data[3]];
+}
+function write(index,a,b,c,d){const i=12+index*4;data[i]=a;data[i+1]=b;data[i+2]=c;data[i+3]=d;}
+globalThis.updateShow = function() {
+  const dt=data[0], command=data[1]|0;
+  if(command>0){demo=-1;recall(names[command-1]);}
+  advanceDesk(dt);
+  const f=frame.frame;
+  ids.forEach((key,i)=>{const ch=f.channels[key];write(i,...rgb(ch.color),ch.level/100);});
+  f.heads.forEach((h,i)=>{
+    const k=clock*.24*h.speed/100;
+    let [x,y]=h.aim==='sweep'?[(381+(i?155:-145)*Math.cos(k*.73+i)-395)/9,
+      (5-94*Math.sin(k+i*2.1))/9]:origin(h.aim,h);
+    if(['player','beacon','action'].includes(h.aim)){x+=(i?5:-5)/9;y-=i/3;}
+    const move=frame.headMoves[i],prev=heads[i];
+    if(move?.from && move.amount<1){x=move.from.x+(x-move.from.x)*move.amount;y=move.from.y+(y-move.from.y)*move.amount;}
+    else if(prev){const t=1-Math.exp(-dt*4.1*h.speed/100);x=prev.x+(x-prev.x)*t;y=prev.y+(y-prev.y)*t;}
+    heads[i]={x,y};
+    write(14+i*2,x,y,h.width/2,h.width*.315);write(15+i*2,...rgb(h.color),h.on?h.level/100:0);
+  });
+  let active=0;
+  effects.forEach((key,kind)=>{
+    for(const v of frame.layers[key]){
+      if(v.weight<=0 || active>=16)continue;
+      const s=v.settings,[x,y]=origin(s.origin,s),j=20+active*4;
+      write(j,kind,x,y,v.distance/9);
+      write(j+1,...rgb(s.color||'#fff3bd'),v.weight*s.level/100);
+      write(j+2,s.width||1,(s.gap||0)*s.speed,s.count||1,s.hold||1);
+      const mask=(s.targets||[]).reduce((a,k)=>a|(1<<ids.indexOf(k)),0);
+      write(j+3,v.age,s.pattern==='pulse'?(s.beat||1):0,mask,s.clip?1:0);
+      active++;
+    }
+  });
+  write(18,clock,f.glow/100,active,demo);
+  for(let k=0;k<2;k++){
+    const c=f.channels[k?'zones':'rim'];
+    for(let i=0;i<64;i++)data[12+84*4+k*64+i]=neonPower(c,clocks[k],i/64);
+  }
+};

@@ -6,7 +6,7 @@ The maintained project is C:/Users/user/Desktop/Skirmball. Work on local Git mai
 
 - [Production centre](https://apps.d.ewspace.in/skirmball-centre-de-production/#levels) and [operating guide](assets-bank/viewer/README.md)
 - [Rules](documentation/game-rules.md), [C++ contract](documentation/cpp-architecture.md), [launch and online strategy](documentation/launch-and-online-play.md), [porting research](documentation/skirmball-online-readiness.md)
-- [Verification results and open work](documentation/delivery-verification.md) and [acceptance scenarios](documentation/verification.md)
+- [Verification results and open work](documentation/delivery-verification.md) and [acceptance scenarios](documentation/verification.md) and [animation reference](documentation/animation-reference.md)
 - Project-owned source in unreal/Source, cooked player resources in unreal/Content/StadiumMedia, and editable artwork in assets-bank. The project keeps the copied Unity/Graphite artwork metadata for comparison. Generated builds and private workspaces stay outside Git.
 
 ## Build and run

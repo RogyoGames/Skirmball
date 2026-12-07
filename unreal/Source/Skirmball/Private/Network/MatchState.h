@@ -9,6 +9,10 @@ USTRUCT()
 struct FChallengerGesture
 {
     GENERATED_BODY()
+    UPROPERTY() int8 MoveX = 0;
+    UPROPERTY() int8 MoveY = 0;
+    UPROPERTY() int16 Sight = 0;
+    UPROPERTY() uint8 DashAge = 0;
     UPROPERTY() uint16 LastThrow = 0;
     UPROPERTY() uint16 LastShot = 0;
     UPROPERTY() uint8 Kind = 0;
@@ -41,6 +45,16 @@ struct FMatchFrame
     UPROPERTY() TArray<uint32> Receipts;
     UPROPERTY() TArray<uint8> Equipment;
     UPROPERTY() TArray<FChallengerGesture> Gestures;
+    UPROPERTY() uint32 LastGoal = 0;
+    UPROPERTY() int8 LastScorer = -1;
+    UPROPERTY() int16 GoalY = 0;
+    UPROPERTY() uint8 SoldHome = 0;
+    UPROPERTY() uint8 SoldAway = 0;
+    UPROPERTY() uint8 GateMask = 0;
+    UPROPERTY() uint16 BallHeight = 0;
+    UPROPERTY() uint8 BallFlight = 0;
+    UPROPERTY() uint16 BallLaunchTick = 0;
+    UPROPERTY() int16 BallBearing = 1700;
     UPROPERTY() uint8 BallCharge = 0;
     UPROPERTY() uint8 ChargePower = 0;
     UPROPERTY() TArray<FIntPoint> Robots;
@@ -48,6 +62,7 @@ struct FMatchFrame
     UPROPERTY() TArray<FIntPoint> Shots;
     UPROPERTY() FIntPoint Ball = FIntPoint::ZeroValue;
     UPROPERTY() int8 Carrier = -1;
+    UPROPERTY() uint8 HomeSize = 2;
     UPROPERTY() uint8 Home = 0;
     UPROPERTY() uint8 Away = 0;
 };

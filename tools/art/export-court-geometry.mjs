@@ -25,10 +25,23 @@ for (let i = 0; i <= Math.ceil(end * 32); i++) {
 tables.push('constexpr float EdgeHeights[] = {');
 for (let i = 0; i < heights.length; i += 8) tables.push('    ' + heights.slice(i, i + 8).join(', ') + ',');
 tables.push('};','constexpr FBarrier Barriers[] = {');
+const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+const mix = (a,b,t) => ({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 for (const wall of court.walls) {
-    for (let i = 1; i < wall.points.length; i++) {
-        tables.push('    {' + point(wall.points[i-1]) + ', ' + point(wall.points[i]) + ', ' + literal(wall.radius) + '},');
+    const [a, elbow, b] = wall.points;
+    const trim = Math.min(1.11, Math.min(distance(a,elbow),distance(b,elbow))*.35);
+    const u = mix(elbow,a,trim/distance(a,elbow)), v = mix(elbow,b,trim/distance(b,elbow));
+    const curve = [a];
+    for (let i=0; i<=12; ++i) {
+        const t = i/12;
+        curve.push(mix(mix(u,elbow,t),mix(elbow,v,t),t));
     }
+    curve.push(b);
+    const stations = [0];
+    for (let i=1; i<curve.length; ++i) stations.push(stations[i-1]+distance(curve[i-1],curve[i]));
+    const low = {x:Math.min(a.x,elbow.x,b.x)-wall.radius,y:Math.min(a.y,elbow.y,b.y)-wall.radius};
+    const high = {x:Math.max(a.x,elbow.x,b.x)+wall.radius,y:Math.max(a.y,elbow.y,b.y)+wall.radius};
+    tables.push('    {{'+curve.map(point).join(', ')+'}, {'+stations.map(literal).join(', ')+'}, '+literal(wall.radius)+', '+point(low)+', '+point(high)+'},');
 }
 tables.push('};','constexpr FPoint Stations[] = {' + court.stations.map(point).join(', ') + '};');
 tables.push('constexpr FPoint Hatches[] = {' + court.hatches.map(point).join(', ') + '};');

@@ -26,9 +26,11 @@ if ($Profile -eq 'linux-server') {
 } else {
     $arguments += @('-platform=Win64', "-clientconfig=$Configuration")
 }
+$revision = & git -C $projectRoot rev-parse --verify HEAD
+$changes = & git -C $projectRoot status --porcelain --untracked-files=normal
+$dirty = [bool]$changes
 & $uat @arguments
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-$revision = & git -C $projectRoot rev-parse --verify HEAD 2>$null
 $version = Get-Content -LiteralPath (Join-Path $EngineRoot 'Engine/Build/Build.version') -Raw | ConvertFrom-Json
-$stamp = @{ profile=$Profile; configuration=$Configuration; build=$BuildId; commit=$revision; engine="$($version.MajorVersion).$($version.MinorVersion).$($version.PatchVersion)"; packagedUtc=[DateTime]::UtcNow.ToString('o') }
+$stamp = @{ profile=$Profile; configuration=$Configuration; build=$BuildId; commit=$revision; workingTreeDirty=$dirty; engine="$($version.MajorVersion).$($version.MinorVersion).$($version.PatchVersion)"; packagedUtc=[DateTime]::UtcNow.ToString('o') }
 [IO.File]::WriteAllText((Join-Path $destination 'skirmball-build.json'), ($stamp | ConvertTo-Json), [Text.UTF8Encoding]::new($false))

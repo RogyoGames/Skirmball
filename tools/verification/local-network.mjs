@@ -1,12 +1,15 @@
 import { connectLink, profiles } from './loopback-link.mjs';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+const execute = promisify(execFile);
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const [clientBinary, mode = 'windows-listen', linuxBinary, profile = 'clean', layout = 'auto'] = process.argv.slice(2);
+const [clientBinary, mode = 'windows-listen', linuxBinary, profile = 'clean', layout = 'auto', expectation = 'play'] = process.argv.slice(2);
 if (!clientBinary || !['windows-listen', 'linux-dedicated'].includes(mode)) throw new Error('Supply the packaged client executable and host mode');
 
+if (!['play','reject-version'].includes(expectation)) throw new Error('Unknown protocol expectation');
 const teams = layout === 'auto' ? ['',''] : layout.split('/');
 if (layout !== 'auto' && (teams.some(team => !/^[01]{1,4}$/.test(team)) || teams.join('').length > (mode === 'windows-listen' ? 7 : 8)))
     throw new Error('Use one team digit per local player and separate devices with /');
@@ -20,7 +23,7 @@ const hostPort = 17777;
 const children = [];
 const links = [];
 const address = mode === 'linux-dedicated'
-    ? execFileSync('wsl.exe', ['-d','Ubuntu-26.04','--','hostname','-I'], {encoding:'utf8'}).trim().split(/\s+/)[0]
+    ? execFileSync('wsl.exe', ['-d','Ubuntu-26.04','--exec','hostname','-I'], {encoding:'utf8'}).trim().split(/\s+/)[0]
     : '127.0.0.1';
 const seed = 7463;
 const wslPath = path => '/mnt/' + path[0].toLowerCase() + path.slice(2).replaceAll('\\', '/');
@@ -47,9 +50,9 @@ try {
         launch(exe, ['/Engine/Maps/Entry?listen?TeamSize=4', '-port='+hostPort, ...common, '-abslog='+serverLog], dirname(exe));
     } else {
         if (!linuxBinary) throw new Error('Supply the staged Ubuntu server executable');
-        launch('wsl.exe', ['-d','Ubuntu-26.04','--','bash','-c',
+        launch('wsl.exe', ['-d','Ubuntu-26.04','--exec','bash','-c',
             'echo "$$" > "$1"; shift; exec "$@"', '_', wslPath(pidFile), linuxBinary,
-            '/Engine/Maps/Entry?TeamSize=4','-port='+hostPort,...common,'-abslog='+wslPath(serverLog)],root);
+            '/Engine/Maps/Entry?TeamSize=4','-port='+hostPort,'-SkirmballTickProbe',...common,'-abslog='+wslPath(serverLog)],root);
     }
     await waitFor(serverLog, /listening on port 17777/i, 45);
     const logs = [];
@@ -60,6 +63,14 @@ try {
         logs.push(path);
         launch(exe, ['127.0.0.1:'+route.port+(teams[i] ? '?SkirmTeam='+teams[i][0] : ''),...common, '-SkirmballSeatProbe='+teams[i], '-SkirmballInputProbe', '-abslog='+path], dirname(exe));
     }
+    if (expectation === 'reject-version') {
+        await waitFor(serverLog, /CheckVersion: Incompatible version.*bValidNetVersion: 0/i, 35);
+        const host = await logText(serverLog);
+        if (/Skirmball assigned seat/.test(host)) throw new Error('An incompatible client received a seat');
+        const result = {mode,profile,expectation,rejected:true,logs:output};
+        await writeFile(resolve(output,'result.json'),JSON.stringify(result,null,2));
+        console.log(JSON.stringify(result));
+    } else {
     await Promise.all(logs.map(path => waitFor(path, /Welcomed by server|Join succeeded|Join request/i, 40)));
     const clients = [];
     for (const [index, path] of logs.entries()) {
@@ -97,16 +108,34 @@ try {
     const host = await logText(serverLog);
     const seats = [...host.matchAll(/Skirmball assigned seat (\d+)/g)].map(v=>Number(v[1]));
     if (new Set(seats).size !== clients.length + (mode === 'windows-listen' ? 1 : 0)) throw new Error('Unexpected assigned seats '+seats);
-    const result = {mode, profile, layout, seed, seats, clients, links: links.map(route => route.counts), logs: output};
+    let refereeProcess;
+    let refereeTiming;
+    if (mode === 'linux-dedicated') {
+        const pid = (await logText(pidFile)).trim();
+        if (!/^\d+$/.test(pid)) throw new Error('Missing Linux referee process identity');
+        const meter = wslPath(resolve(root,'tools/verification/referee_process.py'));
+        const {stdout} = await execute('wsl.exe', ['-d','Ubuntu-26.04','--exec','python3','-B',meter,pid,linuxBinary],
+            {windowsHide:true,timeout:15000});
+        refereeProcess = JSON.parse(stdout);
+        const timing = /Skirmball referee timing tick=(\d+) rate=([\d.]+) frame_p50_ms=([\d.]+) frame_p99_ms=([\d.]+) frame_max_ms=([\d.]+) over20=(\d+) catchups=(\d+) rules_max_ms=([\d.]+)/g;
+        refereeTiming = [...(await logText(serverLog)).matchAll(timing)].map(match=> {
+            const [tick,rate,median,p99,max,over20,catchups,rulesMax]=match.slice(1).map(Number);
+            return {tick,rate,median,p99,max,over20,catchups,rulesMax};
+        });
+        if (!refereeTiming.length) throw new Error('Missing native referee timing samples');
+    }
+    const result = {mode, profile, layout, seed, seats, clients, refereeProcess, refereeTiming, links: links.map(route => route.counts), logs: output};
     await writeFile(resolve(output, 'result.json'), JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result));
+    }
 } finally {
     for (const route of links) route.close();
     if (mode === 'linux-dedicated') {
         const pid = (await logText(pidFile)).trim();
         if (/^\d+$/.test(pid)) {
-            const name = execFileSync('wsl.exe',['-d','Ubuntu-26.04','--','readlink','/proc/'+pid+'/exe'],{encoding:'utf8'}).trim();
-            if (name === linuxBinary) execFileSync('wsl.exe',['-d','Ubuntu-26.04','--','kill','-TERM',pid]);
+            const {stdout} = await execute('wsl.exe',['-d','Ubuntu-26.04','--exec','readlink','/proc/'+pid+'/exe'],
+                {windowsHide:true}).catch(() => ({stdout:''}));
+            if (stdout.trim() === linuxBinary) await execute('wsl.exe',['-d','Ubuntu-26.04','--exec','kill','-TERM',pid],{windowsHide:true});
         }
     }
     for (const child of children.reverse()) if (child.exitCode === null) child.kill();
