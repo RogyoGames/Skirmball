@@ -32,6 +32,7 @@ void FStadiumFleet::Spawn(EFleetRole Role, int Passenger)
     Bot = {};
     Bot.Id = NextId++;
     Bot.Role = Role;
+    ++Present[static_cast<int>(Role)];
     Bot.Passenger = Passenger;
     Bot.Gate = GateOrder[NextGate++ % 4];
     Bot.Position = FSportCourt::Gate(Bot.Gate);
@@ -63,6 +64,7 @@ void FStadiumFleet::Step(FSportMatch& Match)
     {
         if (Units[I].Health > 0) { continue; }
         if (!Units[I].bReturning && WreckCount < Capacity) { Wrecks[WreckCount++] = Units[I].Position; }
+        --Present[static_cast<int>(Units[I].Role)];
         Units[I] = Units[--Used];
     }
     for (int I = 0; I < Match.NumPlayers(); ++I)
@@ -70,21 +72,51 @@ void FStadiumFleet::Step(FSportMatch& Match)
         if (Match.Player(I).Health > 0) { continue; }
         bool bAssigned = false;
         for (int J = 0; J < Used; ++J) { bAssigned |= Units[J].Passenger == I; }
-        if (!bAssigned) { Spawn(EFleetRole::Ambulance, I); }
+        if (bAssigned) { continue; }
+        const int Limit = Composition.Mode() == EFleetMode::Custom ? Composition.Target(8) : 8;
+        if (Limit == 0)
+        {
+            const auto& Player = Match.Player(I);
+            Match.Transport(I, {Player.Team == 0 ? -35.4f : 35.4f, Player.Position.Y >= 0.f ? 5.f : -5.f}, true);
+        }
+        else if (Present[8] < Limit) { Spawn(EFleetRole::Ambulance, I); }
     }
-    if (Match.Tick() >= 300 && Match.Tick() % 39 == 0)
-    {
-        const int Target = bReinforced ? 64 : 12;
-        for (int N = 0; N < (bReinforced ? 4 : 1) && Used < Target; ++N) { Spawn(Order[Dispatch++ % 7]); }
-    }
-    if (WreckCount >= 4)
-    {
-        bool bCleaning = false;
-        for (int I = 0; I < Used; ++I) { bCleaning |= Units[I].Role == EFleetRole::Cleaner; }
-        if (!bCleaning) { Spawn(EFleetRole::Cleaner); }
-    }
+    if (Match.Tick() >= NextDispatchTick) { DispatchWave(Match.Tick()); }
+    const int CleanerLimit = Composition.Mode() == EFleetMode::Custom ? Composition.Target(7) : 1;
+    if (Present[7] < std::min(WreckCount / 4, CleanerLimit)) { Spawn(EFleetRole::Cleaner); }
     const int CountBeforeDispatch = Used;
     for (int I = 0; I < CountBeforeDispatch; ++I) { Advance(Match, Units[I]); }
+}
+
+void FStadiumFleet::Configure(const FFleetComposition& Setup, EAiLevel Difficulty)
+{
+    Composition = Setup;
+    Level = Difficulty;
+    NextDispatchTick = Composition.Mode() == EFleetMode::Custom ? 1 : 300;
+}
+
+void FStadiumFleet::DispatchWave(uint32_t Tick)
+{
+    if (Composition.Mode() != EFleetMode::Custom)
+    {
+        const bool Reinforced = Composition.Mode() == EFleetMode::Reinforced;
+        const int Number = std::min((Reinforced ? 64 : 12) - Used, Reinforced ? 4 : 1);
+        for (int I = 0; I < Number; ++I) { Spawn(Order[Dispatch++ % 7]); }
+        if (Number > 0) { NextDispatchTick = Reinforced ? Tick + 108 : NextDispatchTick + 360; }
+        return;
+    }
+    for (int Added = 0, Full = 0; Added < 4 && Full < 7 && Used < Capacity;)
+    {
+        const auto Role = Order[Dispatch++ % 7];
+        const int Index = static_cast<int>(Role);
+        const int Missing = Composition.Target(Index) - Present[Index];
+        const bool ViaCarrier = Role == EFleetRole::Rapid && Composition.Target(6) > 0 && Missing <= 4;
+        if (Missing <= 0 || ViaCarrier) { ++Full; continue; }
+        Spawn(Role);
+        ++Added;
+        Full = 0;
+    }
+    NextDispatchTick = Tick + 39;
 }
 
 void FStadiumFleet::Advance(FSportMatch& Match, FAutomaton& Bot)
@@ -122,7 +154,8 @@ void FStadiumFleet::Advance(FSportMatch& Match, FAutomaton& Bot)
     {
         if (!Bot.bReturning && Bot.Age > 3.f)
         {
-            for (int I = 0; I < 4 && Used < Capacity; ++I)
+            const int Drops = Composition.Mode() == EFleetMode::Custom ? std::min(4, Composition.Target(1) - Present[1]) : 4;
+            for (int I = 0; I < Drops && Used < Capacity; ++I)
             {
                 Spawn(EFleetRole::Rapid);
                 Units[Used - 1].Position = Bot.Position + FPoint{(I % 2 - .5f) * 1.6f, (I / 2 - .5f) * 1.8f};
@@ -136,6 +169,7 @@ void FStadiumFleet::Advance(FSportMatch& Match, FAutomaton& Bot)
         }
         return;
     }
+    if (Level == EAiLevel::Inactive) { return; }
     float Best = 1.e15f;
     int Seat = -1;
     for (int I = 0; I < Match.NumPlayers(); ++I)
@@ -155,7 +189,8 @@ void FStadiumFleet::Advance(FSportMatch& Match, FAutomaton& Bot)
     if (Best > Reach * Reach * .61f) { Move(Bot, Target, Bot.Role == EFleetRole::Rapid ? 4.3f : 1.75f); }
     if (Best > Reach * Reach || Bot.Cooldown > 0) { return; }
     Bot.LastAttackAge = Bot.Age;
-    Bot.Cooldown = Bot.Role == EFleetRole::Rapid ? 1.5f : 2.55f;
+    const float IntervalScale = Level == EAiLevel::Low ? 1.8f : Level == EAiLevel::High ? .72f : 1.f;
+    Bot.Cooldown = (Bot.Role == EFleetRole::Rapid ? 1.5f : 2.55f) * IntervalScale;
     Bot.Heading = UnitDirection(Target - Bot.Position, Bot.Heading);
     if (Bot.Role == EFleetRole::Diffuser)
     {
@@ -167,7 +202,8 @@ void FStadiumFleet::Advance(FSportMatch& Match, FAutomaton& Bot)
     }
     else if (Bot.Role == EFleetRole::Artillery || Bot.Role == EFleetRole::Epicentre)
     {
-        Match.Warn(Bot.Role == EFleetRole::Artillery ? Target : Bot.Position,
+        const float Lead = Level == EAiLevel::Low ? 0.f : Level == EAiLevel::High ? .48f : .18f;
+        Match.Warn(Bot.Role == EFleetRole::Artillery ? Target + Match.Player(Seat).Velocity * Lead : Bot.Position,
                    Bot.Role == EFleetRole::Artillery ? 2.2f : 5.2f, .75f, -1, 2);
     }
     else { Match.Fire(Bot.Position, Bot.Heading * (Bot.Role == EFleetRole::Heavy ? 6.2f : 8.f),

@@ -115,6 +115,7 @@ public:
     const FStadiumFleet& Fleet() const { return Robots; }
     void EnableFleet(bool Enabled) { bFleetEnabled = Enabled; }
     void Reinforce(bool Enabled) { Robots.SetReinforced(Enabled); }
+    void ApplyPreparation(const FMatchPreparation& Setup);
     void PreparePressure();
     void Fire(FPoint Start, FPoint Velocity, int Team, int Damage, float Life);
     void Warn(FPoint At, float Radius, float Delay, int Team, int Damage);
@@ -137,6 +138,7 @@ private:
     void DamagePlayer(int Seat, int Damage);
     void AdvanceWarnings();
     bool VisitLocker(int Seat, const FSeatCommand& Command);
+    std::array<EAiLevel, 2> TeamLevels {EAiLevel::Medium, EAiLevel::Medium};
     FStadiumFleet Robots;
     bool bFleetEnabled = true;
     std::array<FLockerRoom, 2> Rooms;

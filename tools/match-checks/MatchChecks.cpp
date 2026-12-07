@@ -74,6 +74,54 @@ static void CheckPersonalCapacities()
     Require(!Personal.Shield && !Personal.BoostSeconds && !Personal.Absorb(1), "Capacity expiration");
 }
 
+static void CheckPreparation()
+{
+    FMatchPreparation Setup;
+    auto& Kit = Setup.LocalKit(0);
+    Require(Setup.TeamSize == 2 && !Setup.bTogether && Setup.LocalSeat(1)==2, "Starting team layout");
+    Require(Kit.Credits()==12 && Kit.Slots()==3 && Kit.Item(0)==ECapacity::Rifle && Kit.Item(1)==ECapacity::Grenade && Kit.Item(2)==ECapacity::Heal, "Starting equipment");
+    Require(Kit.ReplaceStarting(ECapacity::Sniper) && Kit.Credits()==11, "Starting trade-in");
+    Require(Kit.ReplaceStarting(ECapacity::Heal) && Kit.Item(2)==ECapacity::Sniper && Kit.Credits()==11,"Swap owned equipment");
+    Require(Kit.RemoveStartingSlot() && Kit.Credits()==14 && Kit.Slots()==2,"Remove and refund");
+    Require(Kit.AddStartingSlot() && Kit.Active()==ECapacity::Pistol && Kit.Credits()==12,"Cheapest available slot");
+    Setup.TeamSize=4;
+    Require(Setup.LocalSeat(1)==4 && Setup.LocalKit(0).Active()==ECapacity::Pistol,"Preserve team kit on resize");
+    Setup.bTogether=true;
+    Require(Setup.LocalSeat(1)==1 && Setup.PlayableLocals(4)==4,"Shared team seats");
+    Setup.TeamSize=2;
+    Require(Setup.PlayableLocals(4)==2,"Shared team capacity");
+    Setup.Fleet.Select(EFleetMode::Reinforced);
+    Require(Setup.Fleet.Target(0)==10 && Setup.Fleet.Target(1)==14,"Reinforced draft");
+    Setup.Fleet.Clear();
+    Setup.Fleet.Edit(0,200);
+    Setup.Fleet.Edit(7,9);
+    Require(Setup.Fleet.Target(0)==64 && Setup.Fleet.Target(7)==8,"Fleet bounds");
+    Setup.Fleet.Edit(0,2);
+    Setup.Fleet.Select(EFleetMode::Standard);
+    Setup.Fleet.Select(EFleetMode::Custom);
+    Require(Setup.Fleet.Target(0)==2 && Setup.Fleet.Target(1)==0,"Retain custom draft");
+    Setup.Levels.fill(EAiLevel::Inactive);
+    FSportMatch Match(2);
+    Match.ApplyPreparation(Setup);
+    const auto Start = Match.Player(0).Position;
+    for (int I=0; I<400; ++I) { Match.Step({},0); }
+    Require(Match.Fleet().Count()==2 && Match.Fleet().Unit(1).Role==EFleetRole::Heavy,"Custom referee roster");
+    Require(Match.Player(0).Position.X==Start.X && Match.Player(0).Position.Y==Start.Y && !Match.NumShots(),"Inactive AI");
+    Require(Match.Player(0).Kit.Active()==ECapacity::Pistol,"Starting kit applied to referee");
+    FSportMatch Fresh(2);
+    Fresh.ApplyPreparation(Setup);
+    Require(Fresh.Tick()==0 && Fresh.Score(0)==0 && Fresh.Ball().Carrier==-1 && Fresh.Player(0).Kit.Credits()==12,"Fresh round from saved preparation");
+    FSportMatch Standard;
+    for (int I=0; I<299; ++I) { Standard.Step({},15); }
+    Require(!Standard.Fleet().Count(),"No automatic robot before five seconds");
+    Standard.Step({},15);
+    Require(Standard.Fleet().Count()==1,"First automatic dispatch");
+    for (int I=0; I<359; ++I) { Standard.Step({},15); }
+    Require(Standard.Fleet().Count()==1,"Standard dispatch cadence");
+    Standard.Step({},15);
+    Require(Standard.Fleet().Count()==2,"Second automatic dispatch");
+}
+
 static void Measure(bool Pressure)
 {
     constexpr int Steps = 3600;
@@ -117,6 +165,7 @@ int main(int Argc, char** Argv)
         Require(Hit == CrossesDash(120, Distance), "Dash verdict differs by tick rate");
         Hits += Hit ? 1 : 0;
     }
+    CheckPreparation();
     Require(Hits == 194, "Swept geometry differs from the original continuous reference");
     std::array<FSeatCommand, FSportMatch::MaxPlayers> Input {};
     FSportMatch Match;

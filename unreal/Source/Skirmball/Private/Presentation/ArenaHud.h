@@ -17,6 +17,7 @@ class AArenaHud : public AHUD
 {
     GENERATED_BODY()
 public:
+    const FFleetDrawing& FleetArt() const { return Fleet; }
     virtual void BeginPlay() override;
     virtual void DrawHUD() override;
     FVector2D ScreenToCourt(FVector2D Pixel) const { return Camera.ScreenToCourt(Pixel); }

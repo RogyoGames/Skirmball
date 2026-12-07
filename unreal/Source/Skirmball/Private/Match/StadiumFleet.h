@@ -1,5 +1,6 @@
 #pragma once
 #include "ArenaGeometry.h"
+#include "MatchPreparation.h"
 #include <array>
 #include <cstdint>
 
@@ -28,16 +29,19 @@ struct FAutomaton
 class FStadiumFleet
 {
 public:
-    static constexpr int Capacity = 112;
+    // Seven field roles can request 64 units and the two service roles eight each.
+    static constexpr int Capacity = 7 * 64 + 2 * 8;
     void Step(FSportMatch& Match);
     const FAutomaton& Unit(int Index) const { return Units[Index]; }
     int Count() const { return Used; }
     void Hit(int Index, int Damage);
-    void SetReinforced(bool Enabled) { bReinforced = Enabled; }
+    void SetReinforced(bool Enabled) { Composition.Select(Enabled ? EFleetMode::Reinforced : EFleetMode::Standard); }
+    void Configure(const FFleetComposition& Setup, EAiLevel Difficulty);
     void PreparePressure();
 private:
     void Spawn(EFleetRole Role, int Passenger = -1);
     void Advance(FSportMatch& Match, FAutomaton& Unit);
+    void DispatchWave(uint32_t Tick);
     std::array<FAutomaton, Capacity> Units {};
     std::array<FPoint, Capacity> Wrecks {};
     int WreckCount = 0;
@@ -45,6 +49,9 @@ private:
     int NextId = 16;
     int Dispatch = 0;
     int NextGate = 0;
-    bool bReinforced = false;
+    FFleetComposition Composition;
+    EAiLevel Level = EAiLevel::Medium;
+    uint32_t NextDispatchTick = 300;
+    std::array<int, FFleetComposition::RoleCount> Present {};
 };
 }

@@ -30,7 +30,33 @@ void AArenaGameMode::InitGame(const FString& MapName, const FString& Options, FS
 #if UE_SERVER && !UE_BUILD_SHIPPING
     bMeasureTicks = FParse::Param(FCommandLine::Get(),TEXT("SkirmballTickProbe"));
 #endif
-    Match.Reinforce(UGameplayStatics::HasOption(Options, TEXT("Reinforced")));
+    Setup.TeamSize = DefaultSize == 4 ? 4 : 2;
+    if (UGameplayStatics::HasOption(Options, TEXT("Reinforced"))) { Setup.Fleet.Select(Skirmball::EFleetMode::Reinforced); }
+    const FString Levels = UGameplayStatics::ParseOption(Options, TEXT("AiLevels"));
+    if (!Levels.IsEmpty())
+    {
+        if (Levels.Len() != 3 || !Levels.IsNumeric()) { Error = TEXT("Invalid AI levels"); return; }
+        for (int I = 0; I < 3; ++I)
+        {
+            if (Levels[I] < '0' || Levels[I] > '3') { Error = TEXT("Invalid AI level"); return; }
+            Setup.Levels[I] = static_cast<Skirmball::EAiLevel>(Levels[I] - '0');
+        }
+    }
+    const FString Counts = UGameplayStatics::ParseOption(Options, TEXT("FleetTargets"));
+    if (!Counts.IsEmpty())
+    {
+        TArray<FString> Fields;
+        Counts.ParseIntoArray(Fields, TEXT(","), false);
+        if (Fields.Num() != Skirmball::FFleetComposition::RoleCount) { Error = TEXT("Invalid fleet"); return; }
+        for (int I = 0; I < Fields.Num(); ++I)
+        {
+            int Count = 0;
+            if (!LexTryParseString(Count, *Fields[I]) || Count < 0 || Count > Skirmball::FFleetComposition::Limit(I))
+            { Error = TEXT("Invalid fleet quantity"); return; }
+            Setup.Fleet.Edit(I, Count);
+        }
+    }
+    Match.ApplyPreparation(Setup);
     if (UGameplayStatics::HasOption(Options, TEXT("Pressure"))) { Match.PreparePressure(); }
 }
 
@@ -57,22 +83,6 @@ FString AArenaGameMode::InitNewPlayer(APlayerController* NewPlayer, const FUniqu
         }
     }
     return TEXT("Il ne reste aucune place dans cette équipe.");
-}
-
-bool AArenaGameMode::SelectOfflineTeam(AMatchController& Controller, int Team)
-{
-    if (GetNetMode() != NM_Standalone || Team < 0 || Team > 1 || Controller.GetSeat() < 0) { return false; }
-    const int OldSeat = Controller.GetSeat();
-    if (Match.Player(OldSeat).Team == Team) { return true; }
-    for (int Seat = Match.TeamStart(Team); Seat < Match.TeamStart(Team) + Match.TeamCount(Team); ++Seat)
-    {
-        if (Controllers[Seat].IsValid()) { continue; }
-        Controllers[OldSeat].Reset();
-        Controllers[Seat] = &Controller;
-        Controller.AssignSeat(Seat);
-        return true;
-    }
-    return false;
 }
 
 bool AArenaGameMode::SampleLocalChallenger(int Seat, Skirmball::FChallengerPose& Pose, float& MatchSeconds) const
@@ -110,6 +120,12 @@ void AArenaGameMode::Tick(float DeltaSeconds)
     const double StartedAt = bMeasureTicks ? FPlatformTime::Seconds() : 0.;
     const uint32 Before = Match.Tick();
 #endif
+    if (Phase == ELocalMatchPhase::Preparation && GetWorld()->TimeSeconds >= NextDeviceRefresh)
+    {
+        RefreshLocalDevices();
+        NextDeviceRefresh = GetWorld()->TimeSeconds + .5;
+    }
+    if (Phase != ELocalMatchPhase::Playing) { return; }
     Accumulator += DeltaSeconds;
     while (Accumulator + 1.e-9 >= 1.0 / 60.0)
     {
@@ -130,8 +146,8 @@ void AArenaGameMode::Tick(float DeltaSeconds)
         if (bCircleReview)
         {
             Commands = {};
-            const float Phase = Match.Tick() * (.8f/60.f);
-            Commands[0].Move = {FMath::Cos(Phase), FMath::Sin(Phase)};
+            const float OrbitAngle = Match.Tick() * (.8f/60.f);
+            Commands[0].Move = {FMath::Cos(OrbitAngle), FMath::Sin(OrbitAngle)};
             HumanSeats = 0xff;
         }
 #endif
@@ -158,6 +174,7 @@ void AArenaGameMode::Tick(float DeltaSeconds)
             }
         }
         if (auto* State = GetGameState<AMatchState>()) { State->Capture(Match); }
+        if (GetNetMode() == NM_Standalone && Match.IsFinished()) { Phase = ELocalMatchPhase::Finished; Accumulator = 0; break; }
     }
 #if UE_SERVER && !UE_BUILD_SHIPPING
     if (bMeasureTicks) { Timing.Record(Before, Match.Tick(), StartedAt); }

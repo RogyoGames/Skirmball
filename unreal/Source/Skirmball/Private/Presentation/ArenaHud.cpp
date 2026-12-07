@@ -198,6 +198,8 @@ void AArenaHud::DrawHUD()
     }
     MatchBall.Draw(*this, Frame, Camera.Origin(), Scale);
     Lockers.Draw(*this, Camera, Frame, RigTextures);
+    const auto* LocalMode = GetWorld()->GetAuthGameMode<AArenaGameMode>();
+    if (LocalMode && LocalMode->LocalPhase() == ELocalMatchPhase::Preparation) { return; }
     DrawRect(FLinearColor(.025f,.039f,.044f,1.f),0.f,Canvas->SizeY*.85f,Canvas->SizeX,Canvas->SizeY*.15f);
     DrawText(FString::Printf(TEXT("%d   -   %d"), Frame.Home, Frame.Away), FLinearColor::White,
              Canvas->SizeX * .47f, 12.f, GEngine->GetLargeFont());

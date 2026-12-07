@@ -2,6 +2,12 @@
 
 Two teams of Challengers contest one ball. The reference match supports 2v2 and 4v4 with up to four local controllers, AI teammates and opponents, and a first-to-three match. Further design decisions below await playtests. See [verification](verification.md).
 
+## Starting and comparing a local round
+
+Open either the Unity reference or the Windows Unreal game. The initial local preparation selection is 2v2, alternating controllers, a standard fleet and Medium AI for Aqua, Coral and neutral robots. Each Challenger starts with a rifle, impulse grenade and healing equipment and 12 unspent credits. The simulation waits at tick zero until **Jouer**, Enter, Start or **Observer les deux IA**. Exhibition gives both teams to the referee.
+
+Escape ends the local round and restores the preparation screen at 0–0 with the ball free at centre. Starting equipment and budget, format, controller grouping, fleet draft and all three AI levels carry over. Purchases made in the round belong to that round. Start pauses or resumes local play, and a finished match offers **Rejouer**. A live online match has its own referee. A connected player opening their local menu leaves the other households playing.
+
 ## What the teams play for
 
 

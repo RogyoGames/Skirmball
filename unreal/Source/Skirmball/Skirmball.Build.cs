@@ -9,7 +9,7 @@ public class Skirmball : ModuleRules
         PrivateDependencyModuleNames.Add("RHI");
         if (Target.Type != TargetType.Server)
         {
-            PrivateDependencyModuleNames.AddRange(new[] { "Slate", "SlateCore", "CommonInput" });
+            PrivateDependencyModuleNames.AddRange(new[] { "Slate", "SlateCore", "CommonInput", "ApplicationCore" });
         }
         if (Target.Platform == UnrealTargetPlatform.Win64 && Target.Type != TargetType.Server)
         {

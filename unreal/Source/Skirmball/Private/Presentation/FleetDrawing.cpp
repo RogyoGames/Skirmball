@@ -23,6 +23,23 @@ void FFleetDrawing::Load()
     Medic = FImageUtils::ImportFileAsTexture2D(Root / TEXT("Medic.png"));
 }
 
+UTexture2D* FFleetDrawing::Portrait(int Role, FBox2f& UV, FVector2D& Size) const
+{
+    if (Role == 8)
+    {
+        UV = FBox2f({0,0},{1,1});
+        if (Medic) { Size = FVector2D(Medic->GetSizeX(), Medic->GetSizeY()); }
+        return Medic;
+    }
+    if (Role < 0 || Role >= UE_ARRAY_COUNT(RolePoses)) { return nullptr; }
+    const int Clip = RolePoses[Role][0];
+    if (!Sheets.IsValidIndex(Clip) || !Sheets[Clip]) { return nullptr; }
+    const auto& Cell = Frames[Clips[Clip].First];
+    UV = FBox2f({Cell.U,Cell.V},{Cell.U + Cell.UW,Cell.V + Cell.VH});
+    Size = FVector2D(Cell.UW * Sheets[Clip]->GetSizeX(), Cell.VH * Sheets[Clip]->GetSizeY());
+    return Sheets[Clip];
+}
+
 void FFleetDrawing::Collect(FReferenceCollector& Collector)
 {
     Collector.AddReferencedObjects(Sheets);

@@ -23,6 +23,17 @@ FSportMatch::FSportMatch(int Home, int Away) : HomeSize(std::clamp(Home, 1, 4)),
     Kickoff();
 }
 
+void FSportMatch::ApplyPreparation(const FMatchPreparation& Setup)
+{
+    TeamLevels = {Setup.Levels[0], Setup.Levels[1]};
+    Robots.Configure(Setup.Fleet, Setup.Levels[2]);
+    for (int I = 0; I < PlayerCount; ++I)
+    {
+        const int Team = Players[I].Team;
+        Players[I].Kit = Setup.Kits[Team][I - TeamStart(Team)];
+    }
+}
+
 void FSportMatch::Kickoff()
 {
     MatchBall = {};
@@ -49,7 +60,10 @@ FSeatCommand FSportMatch::BotCommand(int Index) const
     const auto& Player = Players[Index];
     const FPoint Goal {32.f * AttackSign(Player.Team), 0};
     FSeatCommand Result;
-    FPoint Target = MatchBall.Position;
+    const EAiLevel Level = TeamLevels[Player.Team];
+    if (Level == EAiLevel::Inactive) { return Result; }
+    const float Lead = Level == EAiLevel::Low ? 0.f : Level == EAiLevel::High ? .24f : .09f;
+    FPoint Target = MatchBall.Position + MatchBall.Velocity * Lead;
     if (MatchBall.Carrier == Index)
     {
         Target = Goal;
@@ -64,7 +78,7 @@ FSeatCommand FSportMatch::BotCommand(int Index) const
         Target = {std::clamp(MatchBall.Position.X + AttackSign(Player.Team) * 5.f,-26.f,26.f),
                   (Index % 2 == 0 ? 1.f : -1.f) * 5.f};
     }
-    else if (MatchBall.Carrier >= 0 && (Target - Player.Position).LengthSquared() < 3.f)
+    else if (Level != EAiLevel::Low && MatchBall.Carrier >= 0 && (Target - Player.Position).LengthSquared() < 3.f)
     {
         Result.Pressed = Dash;
     }

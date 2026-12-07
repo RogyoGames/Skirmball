@@ -9,6 +9,12 @@ if (args.Length == 2 && args[1] == "--capacities")
     CapacityReference.Verify(new SportCourt(source));
     return;
 }
+if (args.Length == 2 && args[1] == "--preparation")
+{
+    using var source = File.OpenRead(args[0]);
+    PreparationReference.Verify(new SportCourt(source));
+    return;
+}
 if (args.Length != 3) throw new ArgumentException("Supply court, input script and trace output.");
 using var courtStream = File.OpenRead(args[0]);
 var court = new SportCourt(courtStream);

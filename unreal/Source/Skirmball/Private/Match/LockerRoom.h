@@ -11,6 +11,14 @@ class FLoadout
 {
 public:
     ECapacity Active() const { return Items[Selected]; }
+    static int Price(ECapacity Item);
+    int Slots() const { return Count; }
+    int Selection() const { return Selected; }
+    ECapacity Item(int Slot) const { return Items[Slot]; }
+    void Select(int Slot) { if (Slot >= 0 && Slot < Count) { Selected = Slot; } }
+    bool ReplaceStarting(ECapacity Item);
+    bool AddStartingSlot();
+    bool RemoveStartingSlot();
     void Cycle(int Direction);
     bool Buy(ECapacity Offer);
     int Credits() const { return Money; }

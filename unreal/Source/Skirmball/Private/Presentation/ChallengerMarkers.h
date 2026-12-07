@@ -11,6 +11,8 @@ public:
     void Load();
     void Collect(FReferenceCollector& Collector);
     void DrawGround(AHUD& Hud, FVector2D Center, float Scale, int LocalSeat, bool Home) const;
+    static FLinearColor TeamColor(bool Home);
+    static FLinearColor SeatColor(int LocalSlot, bool Home);
     static float StatusDiameter(float MatchSeconds);
     void DrawStatus(AHUD& Hud, FVector2D Center, float Width, bool Home, bool Healing) const;
 private:

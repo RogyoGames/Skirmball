@@ -1,4 +1,5 @@
 #include "MatchCamera.h"
+#include "../Match/ArenaGameMode.h"
 #include "../Network/MatchController.h"
 #include "../Network/MatchState.h"
 #include "Engine/GameInstance.h"
@@ -68,6 +69,8 @@ void FMatchCamera::Update(UGameInstance *Game, const FMatchFrame &Frame, FVector
 #if !UE_BUILD_SHIPPING && !UE_SERVER
     bOverview |= Frame.Tick<210 && FParse::Param(FCommandLine::Get(),TEXT("SkirmballCircleReview"));
 #endif
+    const auto* Mode = Game->GetWorld()->GetAuthGameMode<AArenaGameMode>();
+    bOverview |= Mode && (Mode->LocalPhase() == ELocalMatchPhase::Preparation || Mode->IsExhibition());
     const FVector2D Center = bOverview ? FVector2D::ZeroVector : (Low + High) * .5;
     const double Target =
         bOverview ? FMath::Max(83.333333 * .505, 101.333333 * .505 / Aspect)

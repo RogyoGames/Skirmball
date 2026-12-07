@@ -2,6 +2,7 @@
 
 #include "GameFramework/PlayerController.h"
 #include "OwnerMovement.h"
+#include "../Presentation/MatchDebugOverlay.h"
 #include "../Match/ChallengerPose.h"
 #include "MatchController.generated.h"
 
@@ -31,6 +32,12 @@ public:
     virtual void PlayerTick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     void ToggleMenu();
+    void ClearRoundInput();
+    int SelectedFleetRow = 0;
+    int SelectedAiGroup = 0;
+    void ToggleDebug(bool bPerformance) { DebugOverlay.Toggle(*this,bPerformance); }
+    void CloseHelp() { DebugOverlay.CloseHelp(*this); }
+    void SyncLocalMenu();
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     void AssignSeat(int NewSeat) { Seat = NewSeat; }
     int GetSeat() const { return Seat; }
@@ -49,6 +56,9 @@ private:
     TArray<FSeatSample> Pending;
     FSeatSample Continuous;
     TSharedPtr<class SWidget> Menu;
+    FMatchDebugOverlay DebugOverlay;
+    bool bReservedShotKey = false;
+    int DisplayedLocalPhase = -1;
     bool bSeatProbeStarted = false;
     uint32 NextSequence = 1;
     double SendAccumulator = 0;

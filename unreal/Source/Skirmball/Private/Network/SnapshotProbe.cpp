@@ -45,6 +45,14 @@ void RecordSnapshot(const FMatchFrame& F)
 {
     static const bool Enabled = FParse::Param(FCommandLine::Get(),TEXT("SkirmballStateProbe"));
     if (!Enabled || F.Tick%5 != 0) { return; }
+    static const bool InspectPreparation = FParse::Param(FCommandLine::Get(),TEXT("SkirmballPreparationProbe"));
+    if (InspectPreparation && F.Players.Num() == 4 && F.Tick >= 180)
+    {
+        int Heavy = 0;
+        for (const auto& Robot : F.RobotViews) { Heavy += Robot.Role == 0; }
+        UE_LOG(LogTemp,Display,TEXT("Skirmball prepared frame tick=%u home=%u robots=%d heavy=%d aqua2=%d,%d coral2=%d,%d"),
+            F.Tick,F.HomeSize,F.Robots.Num(),Heavy,F.Players[1].X,F.Players[1].Y,F.Players[3].X,F.Players[3].Y);
+    }
     FSnapshotDigest Digest;
     Digest.Add(F.Tick); Digest.Add(F.Players); Digest.Add(F.Status); Digest.Add(F.Heading); Digest.Add(F.Pose);
     Digest.Add(F.Velocities); Digest.Add(F.Receipts); Digest.Add(F.Equipment); Digest.Add(F.Gestures);

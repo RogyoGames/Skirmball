@@ -11,7 +11,7 @@ The maintained project is C:/Users/user/Desktop/Skirmball. Work on local Git mai
 
 ## Build and run
 
-On Windows run tools/package.ps1 with a profile, configuration and distinct build identifier. The distributable executable is Skirmball.exe under builds/game/windows/local/Development/<build identifier>. Press Escape or the controller's Menu/Options button for local match size, seats and teams. Use the actual binary under Skirmball/Binaries/Win64 for process-scoped automated captures. The main store profiles keep separate output paths. Xbox and PS5 require their partner platform integration and devkits.
+On Windows run tools/package.ps1 with a profile, configuration and distinct build identifier. The distributable executable is Skirmball.exe under builds/game/windows/local/Development/<build identifier>. The local game opens on match preparation. Enter or Start begins the configured round. Escape ends it and restores preparation. Start pauses or resumes local play. Connected clients cannot reset the referee through their local menu. Use the actual binary under Skirmball/Binaries/Win64 for process-scoped automated captures. The main store profiles keep separate output paths. Xbox and PS5 require their partner platform integration and devkits.
 
 Run tools/build-linux-server.sh in the Ubuntu-26.04 WSL distribution. The pinned source engine is in the distribution's user cache. Skirmball source and build scripts are owned by this project. The tool syncs those sources onto the Linux filesystem for compilation. Keep the engine's private source, object files and runtime credentials outside Git. Build outputs live under builds/server.
 
@@ -19,6 +19,6 @@ Run the shared rule suite from tools/match-checks using CMake, followed by match
 
 ## Operational state
 
-The last 1080p display trace measured 75.42 visible changes per second. After the shared-screen startup fix, a 45 s engine sample starting one minute into a 4v4 measured 68.38 FPS. Sustained 120 FPS remains open. See the delivery report for hardware, builds and test conditions.
+The last 1080p display trace measured 75.42 visible changes per second. After the shared-screen startup fix, a 45 s engine sample starting one minute into a 4v4 measured 68.38 FPS. Sustained 120 FPS remains open. These traces predate the correction of standard versus custom robot arrival intervals. See the delivery report for hardware, builds and test conditions.
 
 The new production-centre publication uses its own authenticated URL, loopback service and local state. The asset bank, playable levels, wiki and proposals survived the move. Keep the Xbox glyph set in visual review until accepted. Do not equate imported art, passing component tests or a successful package with full sport parity, platform certification or sustained presentation at 120 FPS. Update the linked verification report with each measured result.

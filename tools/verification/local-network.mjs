@@ -10,7 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 const [clientBinary, mode = 'windows-listen', linuxBinary, profile = 'clean', layout = 'auto', expectation = 'play'] = process.argv.slice(2);
 if (!clientBinary || !['windows-listen', 'linux-dedicated'].includes(mode)) throw new Error('Supply the packaged client executable and host mode');
 
-if (!['play','verify-state','soak-state','verify-healing','verify-healing-events','verify-display','verify-display-late','verify-presents','verify-recovery','verify-motion','reject-version'].includes(expectation)) throw new Error('Unknown protocol expectation');
+if (!['play','verify-state','soak-state','verify-healing','verify-healing-events','verify-display','verify-display-late','verify-remote-menu','verify-preparation','verify-presents','verify-recovery','verify-motion','reject-version'].includes(expectation)) throw new Error('Unknown protocol expectation');
 const teams = layout === 'auto' ? ['',''] : layout.split('/');
 if (layout !== 'auto' && (teams.some(team => !/^[01]{1,4}$/.test(team)) || teams.join('').length > (mode === 'windows-listen' ? 7 : 8)))
     throw new Error('Use one team digit per local player and separate devices with /');
@@ -18,6 +18,8 @@ const recovery = expectation === 'verify-recovery';
 if (recovery && (mode !== 'linux-dedicated' || profile !== 'clean' || teams.length !== 2 || teams.some(team=>team.length!==1)))
     throw new Error('Run link recovery on two single-seat devices over the clean proxy');
 const motion = expectation === 'verify-motion';
+const reviewWindowX = Number(process.env.SKIRMBALL_REVIEW_WINDOW_X ?? 160);
+if (!Number.isSafeInteger(reviewWindowX)) throw new Error('Review window X must be a whole number');
 const capturePresents = expectation === 'verify-presents';
 const lateDisplay = expectation === 'verify-display-late';
 const display = expectation === 'verify-display' || lateDisplay || capturePresents;
@@ -27,9 +29,13 @@ const visual = captureEvents || expectation === 'verify-healing';
 if ((visual || motion) && (mode !== 'linux-dedicated' || teams.length !== 2 || teams.some(team=>team.length !== 1) || !teams.includes('0')))
     throw new Error('The rendered healing check needs two independent single-seat clients and the Ubuntu referee');
 const twoCameras = visual || motion;
-const teamSize = twoCameras ? 1 : 4;
+const remoteMenu = expectation === 'verify-remote-menu';
+if (remoteMenu && (mode !== 'linux-dedicated' || layout !== '0/1')) throw new Error('Use two opposing clients for the connected-menu check');
+const preparation = expectation === 'verify-preparation';
+if (preparation && (mode !== 'linux-dedicated' || layout !== '0/1')) throw new Error('Use two opposing single-seat clients for the preparation check');
+const teamSize = twoCameras ? 1 : preparation ? 2 : 4;
 if (twoCameras && (!teams.includes('1') || !teams.includes('0'))) throw new Error('Use two opposing teams for this rendered scenario');
-const inspectState = expectation === 'verify-state' || expectation === 'soak-state' || twoCameras || display || recovery;
+const inspectState = expectation === 'verify-state' || expectation === 'soak-state' || twoCameras || display || recovery || preparation || remoteMenu;
 const link = profiles[profile];
 if (!link) throw new Error('Unknown link profile');
 const root = resolve(import.meta.dirname, '../..');
@@ -65,6 +71,7 @@ async function waitFor(path, expression, seconds) {
 }
 const common = ['-unattended','-nosound','-NoSplash','-NoCrashDialog'];
 const serverLog = resolve(output, 'server.log');
+if (preparation) common.push('-SkirmballPreparationProbe');
 if (inspectState) common.push('-SkirmballStateProbe');
 if (visual) common.push('-SkirmballHealingReview');
 if (motion) common.push('-SkirmballNetworkMotion');
@@ -76,7 +83,7 @@ try {
         if (!linuxBinary) throw new Error('Supply the staged Ubuntu server executable');
         launch('wsl.exe', ['-d','Ubuntu-26.04','--exec','bash','-c',
             'echo "$$" > "$1"; shift; exec "$@"', '_', wslPath(pidFile), linuxBinary,
-            '/Engine/Maps/Entry?TeamSize='+teamSize,'-port='+hostPort,'-MULTIHOME='+address,'-SkirmballTickProbe',...hostArgs,'-abslog='+wslPath(serverLog)],root);
+            '/Engine/Maps/Entry?TeamSize='+teamSize+(preparation ? '?AiLevels=000?FleetTargets=2,0,0,0,0,0,0,0,0' : ''),'-port='+hostPort,'-MULTIHOME='+address,'-SkirmballTickProbe',...hostArgs,'-abslog='+wslPath(serverLog)],root);
     }
     await waitFor(serverLog, /listening on port 17777/i, 45);
     const logs = [];
@@ -90,6 +97,8 @@ try {
         logs[i] = path;
         const renderArgs = display && i === 0
             ? ['-windowed','-ResX=1920','-ResY=1080','-ForceRes', ...(capturePresents ? [] : ['-SkirmballDisplayProbe='+resolve(output,'display')])]
+            : remoteMenu && i === 0
+            ? ['-windowed','-ResX=1280','-ResY=900','-ForceRes','-WinX='+reviewWindowX,'-WinY=75']
             : motion
             ? ['-windowed','-ResX=1920','-ResY=1080','-ForceRes','-SkirmballMotionReview='+resolve(output,'motion-'+i)]
             : visual
@@ -97,7 +106,7 @@ try {
             : ['-NullRHI'];
         if (lateDisplay && i === 0) renderArgs.push('-SkirmballDisplayWarmup=60','-SkirmballDisplaySeconds=45','-SkirmballEngineFramesOnly');
         if (twoCameras && teams[i] === '1') renderArgs.push('-SkirmballOverview');
-        const presented = display && i === 0;
+        const presented = (display || remoteMenu) && i === 0;
         const clientArgs = presented ? common.filter(arg=>arg !== '-unattended') : common;
         const client = launch(exe, ['127.0.0.1:'+route.port+(teams[i] ? '?SkirmTeam='+teams[i][0] : ''),...clientArgs, ...renderArgs, '-SkirmballSeatProbe='+teams[i], '-SkirmballInputProbe', '-abslog='+path], dirname(exe), presented);
         if (presented) displayedPid = client.pid;
@@ -112,6 +121,12 @@ try {
         console.log(JSON.stringify(result));
     } else {
     await Promise.all(logs.map(path => waitFor(path, /Welcomed by server|Join succeeded|Join request/i, 40)));
+    let remoteMenuResult;
+    if (remoteMenu) {
+        const {stdout} = await execute('python',['-B',resolve(root,'tools/verification/check_connected_menu.py'),String(displayedPid),output],
+            {windowsHide:true,timeout:65000});
+        remoteMenuResult = JSON.parse(stdout);
+    }
     let interrupted;
     if (recovery) {
         await Promise.all(logs.map(path => waitFor(path, /Skirmball probe seat=\d+ sequence=240 /, 50)));
@@ -189,6 +204,16 @@ try {
         const {stdout} = await execute('python',args,{windowsHide:true,timeout:105000});
         healing = JSON.parse(stdout);
     }
+    let preparedFrames;
+    if (preparation) {
+        const expected = /Skirmball prepared frame tick=(\d+) home=2 robots=2 heavy=2 aqua2=-1472,395 coral2=1472,-395/g;
+        preparedFrames = [];
+        for (const path of [serverLog,...logs]) {
+            const matches = [...(await logText(path)).matchAll(expected)];
+            if (matches.length < 10) throw new Error('Expected two heavy robots and two inactive AI seats on '+path);
+            preparedFrames.push(matches.length);
+        }
+    }
     const host = await logText(serverLog);
     const seats = [...host.matchAll(/Skirmball assigned seat (\d+)/g)].map(v=>Number(v[1]));
     if (new Set(seats).size !== clients.length + (mode === 'windows-listen' ? 1 : 0)) throw new Error('Unexpected assigned seats '+seats);
@@ -235,7 +260,7 @@ try {
         });
         if (!refereeTiming.length) throw new Error('Missing native referee timing samples');
     }
-    const result = {mode, profile, layout, seed, seats, clients, matchedSnapshots, snapshotWindows, interrupted, healing, motionResult, displayResult, osDisplay, refereeProcess, refereeTiming, links: links.map(route => route.measure()), logs: output};
+    const result = {mode, profile, layout, seed, seats, clients, matchedSnapshots, snapshotWindows, preparedFrames, remoteMenuResult, interrupted, healing, motionResult, displayResult, osDisplay, refereeProcess, refereeTiming, links: links.map(route => route.measure()), logs: output};
     await writeFile(resolve(output, 'result.json'), JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result));
     }

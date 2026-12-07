@@ -1,4 +1,6 @@
 #include "MatchMenu.h"
+#include "MatchPreparationPanel.h"
+#include "GamepadPrompts.h"
 #include "../Network/MatchController.h"
 #if !UE_SERVER
 #include "CommonInputSubsystem.h"
@@ -85,19 +87,7 @@ TSharedPtr<SWidget> FMatchMenu::Open(AMatchController& Owner)
         TWeakObjectPtr<ULocalPlayer> WeakPlayer(Player);
         Prompt->SetImage(TAttribute<const FSlateBrush*>::CreateLambda([WeakPlayer, Sony, Xbox]()
         {
-            auto* Input = WeakPlayer.IsValid() ? UCommonInputSubsystem::Get(WeakPlayer.Get()) : nullptr;
-            FString Pad = Input ? Input->GetCurrentGamepadName().ToString() : FString();
-            if (WeakPlayer.IsValid() && GEngine)
-            {
-                if (auto* Devices = GEngine->GetEngineSubsystem<UInputDeviceSubsystem>())
-                {
-                    const auto Hardware = Devices->GetMostRecentlyUsedHardwareDevice(WeakPlayer->GetPlatformUserId());
-                    Pad += Hardware.HardwareDeviceIdentifier.ToString() + Hardware.InputClassName.ToString();
-                }
-            }
-            Pad += ANSI_TO_TCHAR(FPlatformProperties::PlatformName());
-            const bool bSony = Pad.Contains(TEXT("Dual")) || Pad.Contains(TEXT("PlayStation")) || Pad.Contains(TEXT("PS5"));
-            return bSony ? &Sony->Brush : &Xbox->Brush;
+            return FGamepadPrompts::Family(WeakPlayer.Get()) == ESportGamepadFamily::PlayStation ? &Sony->Brush : &Xbox->Brush;
         }));
         Prompt->SetVisibility(TAttribute<EVisibility>::CreateLambda([WeakButton, WeakPlayer, User]()
         {
@@ -110,28 +100,6 @@ TSharedPtr<SWidget> FMatchMenu::Open(AMatchController& Owner)
     };
     TWeakObjectPtr<AMatchController> WeakOwner(&Owner);
     Add(TEXT("Jouer"), [WeakOwner]() { if (WeakOwner.IsValid()) { WeakOwner->ToggleMenu(); } });
-    if (Owner.GetNetMode() == NM_Standalone)
-    {
-        auto ChooseTeam = [WeakOwner](int Team)
-        {
-            if (auto* Local = WeakOwner.Get())
-            {
-                auto* Mode = Local->GetWorld()->GetAuthGameMode<AArenaGameMode>();
-                auto* Seat = Cast<USportLocalPlayer>(Local->GetLocalPlayer());
-                if (Mode && Seat && Mode->SelectOfflineTeam(*Local, Team)) { Seat->PreferredTeam = Team; Local->ToggleMenu(); }
-            }
-        };
-        Add(TEXT("Rejoindre l’équipe turquoise"), [ChooseTeam]() { ChooseTeam(0); });
-        Add(TEXT("Rejoindre l’équipe corail"), [ChooseTeam]() { ChooseTeam(1); });
-        Add(TEXT("Nouveau match 2 contre 2"), [WeakOwner]()
-        {
-            if (WeakOwner.IsValid()) { UGameplayStatics::OpenLevel(WeakOwner.Get(), TEXT("/Engine/Maps/Entry"), true, TEXT("TeamSize=2")); }
-        });
-        Add(TEXT("Nouveau match 4 contre 4"), [WeakOwner]()
-        {
-            if (WeakOwner.IsValid()) { UGameplayStatics::OpenLevel(WeakOwner.Get(), TEXT("/Engine/Maps/Entry"), true, TEXT("TeamSize=4")); }
-        });
-    }
     Add(TEXT("Ajouter un joueur local"), [WeakOwner]()
     {
         if (!WeakOwner.IsValid()) { return; }
@@ -152,6 +120,25 @@ TSharedPtr<SWidget> FMatchMenu::Open(AMatchController& Owner)
 #endif
 }
 
+TSharedPtr<SWidget> FMatchMenu::OpenLocal(AMatchController& Owner)
+{
+#if !UE_SERVER
+    auto* Player = Owner.GetLocalPlayer();
+    if (!Player || !Player->ViewportClient || !FSlateApplication::IsInitialized()) { return {}; }
+    const auto Panel = SNew(SMatchPreparationPanel).Owner(&Owner);
+    Player->ViewportClient->AddViewportWidgetForPlayer(Player, Panel, 20);
+    FInputModeGameAndUI Input;
+    Input.SetWidgetToFocus(Panel);
+    Input.SetHideCursorDuringCapture(false);
+    Input.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+    Owner.SetInputMode(Input);
+    Owner.bShowMouseCursor = true;
+    return Panel;
+#else
+    return {};
+#endif
+}
+
 void FMatchMenu::Close(AMatchController& Owner, TSharedPtr<SWidget>& Menu)
 {
 #if !UE_SERVER
@@ -159,6 +146,7 @@ void FMatchMenu::Close(AMatchController& Owner, TSharedPtr<SWidget>& Menu)
     {
         Player->ViewportClient->RemoveViewportWidgetForPlayer(Player, Menu.ToSharedRef());
         const int User = FSlateApplication::Get().GetUserIndexForPlatformUser(Player->GetPlatformUserId()).Get(0);
+        if (Owner.GetNetMode() == NM_Standalone) { Owner.SetInputMode(FInputModeGameOnly()); }
         FSlateApplication::Get().SetUserFocusToGameViewport(User);
         Owner.bShowMouseCursor = false;
     }

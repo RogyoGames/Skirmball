@@ -8,6 +8,7 @@
 #include "Misc/Parse.h"
 
 #include "../Match/SportMatch.h"
+#include "../Match/ArenaGameMode.h"
 #include "InputCoreTypes.h"
 #include "Net/UnrealNetwork.h"
 
@@ -32,10 +33,43 @@ void AMatchController::ToggleMenu()
 {
     if (Menu.IsValid()) { FMatchMenu::Close(*this, Menu); }
     else { Menu = FMatchMenu::Open(*this); }
+#if !UE_BUILD_SHIPPING
+    UE_LOG(LogTemp, Display, TEXT("Skirmball connected menu open=%d seat=%d"),int(Menu.IsValid()),int(Seat));
+#endif
+}
+
+void AMatchController::ClearRoundInput()
+{
+    History.Reset();
+    Pending.Reset();
+    Continuous = {};
+    SendAccumulator = 0;
+    Held = Pressed = Released = 0;
+    FocusWasDown = PendingFocusPress = false;
+    QuietTicks = 0;
+    Acknowledged = NextSequence - 1;
+    FlushPressedKeys();
+}
+
+void AMatchController::SyncLocalMenu()
+{
+    if (!GetLocalPlayer() || GetLocalPlayer()->GetIndexInGameInstance() != 0) { return; }
+    const auto* Mode = GetWorld()->GetAuthGameMode<AArenaGameMode>();
+    if (!Mode || GetNetMode() != NM_Standalone) { return; }
+    const auto Phase = Mode->LocalPhase();
+    if (DisplayedLocalPhase == static_cast<int>(Phase)) { return; }
+    if (Menu) { FMatchMenu::Close(*this, Menu); }
+    if (Phase != ELocalMatchPhase::Playing)
+    {
+        Menu = FMatchMenu::OpenLocal(*this);
+        if (!Menu) { return; }
+    }
+    DisplayedLocalPhase = static_cast<int>(Phase);
 }
 
 void AMatchController::EndPlay(const EEndPlayReason::Type Reason)
 {
+    DebugOverlay.Remove(*this);
     if (Menu) { FMatchMenu::Close(*this, Menu); }
     Super::EndPlay(Reason);
 }
@@ -43,7 +77,29 @@ void AMatchController::EndPlay(const EEndPlayReason::Type Reason)
 void AMatchController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
-    if (!IsLocalController() || Seat < 0) { return; }
+    if (!IsLocalController()) { return; }
+    if (!Menu)
+    {
+        if (WasInputKeyJustPressed(EKeys::F1)) { ToggleDebug(false); }
+        if (WasInputKeyJustPressed(EKeys::F) && (IsInputKeyDown(EKeys::LeftControl) || IsInputKeyDown(EKeys::RightControl)))
+        {
+            bReservedShotKey = true;
+            ToggleDebug(true);
+        }
+    }
+    if (GetNetMode() == NM_Standalone)
+    {
+        auto* Mode = GetWorld()->GetAuthGameMode<AArenaGameMode>();
+        if (Mode)
+        {
+            if (WasInputKeyJustPressed(EKeys::Escape)) { Mode->ReturnToPreparation(); }
+            else if (Mode->LocalPhase() == ELocalMatchPhase::Preparation && (WasInputKeyJustPressed(EKeys::Enter) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Right))) { Mode->StartLocalRound(false); }
+            else if (WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)) { Mode->ToggleLocalPause(); }
+            SyncLocalMenu();
+            if (Mode->LocalPhase() != ELocalMatchPhase::Playing) { return; }
+        }
+    }
+    if (Seat < 0) { return; }
 #if !UE_BUILD_SHIPPING
     if (!bSeatProbeStarted && GetLocalPlayer() && GetLocalPlayer()->GetIndexInGameInstance() == 0)
     {
@@ -60,7 +116,7 @@ void AMatchController::PlayerTick(float DeltaSeconds)
         }
     }
 #endif
-    if (WasInputKeyJustPressed(EKeys::Escape) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)) { ToggleMenu(); }
+    if (GetNetMode() != NM_Standalone && (WasInputKeyJustPressed(EKeys::Escape) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Right))) { ToggleMenu(); }
     float X = GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
     float Y = GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
     const float Walk = IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift) ? .54f : 1.f;
@@ -110,10 +166,12 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     uint8 Now = 0;
     for (const FBinding& Binding : Bindings)
     {
+        if (Binding.Key == EKeys::F && bReservedShotKey && !IsInputKeyDown(Binding.Pad)) { continue; }
         if (IsInputKeyDown(Binding.Key) || IsInputKeyDown(Binding.Pad)) { Now |= Binding.Action; }
         if (WasInputKeyJustPressed(Binding.Key) || WasInputKeyJustPressed(Binding.Pad)) { Pressed |= Binding.Action; }
         if (WasInputKeyJustReleased(Binding.Key) || WasInputKeyJustReleased(Binding.Pad)) { Released |= Binding.Action; }
     }
+    if (!IsInputKeyDown(EKeys::F)) { bReservedShotKey = false; }
     if (IsInputKeyDown(EKeys::C)) { Now |= Skirmball::Fire; }
     if (WasInputKeyJustPressed(EKeys::C)) { Pressed |= Skirmball::Fire; }
     if (WasInputKeyJustReleased(EKeys::C)) { Released |= Skirmball::Fire; }
@@ -165,7 +223,7 @@ void AMatchController::PlayerTick(float DeltaSeconds)
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("SkirmballInputProbe")))
     {
-        if (!HealingReview && !MotionReview)
+        if (!HealingReview && !MotionReview && !Menu.IsValid())
         {
             Sample.X = (Sample.Sequence / 90) % 2 == 0 ? 80 : -80;
             Sample.Y = 20;
