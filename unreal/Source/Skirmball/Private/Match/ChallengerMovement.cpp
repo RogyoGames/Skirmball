@@ -174,7 +174,7 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, boo
         else
         {
             const float Rate = Move.LengthSquared() > .86f * .86f && !Aimed ? 6.1f : 3.85f;
-            const FPoint Desired = Move * (Rate * (P.BoostSeconds > 0.f ? 1.65f : 1.f));
+            const FPoint Desired = Move * (Rate * (P.Personal.BoostSeconds > 0.f ? 1.65f : 1.f));
             P.Velocity = P.Velocity + (Desired - P.Velocity) * (1.f - std::exp(-17.f * HalfStep));
             P.Position = FSportCourt::Constrain(P.Position + P.Velocity * HalfStep, .49f);
         }

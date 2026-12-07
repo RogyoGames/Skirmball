@@ -9,8 +9,9 @@ class UTexture2D;
 class FChallengerDrawing
 {
 public:
-    FChallengerDrawing();
+    FChallengerDrawing(const TCHAR* Filename = TEXT("Challenger.txt"), int32 TextureSide = Side, float Density = PixelsPerMeter);
     ~FChallengerDrawing();
+    bool HasFailed() const { return Program.IsEmpty() || bWorkerFailed; }
     bool Draw(int Seat, const float (&Channels)[32], UTexture2D& Target, FVector2D& BallSocket);
 #if !UE_BUILD_SHIPPING && !UE_SERVER
     const TArray<uint8>* UploadedPixels(int Seat, float& SimulationTime) const;
@@ -32,11 +33,14 @@ private:
         TFuture<void*> Loading;
         TSharedPtr<FUpload, ESPMode::ThreadSafe> Uploads[3];
     };
+    const int32 TextureSide;
+    const float Density;
     void* Library = nullptr;
     void* Skia = nullptr;
     void* (*Create)(const char*, int, float) = nullptr;
     int (*Exchange)(void*, const float*, const float*, float, float*, const void**) = nullptr;
     void (*Destroy)(void*) = nullptr;
+    bool bWorkerFailed = false;
     TArray<uint8> Program;
     FInstance Instances[8];
 };

@@ -40,9 +40,13 @@ void FChallengerMarkers::DrawGround(AHUD& Hud, FVector2D Center, float Scale, in
         2.f/324, 2.f/324, 320.f/324, 320.f/324, Tint);
 }
 
-void FChallengerMarkers::DrawCover(AHUD& Hud, FVector2D Center, float Scale, bool Home, float Time) const
+float FChallengerMarkers::StatusDiameter(float MatchSeconds)
+{
+    return 2.12f + .13f * FMath::Sin(MatchSeconds * 7.f);
+}
+
+void FChallengerMarkers::DrawStatus(AHUD& Hud, FVector2D Center, float Width, bool Home, bool Healing) const
 {
     if (!Ring) { return; }
-    const float Width = (2.12f+.13f*FMath::Sin(Time*7.f))*Scale;
-    Hud.DrawTexture(Ring,Center.X-Width*.5f,Center.Y-Width*.5f,Width,Width,0,0,1,1,Uniform(Home));
+    Hud.DrawTexture(Ring,Center.X-Width*.5f,Center.Y-Width*.5f,Width,Width,0,0,1,1,Healing ? FLinearColor::Green : Uniform(Home));
 }

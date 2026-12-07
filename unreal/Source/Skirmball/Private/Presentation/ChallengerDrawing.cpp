@@ -9,12 +9,13 @@
 struct FChallengerDrawing::FUpload
 {
     TArray<uint8> Pixels;
-    FUpdateTextureRegion2D Region {0, 0, 0, 0, Side, Side};
+    FUpdateTextureRegion2D Region;
     TAtomic<bool> Busy {false};
-    FUpload() { Pixels.SetNumUninitialized(Side * Side * 4); }
+    explicit FUpload(int32 Size) : Region(0, 0, 0, 0, Size, Size) { Pixels.SetNumUninitialized(Size * Size * 4); }
 };
 
-FChallengerDrawing::FChallengerDrawing()
+FChallengerDrawing::FChallengerDrawing(const TCHAR* Filename, int32 Size, float TexelsPerMeter)
+    : TextureSide(Size), Density(TexelsPerMeter)
 {
 #if PLATFORM_WINDOWS && !UE_SERVER
     const FString Location = FPaths::Combine(FPlatformProcess::BaseDir(), TEXT("SkirmballDrawing"));
@@ -29,7 +30,7 @@ FChallengerDrawing::FChallengerDrawing()
         Exchange = reinterpret_cast<decltype(Exchange)>(FPlatformProcess::GetDllExport(Library, TEXT("IlsExchange")));
         Destroy = reinterpret_cast<decltype(Destroy)>(FPlatformProcess::GetDllExport(Library, TEXT("IlsDestroy")));
     }
-    if (!Create || !Exchange || !Destroy || !FFileHelper::LoadFileToArray(Program, *(FPaths::ProjectContentDir() / TEXT("StadiumMedia/Challenger.txt"))))
+    if (!Create || !Exchange || !Destroy || !FFileHelper::LoadFileToArray(Program, *(FPaths::ProjectContentDir() / TEXT("StadiumMedia") / Filename)))
     {
         UE_LOG(LogTemp, Error, TEXT("Challenger drawing runtime or source unavailable"));
         Program.Reset();
@@ -59,18 +60,18 @@ bool FChallengerDrawing::Draw(int Seat, const float (&Channels)[32], UTexture2D&
         if (!Instance.bLoadingStarted)
         {
             Instance.bLoadingStarted = true;
-            Instance.Loading = Async(EAsyncExecution::ThreadPool, [this]() { return Create(reinterpret_cast<const char*>(Program.GetData()), Side, PixelsPerMeter); });
-            for (auto& Slot : Instance.Uploads) { Slot = MakeShared<FUpload, ESPMode::ThreadSafe>(); }
+            Instance.Loading = Async(EAsyncExecution::ThreadPool, [this]() { return Create(reinterpret_cast<const char*>(Program.GetData()), TextureSide, Density); });
+            for (auto& Slot : Instance.Uploads) { Slot = MakeShared<FUpload, ESPMode::ThreadSafe>(TextureSide); }
         }
         if (!Instance.Loading.IsValid() || !Instance.Loading.IsReady()) { return false; }
         Instance.Worker = Instance.Loading.Get();
         Instance.Loading = {};
-        if (!Instance.Worker) { return false; }
+        if (!Instance.Worker) { bWorkerFailed = true; return false; }
     }
     float Sockets[9] {};
     const void* Pixels = nullptr;
     const int Result = Exchange(Instance.Worker, Channels, nullptr, 1.f, Sockets, &Pixels);
-    if (Result < 0) { return false; }
+    if (Result < 0) { bWorkerFailed = true; return false; }
     if (Pixels)
     {
         BallSocket = FVector2D(Sockets[0], Sockets[1]);
@@ -83,7 +84,7 @@ bool FChallengerDrawing::Draw(int Seat, const float (&Channels)[32], UTexture2D&
             Instance.PaintedAt = Sockets[7];
             Instance.LastUpload = Slot.Get();
 #endif
-            Target.UpdateTextureRegions(0, 1, &Slot->Region, Side * 4, 4, Slot->Pixels.GetData(),
+            Target.UpdateTextureRegions(0, 1, &Slot->Region, TextureSide * 4, 4, Slot->Pixels.GetData(),
                 [KeepAlive = Slot](uint8*, const FUpdateTextureRegion2D*) { KeepAlive->Busy.Store(false); });
             break;
         }

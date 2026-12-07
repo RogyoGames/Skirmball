@@ -123,7 +123,7 @@ void AArenaGameMode::Tick(float DeltaSeconds)
                 const auto Input = C->Consume();
                 if (auto* State = GetGameState<AMatchState>()) { State->SetReceipt(S, Input.Sequence); }
                 HumanSeats |= (1u << S);
-                Commands[S] = {{Input.X / 127.f, Input.Y / 127.f}, {Input.AimX / 127.f, Input.AimY / 127.f}, Input.Held, Input.Pressed, Input.Released, Input.Receiver, Input.Focus};
+                Commands[S] = {{Input.X / 127.f, Input.Y / 127.f}, {Input.AimX / 127.f, Input.AimY / 127.f}, Input.Held, Input.Pressed, Input.Released, Input.Receiver, Input.Focus, Input.FocusPressed};
             }
         }
 #if !UE_BUILD_SHIPPING && !UE_SERVER
@@ -135,7 +135,18 @@ void AArenaGameMode::Tick(float DeltaSeconds)
             HumanSeats = 0xff;
         }
 #endif
+#if !UE_BUILD_SHIPPING
+        static const bool TrackHealing = FParse::Param(FCommandLine::Get(), TEXT("SkirmballHealingReview"));
+        const bool WasHealing = TrackHealing && Match.Player(0).Personal.Healing;
+#endif
         Match.Step(Commands, HumanSeats);
+#if !UE_BUILD_SHIPPING
+        if (TrackHealing && WasHealing != Match.Player(0).Personal.Healing)
+        {
+            UE_LOG(LogTemp, Display, TEXT("Skirmball capacity change tick=%u active=%d focus_edge=%d health=%d seat=0"),
+                Match.Tick(), int(Match.Player(0).Personal.Healing), int(Commands[0].FocusPressed), Match.Player(0).Health);
+        }
+#endif
         if (GetNetMode() != NM_Standalone)
         {
             for (int Seat=0; Seat<Match.NumPlayers(); ++Seat)

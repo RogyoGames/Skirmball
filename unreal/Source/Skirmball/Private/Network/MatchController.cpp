@@ -11,6 +11,16 @@
 #include "InputCoreTypes.h"
 #include "Net/UnrealNetwork.h"
 
+namespace
+{
+// Command numbers wrap on long-lived connections. Distances below half the sequence space are forward.
+bool IsNewerCommand(uint32 Sample, uint32 Receipt)
+{
+    const uint32 Distance = Sample - Receipt;
+    return Distance != 0 && Distance < (1u << 31);
+}
+}
+
 void AMatchController::BeginPlay()
 {
     Super::BeginPlay();
@@ -74,7 +84,7 @@ void AMatchController::PlayerTick(float DeltaSeconds)
         GetViewportSize(Width, Height);
         if (State && Width && Height && GetMousePosition(MouseX, MouseY) && State->GetFrame().Players.IsValidIndex(Seat))
         {
-            if (const auto* Hud = Cast<AArenaHud>(GetHUD()))
+            if (const auto* Hud = AArenaHud::SharedViewport(*this))
             {
                 const FVector2D Cursor = Hud->ScreenToCourt({MouseX,MouseY});
                 Skirmball::FChallengerPose Pose;
@@ -107,7 +117,31 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     if (IsInputKeyDown(EKeys::C)) { Now |= Skirmball::Fire; }
     if (WasInputKeyJustPressed(EKeys::C)) { Pressed |= Skirmball::Fire; }
     if (WasInputKeyJustReleased(EKeys::C)) { Released |= Skirmball::Fire; }
+#if !UE_BUILD_SHIPPING
+    static const bool HealingReview = FParse::Param(FCommandLine::Get(), TEXT("SkirmballHealingReview"));
+    static const bool MotionReview = FParse::Param(FCommandLine::Get(), TEXT("SkirmballNetworkMotion"));
+    if (MotionReview && Seat == 0)
+    {
+        const float Time = NextSequence * (.8f / 60.f);
+        X = FMath::Cos(Time);
+        Y = FMath::Sin(Time);
+    }
+    if (HealingReview && Seat == 0)
+    {
+        if (NextSequence == 90) { Now |= Skirmball::CycleLeft; }
+        const uint32 Phase = NextSequence % 420;
+        Focus = (Phase >= 170 && Phase < 185) || (Phase >= 310 && Phase < 325) ? 1.f : 0.f;
+        Y = Phase >= 195 && Phase < 255 ? 65.f / 127.f : 0.f;
+    }
+#endif
     if (Menu.IsValid()) { Aim = {}; Focus = 0; X = 0; Y = 0; Now = 0; Pressed = 0; Released = 0; }
+    const bool FocusDown = Focus > .65f;
+    if (Menu.IsValid()) { PendingFocusPress = false; }
+    else if (!FocusWasDown && (FocusDown || WasInputKeyJustPressed(EKeys::V) || WasInputKeyJustPressed(EKeys::RightMouseButton)))
+    {
+        PendingFocusPress = true;
+    }
+    FocusWasDown = FocusDown;
     Pressed |= Now & ~Held;
     Released |= Held & ~Now;
     Held = Now;
@@ -118,6 +152,8 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     Sample.Sequence = NextSequence++;
     Sample.AimX = FMath::RoundToInt(FMath::Clamp(Aim.X, -1.0, 1.0) * 127.0);
     Sample.AimY = FMath::RoundToInt(FMath::Clamp(Aim.Y, -1.0, 1.0) * 127.0);
+    Sample.FocusPressed = PendingFocusPress;
+    PendingFocusPress = false;
     Sample.Focus = FMath::RoundToInt(FMath::Clamp(Focus, 0.f, 1.f) * 255.f);
     if (!Menu)
     {
@@ -129,10 +165,13 @@ void AMatchController::PlayerTick(float DeltaSeconds)
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("SkirmballInputProbe")))
     {
-        Sample.X = (Sample.Sequence / 90) % 2 == 0 ? 80 : -80;
-        Sample.Y = 20;
-        if (Sample.Sequence % 120 == 30) { Pressed |= Skirmball::Dash; }
-        if (Sample.Sequence % 120 == 31) { Released |= Skirmball::Dash; }
+        if (!HealingReview && !MotionReview)
+        {
+            Sample.X = (Sample.Sequence / 90) % 2 == 0 ? 80 : -80;
+            Sample.Y = 20;
+            if (Sample.Sequence % 120 == 30) { Pressed |= Skirmball::Dash; }
+            if (Sample.Sequence % 120 == 31) { Released |= Skirmball::Dash; }
+        }
         if (Sample.Sequence % 120 == 0)
         {
             const auto* State = GetWorld()->GetGameState<AMatchState>();
@@ -144,7 +183,7 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     Sample.Pressed = Pressed;
     Sample.Released = Released;
     Pressed = Released = 0;
-    History.RemoveAll([this](const FSeatSample& Item) { return Item.Sequence <= Acknowledged; });
+    History.RemoveAll([this](const FSeatSample& Item) { return !IsNewerCommand(Item.Sequence, Acknowledged); });
     if (History.Num() == 16) { History.RemoveAt(0, 1, EAllowShrinking::No); }
     History.Add(Sample);
     ServerCommands(History);
@@ -153,9 +192,12 @@ void AMatchController::PlayerTick(float DeltaSeconds)
 void AMatchController::ServerCommands_Implementation(const TArray<FSeatSample>& Samples)
 {
     if (Seat < 0 || Samples.Num() > 16) { return; }
+    // A disconnected link can advance the client input clock while the referee holds the seat.
+    // Only the elapsed referee ticks expand the accepted jump; the queue and execution rate stay bounded.
+    const uint32 ForwardLimit = 1024u + QuietTicks;
     for (const auto& Sample : Samples)
     {
-        if (Sample.Sequence <= Acknowledged || Sample.Sequence - Acknowledged > 1024 ||
+        if (!IsNewerCommand(Sample.Sequence, Acknowledged) || Sample.Sequence - Acknowledged > ForwardLimit ||
             Pending.Num() >= 32) { continue; }
         if (!Pending.ContainsByPredicate([&Sample](const FSeatSample& Other)
             { return Other.Sequence == Sample.Sequence; }))
@@ -163,12 +205,13 @@ void AMatchController::ServerCommands_Implementation(const TArray<FSeatSample>& 
             Pending.Add(Sample);
         }
     }
-    Pending.Sort([](const FSeatSample& A, const FSeatSample& B) { return A.Sequence < B.Sequence; });
+    Pending.Sort([this](const FSeatSample& A, const FSeatSample& B) { return A.Sequence - Acknowledged < B.Sequence - Acknowledged; });
 }
 
 FSeatSample AMatchController::Consume()
 {
     Continuous.Pressed = Continuous.Released = 0;
+    Continuous.FocusPressed = false;
     if (!Pending.IsEmpty())
     {
         Continuous = Pending[0];
@@ -176,11 +219,14 @@ FSeatSample AMatchController::Consume()
         Acknowledged = Continuous.Sequence;
         QuietTicks = 0;
     }
-    else if (++QuietTicks >= 12)
+    else
     {
-        Continuous = {};
-        Continuous.Sequence = Acknowledged;
-        QuietTicks = 12;
+        if (QuietTicks < (1u << 30)) { ++QuietTicks; }
+        if (QuietTicks >= 12)
+        {
+            Continuous = {};
+            Continuous.Sequence = Acknowledged;
+        }
     }
     return Continuous;
 }
@@ -198,7 +244,7 @@ void AMatchController::OnRep_Correction()
     Acknowledged = Correction.Receipt;
 }
 
-bool AMatchController::PredictLocalPose(Skirmball::FChallengerPose& Pose) const
+bool AMatchController::PredictLocalPose(Skirmball::FChallengerPose& Pose, float* MatchSeconds) const
 {
     if (HasAuthority() || !Correction.Tick || !IsLocalController())
     {
@@ -207,22 +253,25 @@ bool AMatchController::PredictLocalPose(Skirmball::FChallengerPose& Pose) const
 
     Skirmball::FChallenger Body;
     Correction.Restore(Body);
+    uint32 PredictedTick = Correction.Tick;
     if (Correction.CanMove())
     {
         for (const FSeatSample& Sample : History)
         {
-            if (Sample.Sequence <= Correction.Receipt) { continue; }
+            if (!IsNewerCommand(Sample.Sequence, Correction.Receipt)) { continue; }
             const Skirmball::FSeatCommand Cmd {{Sample.X/127.f,Sample.Y/127.f}, {Sample.AimX/127.f,Sample.AimY/127.f},
                 Sample.Held, Sample.Pressed, Sample.Released, Sample.Receiver, Sample.Focus};
+            ++PredictedTick;
             Skirmball::FSportMatch::AdvanceMovement(Body,Cmd,Correction.Carrying());
-            Body.BoostSeconds=FMath::Max(0.f,Body.BoostSeconds-Skirmball::FSportMatch::StepSeconds);
+            Body.Personal.BoostSeconds=FMath::Max(0.f,Body.Personal.BoostSeconds-Skirmball::FSportMatch::StepSeconds);
         }
     }
 
+    const float Fraction = FMath::Clamp(float(SendAccumulator * 60.), 0.f, 1.f);
+    if (MatchSeconds) { *MatchSeconds = float((double(PredictedTick) - (Body.bHasPosePair ? 1. - Fraction : 0.)) / 60.); }
     Pose=Skirmball::FChallengerPose::Read(Body);
     if (Body.bHasPosePair)
     {
-        const float Fraction=FMath::Clamp(float(SendAccumulator*60.),0.f,1.f);
         Pose=Fraction<.5f ? Skirmball::FChallengerPose::Sample(Body.StartPose,Body.HalfPose,Fraction*2.f)
             : Skirmball::FChallengerPose::Sample(Body.HalfPose,Pose,(Fraction-.5f)*2.f);
     }

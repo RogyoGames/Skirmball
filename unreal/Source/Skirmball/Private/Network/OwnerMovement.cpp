@@ -74,7 +74,7 @@ void FOwnerMovement::Capture(uint32 At, uint32 Sequence, const Skirmball::FChall
     DashCooldown = Milliseconds(Body.DashCooldown);
     DashWindow = Milliseconds(Body.DashWindow);
     DashTravel = FMath::RoundToInt(Body.DashTravel * 1000.f);
-    Boost = Milliseconds(Body.BoostSeconds);
+    Boost = Milliseconds(Body.Personal.BoostSeconds);
     Focus = Body.Focus;
     MoveX = FMath::RoundToInt(Body.LastMove.X * 127.f);
     MoveY = FMath::RoundToInt(Body.LastMove.Y * 127.f);
@@ -99,7 +99,7 @@ void FOwnerMovement::Restore(Skirmball::FChallenger &Body) const
     Body.DashCooldown = DashCooldown * .001f;
     Body.DashWindow = DashWindow * .001f;
     Body.DashTravel = DashTravel * .001f;
-    Body.BoostSeconds = Boost * .001f;
+    Body.Personal.BoostSeconds = Boost * .001f;
     Body.Focus = Focus;
     Body.LastMove = {MoveX / 127.f, MoveY / 127.f};
     Body.bPeeking = (Flags & 4) != 0;

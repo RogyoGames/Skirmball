@@ -43,4 +43,14 @@ From tools/verification/movement run build-window-capture.cmd once. Pass the ori
 | Stadium | Opening/blinking gates, net impact for each lane, score wave, 3.25 s goal restart and its animated lift, 16 equipment-lift states, spectator poses/waves, moving lights and goal cues. |
 | Broadcast and controls | Field framing, locker room changes, simultaneous room and field, markers, receiver/target ring and feedback through local and remote controller seats. |
 
+## Network motion captures
+
+Arena-18 ties the opponent's animation clock to the interval between confirmed referee ticks. The owner samples the clock of the predicted movement command. This replaces each process's unrelated time since launching. Two separately launched 1920 × 1080 clients photographed the same athlete while the owner supplied continuous circular movement via the player input path. Each client recorded six screen rectangles, screenshots and uploaded rig frames spanning five seconds. The owner used the match camera and the opponent the tactical overview. A normal and an impaired run provide 24 observed poses.
+
+The screenshot verifier reproduces the four-texel bilinear lookup at each physical pixel centre on the actual fractional screen rectangle. It compares opaque actor pixels with both the authored orientation and a vertical reflection, with no image shift or registration search. An image-library resize had previously averaged over extra texels when the tactical view reduced the actor to 36 pixels, which inflated the measured difference. The original clean screenshots reproduce the discrepancy with the old filter. The corrected verifier also ran in fresh network sessions.
+
+Across those two sessions, the correctly oriented upload had an average absolute RGB difference of 0.89–1.34 levels per sample out of 255. The vertically mirrored uploads measured 29.94–41.17. On the impaired path the opponent's paint timestamps were 33.3–74.3 ms behind its latest observed referee tick. The owner's predicted pose was 67.2–134.4 ms ahead of its latest observed tick. These intervals compare two simulation clocks and exclude display scanout and physical input latency. The upstream Unity oracle remains necessary to establish the authored movement itself. Evidence directories are local/validation/linux-dedicated-clean-1796650712371 and local/validation/linux-dedicated-unstable-1796650744081.
+
+The [sport parity inventory](unity-parity.md) identifies the source paths and remote acceptance cases for each cue and match subsystem.
+
 For every family record the stimulus, time origin, game and asset revisions, reference and candidate captures and numerical differences where measurable. Keep any known difference open until evidenced in the live game. Measure cold/warm 120 FPS client performance on representative full animation only. Network timing, the isolated rules benchmark and a frame with unloaded or static sprites cannot qualify the renderer.

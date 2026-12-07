@@ -30,6 +30,50 @@ static bool CrossesDash(int Hz, float StartDistance)
     return false;
 }
 
+static void CheckPersonalCapacities()
+{
+    std::array<FSeatCommand, FSportMatch::MaxPlayers> Commands {};
+    FSportMatch Match(1);
+    Match.EnableFleet(false);
+    const auto& Body = Match.Player(0);
+    Match.Fire(Body.Position, {}, 1, 2, 1.f);
+    Commands[0].Pressed = CycleLeft;
+    Match.Step(Commands, 3);
+    Require(Body.Health == 4 && Body.Kit.Active() == ECapacity::Heal, "Healing setup");
+    Commands[0].Pressed = 0;
+    Commands[0].Held = Fire;
+    Commands[0].Focus = 165;
+    Match.Step(Commands, 3);
+    Require(!Body.Personal.Healing && Body.Health == 4 && !Match.NumShots(), "Fire or sub-threshold focus activated healing");
+    Commands[0].Focus = 166;
+    Commands[0].FocusPressed = true;
+    Match.Step(Commands, 3);
+    Commands[0].FocusPressed = false;
+    for (int I = 1; I < 140; ++I) { Match.Step(Commands, 3); }
+    Require(Body.Personal.Healing && Body.Health == 4, "Healing toggled twice or healed too soon");
+    for (int I = 0; I < 7; ++I) { Match.Step(Commands, 3); }
+    Require(Body.Health == 5, "Healing did not restore one point");
+    Commands[0].Focus = 0;
+    Match.Step(Commands, 3);
+    Commands[0].Focus = 0; // A complete tap between sends still reaches the referee.
+    Commands[0].FocusPressed = true;
+    Match.Step(Commands, 3);
+    Require(!Body.Personal.Healing, "Second focus edge did not deactivate healing");
+
+    FPersonalCapacity Personal;
+    int Health = 6;
+    Personal.Toggle(ECapacity::Shield);
+    Personal.Toggle(ECapacity::Reflector);
+    Require(Personal.Absorb(7) && !Personal.Reflector && Personal.Shield == 8, "Reflector priority");
+    Require(Personal.Absorb(3) && Personal.Shield == 5 && Personal.Deflection == 1, "Shield absorption");
+    Personal.Toggle(ECapacity::Boost);
+    Personal.Advance(4.f, false, Health);
+    Personal.Toggle(ECapacity::Boost);
+    Require(Personal.BoostSeconds == 1.f && Personal.Deflection == 0.f, "Boost refresh or impact fade");
+    Personal.Advance(12.f, false, Health);
+    Require(!Personal.Shield && !Personal.BoostSeconds && !Personal.Absorb(1), "Capacity expiration");
+}
+
 static void Measure(bool Pressure)
 {
     constexpr int Steps = 3600;
@@ -64,6 +108,7 @@ int main(int Argc, char** Argv)
 {
     if (Argc == 4 && std::strcmp(Argv[1], "--movement-trace") == 0) { return WriteMovementTrace(Argv[2], Argv[3]); }
     if (Argc == 2 && std::strcmp(Argv[1], "--benchmark") == 0) { Measure(false); Measure(true); return 0; }
+    CheckPersonalCapacities();
     int Hits = 0;
     for (int I = 0; I <= 300; ++I)
     {

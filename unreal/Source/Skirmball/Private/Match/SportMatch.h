@@ -3,7 +3,7 @@
 #include "ArenaGeometry.h"
 #include "ChallengerPose.h"
 #include "StadiumFleet.h"
-#include "LockerRoom.h"
+#include "PersonalCapacity.h"
 #include <array>
 #include <cstdint>
 
@@ -20,6 +20,7 @@ struct FSeatCommand
     uint8_t Released = 0;
     int8_t Receiver = 0;
     uint8_t Focus = 0;
+    bool FocusPressed = false;
 };
 
 struct FChallenger
@@ -48,8 +49,7 @@ struct FChallenger
     FLoadout Kit;
     bool bInLocker = false;
     float RoomDelay = 0;
-    float ShieldSeconds = 0;
-    float BoostSeconds = 0;
+    FPersonalCapacity Personal;
     int Receiver = -1;
     int PreviousSelector = 0;
     uint32_t GestureTick = 0;

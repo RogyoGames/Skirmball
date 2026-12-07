@@ -1,4 +1,6 @@
 #include "MatchState.h"
+#include "SnapshotProbe.h"
+#include "Misc/CommandLine.h"
 
 #include "../Match/SportMatch.h"
 #include "../Match/SportCourt.h"
@@ -20,6 +22,14 @@ AMatchState::AMatchState()
 
 void AMatchState::Capture(const Skirmball::FSportMatch& Match)
 {
+#if !UE_BUILD_SHIPPING
+    static const bool Review = FParse::Param(FCommandLine::Get(), TEXT("SkirmballHealingReview"));
+    if (Review && (Frame.Tick == 0 || !Frame.Gestures.IsValidIndex(0) ||
+        bool(Frame.Gestures[0].Effects & 16) != Match.Player(0).Personal.Healing))
+    {
+        UE_LOG(LogTemp, Display, TEXT("Skirmball healing tick=%u active=%d"), Match.Tick(), int(Match.Player(0).Personal.Healing));
+    }
+#endif
     Frame.Tick = Match.Tick();
     Frame.HomeSize = Match.TeamCount(0);
     Frame.Home = Match.Score(0);
@@ -60,15 +70,18 @@ void AMatchState::Capture(const Skirmball::FSportMatch& Match)
         Gesture.Kind = Match.Tick() - Player.GestureTick < 120 ? Player.Gesture : 0;
         Gesture.Power = Player.GesturePower;
         Gesture.Direction = static_cast<uint8>(FMath::RoundToInt(FMath::Atan2(Player.ThrowDirection.Y, Player.ThrowDirection.X) * (256.f/(2.f*PI))));
-        Gesture.Effects = (Player.Focus > 33 ? 1 : 0) | (Player.ShieldSeconds > 0 ? 2 : 0) | (Player.BoostSeconds > 0 ? 4 : 0)
+        Gesture.Effects = (Player.Focus > 33 ? 1 : 0) | (Player.Personal.Healing ? 16 : 0) | (Player.Personal.BoostSeconds > 0 ? 4 : 0)
             | (Player.WeaponTick && Match.Tick() - Player.WeaponTick < 90 ? 8 : 0);
+        Gesture.Shield = Player.Personal.Shield;
+        Gesture.Reflector = Player.Personal.Reflector;
+        Gesture.Deflection = FMath::RoundToInt(Player.Personal.Deflection * 255.f);
         if (Player.RoomDelay > 0 || (!Player.bInLocker && (Player.Position - Skirmball::FSportCourt::Gate(4 + Player.Team)).LengthSquared() < 12.f))
             { Frame.GateMask |= 1u << (4 + Player.Team); }
         Frame.Status[I] = Player.Health;
         Frame.Equipment[I] = static_cast<uint8>(Player.Kit.Active());
         Frame.Velocities[I] = Centimeters(Player.Velocity);
         Frame.Heading[I] = FMath::RoundToInt(FMath::Atan2(Player.Facing.Y, Player.Facing.X) * 10000.f);
-        Frame.Pose[I] = (Player.DashSeconds > 0.f ? 1 : 0) | (Player.Velocity.LengthSquared() > .2f ? 2 : 0) | (Player.bInLocker ? 4 : 0) | (Player.Cover >= 0 && !Player.bPeeking ? 8 : 0) | (Player.bGuard ? 16 : 0);
+        Frame.Pose[I] = (Player.DashSeconds > 0.f ? 1 : 0) | (Player.Velocity.LengthSquared() > .2f ? 2 : 0) | (Player.bInLocker ? 4 : 0) | (Player.Cover >= 0 && !Player.bPeeking ? 8 : 0) | (Player.bGuard ? 16 : 0) | (Player.Cover >= 0 ? 32 : 0);
     }
     Frame.Robots.SetNum(Match.Fleet().Count());
     Frame.RobotViews.SetNum(Match.Fleet().Count());
@@ -90,6 +103,9 @@ void AMatchState::Capture(const Skirmball::FSportMatch& Match)
     }
     Frame.Shots.SetNum(Match.NumShots());
     for (int I = 0; I < Match.NumShots(); ++I) { Frame.Shots[I] = Centimeters(Match.Projectile(I).Position); }
+#if !UE_BUILD_SHIPPING
+    RecordSnapshot(Frame);
+#endif
 }
 
 void AMatchState::SetReceipt(int Seat, uint32 Sequence)
@@ -100,6 +116,9 @@ void AMatchState::SetReceipt(int Seat, uint32 Sequence)
 
 void AMatchState::OnRep_Frame()
 {
+#if !UE_BUILD_SHIPPING
+    RecordSnapshot(Frame);
+#endif
     const double Now = FPlatformTime::Seconds();
     for (int I = 0; I < Frame.Players.Num() && I < 8; ++I)
     {
@@ -109,16 +128,27 @@ void AMatchState::OnRep_Frame()
         LastConfirmed[I] = At;
     }
     InterpolationSeconds = PreviousTick ? FMath::Clamp((Frame.Tick - PreviousTick) / 60.0, 1.0 / 60.0, .1) : 1.0 / 60.0;
+    BlendStartTick = PreviousTick ? PreviousTick : Frame.Tick;
     ReceivedAt = Now;
     PreviousTick = Frame.Tick;
+}
+
+double AMatchState::BlendFraction() const
+{
+    return FMath::Clamp((FPlatformTime::Seconds() - ReceivedAt) / InterpolationSeconds, 0.0, 1.0);
+}
+
+float AMatchState::PresentationSeconds() const
+{
+    if (HasAuthority() || !PreviousTick) { return Frame.Tick / 60.f; }
+    return float((BlendStartTick + (Frame.Tick - BlendStartTick) * BlendFraction()) / 60.);
 }
 
 FVector2D AMatchState::SmoothedPlayer(int Seat) const
 {
     const FVector2D Confirmed(Frame.Players[Seat]);
     if (HasAuthority() || PreviousTick == 0) { return Confirmed; }
-    const double Alpha = FMath::Clamp((FPlatformTime::Seconds() - ReceivedAt) / InterpolationSeconds, 0.0, 1.0);
-    return FMath::Lerp(PreviousPositions[Seat], Confirmed, Alpha);
+    return FMath::Lerp(PreviousPositions[Seat], Confirmed, BlendFraction());
 }
 
 void AMatchState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

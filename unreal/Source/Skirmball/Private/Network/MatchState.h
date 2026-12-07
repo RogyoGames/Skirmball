@@ -19,6 +19,9 @@ struct FChallengerGesture
     UPROPERTY() uint8 Power = 0;
     UPROPERTY() uint8 Direction = 0;
     UPROPERTY() uint8 Effects = 0;
+    UPROPERTY() uint8 Shield = 0;
+    UPROPERTY() uint8 Reflector = 0;
+    UPROPERTY() uint8 Deflection = 0;
 };
 
 USTRUCT()
@@ -65,6 +68,12 @@ struct FMatchFrame
     UPROPERTY() uint8 HomeSize = 2;
     UPROPERTY() uint8 Home = 0;
     UPROPERTY() uint8 Away = 0;
+    bool NetSerialize(FArchive& Ar, UPackageMap* Map, bool& Success);
+};
+
+template<> struct TStructOpsTypeTraits<FMatchFrame> : TStructOpsTypeTraitsBase2<FMatchFrame>
+{
+    enum { WithNetSerializer = true, WithNetSharedSerialization = true };
 };
 
 UCLASS()
@@ -77,6 +86,7 @@ public:
     void Capture(const Skirmball::FSportMatch& Match);
     void SetReceipt(int Seat, uint32 Sequence);
     FVector2D SmoothedPlayer(int Seat) const;
+    float PresentationSeconds() const;
     const FMatchFrame& GetFrame() const { return Frame; }
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -87,5 +97,7 @@ private:
     FVector2D LastConfirmed[8] {};
     double ReceivedAt = 0;
     double InterpolationSeconds = 1.0 / 60.0;
+    uint32 BlendStartTick = 0;
     uint32 PreviousTick = 0;
+    double BlendFraction() const;
 };

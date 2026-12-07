@@ -16,6 +16,7 @@ struct FSeatSample
     UPROPERTY() int8 AimY = 0;
     UPROPERTY() int8 Receiver = 0;
     UPROPERTY() uint8 Focus = 0;
+    UPROPERTY() bool FocusPressed = false;
     UPROPERTY() uint8 Held = 0;
     UPROPERTY() uint8 Pressed = 0;
     UPROPERTY() uint8 Released = 0;
@@ -35,7 +36,7 @@ public:
     int GetSeat() const { return Seat; }
     FSeatSample Consume();
     void CaptureCorrection(uint32 Tick, const Skirmball::FChallenger& Body, bool HasBall, bool Finished);
-    bool PredictLocalPose(Skirmball::FChallengerPose& Pose) const;
+    bool PredictLocalPose(Skirmball::FChallengerPose& Pose, float* MatchSeconds = nullptr) const;
     uint32 GetAcknowledged() const { return Acknowledged; }
 
 private:
@@ -51,8 +52,10 @@ private:
     bool bSeatProbeStarted = false;
     uint32 NextSequence = 1;
     double SendAccumulator = 0;
+    bool FocusWasDown = false;
+    bool PendingFocusPress = false;
     uint8 Held = 0;
     uint8 Pressed = 0;
     uint8 Released = 0;
-    int QuietTicks = 0;
+    uint32 QuietTicks = 0;
 };

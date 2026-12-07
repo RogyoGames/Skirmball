@@ -11,7 +11,8 @@ public:
     void Load();
     void Collect(FReferenceCollector& Collector);
     void DrawGround(AHUD& Hud, FVector2D Center, float Scale, int LocalSeat, bool Home) const;
-    void DrawCover(AHUD& Hud, FVector2D Center, float Scale, bool Home, float Time) const;
+    static float StatusDiameter(float MatchSeconds);
+    void DrawStatus(AHUD& Hud, FVector2D Center, float Width, bool Home, bool Healing) const;
 private:
     TObjectPtr<UTexture2D> Disc;
     TObjectPtr<UTexture2D> Ring;

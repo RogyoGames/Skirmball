@@ -3,6 +3,12 @@ using System.Numerics;
 using BigCrimeToon.Runtime.Gameplay.Skirmball;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args.Length == 2 && args[1] == "--capacities")
+{
+    using var source = File.OpenRead(args[0]);
+    CapacityReference.Verify(new SportCourt(source));
+    return;
+}
 if (args.Length != 3) throw new ArgumentException("Supply court, input script and trace output.");
 using var courtStream = File.OpenRead(args[0]);
 var court = new SportCourt(courtStream);

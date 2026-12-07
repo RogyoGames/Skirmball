@@ -77,11 +77,10 @@ void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command)
 {
     auto& Player = Players[Index];
     Player.Previous = Player.Position;
+    if (!Player.bInLocker) { Player.Personal.Advance(StepSeconds, Player.Health > 0, Player.Health); }
+    Player.Focus = Command.Focus;
     if (!Player.Health) { return; }
     Player.RoomDelay = std::max(0.f, Player.RoomDelay - StepSeconds);
-    Player.BoostSeconds = std::max(0.f, Player.BoostSeconds - StepSeconds);
-    Player.ShieldSeconds = std::max(0.f, Player.ShieldSeconds - StepSeconds);
-    Player.Focus = Command.Focus;
     const int Selector = std::clamp<int>(Command.Receiver, -1, 1);
     if (Selector != 0 && Selector != Player.PreviousSelector)
     {
@@ -104,14 +103,15 @@ void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command)
     if (Player.bGuard && MatchBall.Carrier >= 0 && Players[MatchBall.Carrier].Team != Player.Team)
         { Player.Sight = Direction(Players[MatchBall.Carrier].Position-Player.Position,Player.Sight); }
     AdvanceMovement(Player, Command, MatchBall.Carrier == Index, Players.data(), PlayerCount);
-    if ((Command.Held & EAction::Fire) && Player.ShotCooldown == 0.f && ShotCount < MaxShots)
+    if (Player.bGuard) { return; }
+    const auto Capacity = Player.Kit.Active();
+    if (Command.FocusPressed) { Player.Personal.Toggle(Capacity); }
+    const bool IsGun = Capacity == ECapacity::Rifle || Capacity == ECapacity::Pistol ||
+                       Capacity == ECapacity::Grenade || Capacity == ECapacity::Sniper;
+    if (IsGun && (Player.Cover < 0 || Player.bPeeking) && (Command.Held & EAction::Fire) && Player.ShotCooldown == 0.f && ShotCount < MaxShots)
     {
         Player.WeaponTick = TickNumber;
-        const auto Capacity = Player.Kit.Active();
-        if (Capacity == ECapacity::Heal) { Player.Health = std::min(Player.Health + 1, 6); }
-        else if (Capacity == ECapacity::Shield || Capacity == ECapacity::Reflector) { Player.ShieldSeconds = 1.4f; }
-        else if (Capacity == ECapacity::Boost) { Player.BoostSeconds = 2.f; }
-        else if (Capacity == ECapacity::Grenade) { Warn(Player.Position + Player.Facing * 7.f, 2.2f, .65f, Player.Team, 2); }
+        if (Capacity == ECapacity::Grenade) { Warn(Player.Position + Player.Facing * 7.f, 2.2f, .65f, Player.Team, 2); }
         else { Fire(Player.Position + Player.Facing * .55f, Player.Facing * (Capacity == ECapacity::Sniper ? 34.f : 17.f), Player.Team, Capacity == ECapacity::Sniper ? 3 : 1, 2.f); }
         Player.ShotCooldown = Capacity == ECapacity::Rifle ? .18f : .45f;
     }
@@ -149,7 +149,18 @@ void FSportMatch::AdvanceShots()
                 }
             }
         }
-        if (Hit >= 0) { DamagePlayer(Hit, ShotState.Damage); }
+        if (Hit >= 0)
+        {
+            const bool Reflected = Players[Hit].Personal.Reflector > 0;
+            DamagePlayer(Hit, ShotState.Damage);
+            if (Reflected)
+            {
+                ShotState.Team = Players[Hit].Team;
+                ShotState.Velocity = ShotState.Velocity * -1.f;
+                ShotState.SecondsLeft -= StepSeconds;
+                continue;
+            }
+        }
         if (RobotHit >= 0) { Robots.Hit(RobotHit, ShotState.Damage); }
         ShotState.Position = End;
         ShotState.SecondsLeft -= StepSeconds;
@@ -324,8 +335,9 @@ void FSportMatch::Warn(FPoint At, float Radius, float Delay, int Team, int Damag
 void FSportMatch::DamagePlayer(int Seat, int Damage)
 {
     auto& Player = Players[Seat];
-    if (Player.ShieldSeconds > 0.f) { return; }
+    if (!Player.Health || Player.Personal.Absorb(Damage)) { return; }
     Player.Health = std::max(0, Player.Health - Damage);
+    if (!Player.Health) { Player.Personal.Healing = false; Player.bGuard = false; }
     if (!Player.Health && MatchBall.Carrier == Seat) { MatchBall = {}; MatchBall.Position = Player.Position; }
 }
 
@@ -334,7 +346,7 @@ void FSportMatch::Transport(int Seat, FPoint Position, bool bArrived)
     auto& Player = Players[Seat];
     Player.Previous = Player.Position;
     Player.Position = Position;
-    if (bArrived) { Player.Health = 6; Player.Velocity = {}; }
+    if (bArrived) { Player.Health = 6; Player.Personal.Recover(); Player.Velocity = {}; }
 }
 
 void FSportMatch::AdvanceWarnings()

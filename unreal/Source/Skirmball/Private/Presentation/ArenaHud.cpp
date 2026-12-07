@@ -37,10 +37,31 @@ void AArenaHud::AddReferencedObjects(UObject* Object, FReferenceCollector& Colle
 void AArenaHud::BeginPlay()
 {
     Super::BeginPlay();
-    if (!FApp::CanEverRender()) { return; }
+    if (OwnsSharedViewport()) { InitializePresentation(); }
+}
+
+AArenaHud* AArenaHud::SharedViewport(const APlayerController& Controller)
+{
+    const auto* Game = Controller.GetGameInstance();
+    const auto* Primary = Game ? Game->GetFirstLocalPlayerController(Controller.GetWorld()) : nullptr;
+    return Primary ? Cast<AArenaHud>(Primary->GetHUD()) : nullptr;
+}
+
+bool AArenaHud::OwnsSharedViewport() const
+{
+    const auto* Local = PlayerOwner ? PlayerOwner->GetLocalPlayer() : nullptr;
+    return FApp::CanEverRender() && Local && Local->GetIndexInGameInstance() == 0;
+}
+
+void AArenaHud::InitializePresentation()
+{
+#if !UE_BUILD_SHIPPING
+    const double Started = FPlatformTime::Seconds();
+#endif
     if (GEngine) { GEngine->SetMaxFPS(120.f); }
 #if !UE_BUILD_SHIPPING && !UE_SERVER
     FParse::Value(FCommandLine::Get(), TEXT("SkirmballMotionReview="), MotionReviewPath);
+    FParse::Value(FCommandLine::Get(), TEXT("SkirmballHealingCapture="), HealingReviewPath);
 #endif
     Lockers.Load();
     Stadium.Load();
@@ -51,18 +72,35 @@ void AArenaHud::BeginPlay()
     Court = LoadArt(TEXT("Court.png"));
     Markings = LoadArt(TEXT("Markings.png"));
     MatchBall.Load();
-    Challenger = LoadArt(TEXT("Challenger.png"));
+#if !UE_BUILD_SHIPPING
+    UE_LOG(LogTemp, Display, TEXT("Skirmball shared viewport initialized seat_index=%d load_ms=%.2f"),
+        PlayerOwner->GetLocalPlayer()->GetIndexInGameInstance(), (FPlatformTime::Seconds()-Started)*1000.);
+#endif
 }
 
 void AArenaHud::DrawHUD()
 {
     Super::DrawHUD();
     const auto* State = GetWorld()->GetGameState<AMatchState>();
-    if (!Canvas || !State) { return; }
+    if (!Canvas || !State || !OwnsSharedViewport()) { return; }
+    // A transferred primary seat can acquire the shared screen after BeginPlay.
+    if (!Drawing) { InitializePresentation(); }
     const auto& Frame = State->GetFrame();
-    Probe.Sample(Frame.Tick, Frame.Robots.Num(), Frame.Shots.Num(), Canvas->SizeX, Canvas->SizeY);
+    const double FrameStartedAt = FPlatformTime::Seconds();
+    FVector2D Positions[8];
+    const bool bCourtReady = PrepareChallengers(*State, Positions);
+    Probe.Sample(FrameStartedAt, Frame.Tick, Frame.Robots.Num(), Frame.Shots.Num(), Canvas->SizeX, Canvas->SizeY, bCourtReady);
+    if (!bCourtReady)
+    {
+        const bool Failed = Drawing && Drawing->HasFailed();
+        DrawText(Failed ? TEXT("Impossible de charger les animations des Challengers.") : TEXT("Préparation du match…"),
+                 FLinearColor::White, 30.f, Canvas->SizeY * .48f);
+        return;
+    }
     Camera.Update(GetGameInstance(),Frame,{double(Canvas->SizeX),double(Canvas->SizeY)},GetWorld()->GetDeltaSeconds());
     const float Scale = Camera.Scale();
+    const float MatchSeconds = State->PresentationSeconds();
+    const float StatusDiameter = FChallengerMarkers::StatusDiameter(MatchSeconds) * Scale;
     auto Project = [this, Scale](float X, float Y)
     {
         return Camera.Origin()+FVector2D(X,-Y)*Scale;
@@ -107,93 +145,51 @@ void AArenaHud::DrawHUD()
     }
     for (int I = 0; I < Frame.Players.Num() && I < UE_ARRAY_COUNT(LocalSlots); ++I)
     {
-        const FVector2D P = State->SmoothedPlayer(I);
         const bool bHome = I < Frame.HomeSize;
-        const FLinearColor Color = bHome ? FLinearColor(.35f, 1.f, .94f) : FLinearColor(1.f, .45f, .37f);
-        while (RigTextures.Num() <= I)
-        {
-            auto* Texture = UTexture2D::CreateTransient(FChallengerDrawing::Side, FChallengerDrawing::Side, PF_R8G8B8A8);
-            Texture->NeverStream = true;
-            Texture->UpdateResource();
-            RigTextures.Add(Texture);
-        }
-        float Channels[32] {};
-        const float Angle = Frame.Heading.IsValidIndex(I) ? Frame.Heading[I] * .0001f : 0.f;
-        const uint8 Pose = Frame.Pose.IsValidIndex(I) ? Frame.Pose[I] : 0;
-        Channels[0] = GetWorld()->GetTimeSeconds();
-        Channels[1] = P.X * .01f;
-        Channels[2] = P.Y * .01f;
-        Channels[5] = Channels[7] = FMath::Cos(Angle);
-        Channels[6] = Channels[8] = FMath::Sin(Angle);
-        if (Pose & 2) { Channels[3] = Channels[5]; Channels[4] = Channels[6]; }
-        Channels[9] = Frame.Equipment.IsValidIndex(I) ? Frame.Equipment[I] : 0;
-        Channels[10] = bHome ? 0.f : 1.f;
-        Channels[11] = (Pose & 1) ? 1.f : 0.f;
-        Channels[15] = Frame.Carrier == I ? 1.f : 0.f;
-        Channels[27] = 3.f;
-        if (Frame.Gestures.IsValidIndex(I))
-        {
-            const auto& Gesture = Frame.Gestures[I];
-            const float Direction = Gesture.Direction * (2.f * PI / 256.f);
-            Channels[3] = Gesture.MoveX/127.f; Channels[4] = Gesture.MoveY/127.f;
-            Channels[7] = FMath::Cos(Gesture.Sight*.0001f); Channels[8] = FMath::Sin(Gesture.Sight*.0001f);
-            Channels[14] = (Pose & 16) != 0; Channels[20] = (Pose & 8) != 0;
-            Channels[28] = Gesture.DashAge/255.f;
-            Channels[12] = (Gesture.Effects & 1) != 0;
-            Channels[16] = Gesture.Kind;
-            Channels[17] = Gesture.Kind ? static_cast<uint16>(Frame.Tick - Gesture.LastThrow) / 60.f : 2.f;
-            Channels[18] = FMath::Cos(Direction); Channels[19] = FMath::Sin(Direction);
-            Channels[22] = Gesture.Power / 255.f;
-            Channels[24] = (Gesture.Effects & 4) != 0;
-            Channels[25] = (Gesture.Effects & 2) != 0;
-            if (Gesture.Effects & 8) { Channels[27] = static_cast<uint16>(Frame.Tick - Gesture.LastShot) / 60.f; }
-            if (Frame.Carrier == I && Frame.BallCharge == Skirmball::Shot)
-            {
-                const float Power = Frame.ChargePower / 255.f;
-                const float Windup = FMath::SmoothStep(0.f, 1.f, Power * (.65f / .48f));
-                Channels[16] = 3; Channels[17] = FMath::Lerp(-.76f, -.13f, Windup) * (.52f + .48f * Power);
-                Channels[22] = Power;
-            }
-        }
-        if (const auto* Mode=GetWorld()->GetAuthGameMode<AArenaGameMode>())
-        {
-            Skirmball::FChallengerPose Sample;
-            if (Mode->SampleLocalChallenger(I, Sample, Channels[0])) { Sample.Write(Channels); }
-        }
-        else if (const auto* Instance = GetGameInstance())
-        {
-            for (const ULocalPlayer* Local : Instance->GetLocalPlayers())
-            {
-                const auto* Controller = Cast<AMatchController>(Local->PlayerController);
-                Skirmball::FChallengerPose Sample;
-                if (Controller && Controller->GetSeat()==I && Controller->PredictLocalPose(Sample))
-                {
-                    Sample.Write(Channels);
-                    break;
-                }
-            }
-        }
-        Channels[26] = Frame.Status.IsValidIndex(I) && Frame.Status[I] == 0 ? 1.f : 0.f;
-        const FVector2D Athlete = Project(Channels[1],Channels[2]);
+        const uint8 Pose = Frame.Pose[I];
+        const bool Healing = (Frame.Gestures[I].Effects & 16) != 0;
+        const FVector2D Athlete = Project(Positions[I].X, Positions[I].Y);
         if (!(Pose & 4)) { Markers.DrawGround(*this, Athlete, Scale, LocalSlots[I], bHome); }
-        if (Drawing && Drawing->Draw(I, Channels, *RigTextures[I], BallSockets[I]))
+        if (!(Pose & 4))
         {
             const float Width = FChallengerDrawing::Side / FChallengerDrawing::PixelsPerMeter;
-            if (!(Pose & 4))
-            {
-                const auto Corner = Project(Channels[1]-Width*.5f,Channels[2]+Width*.5f);
+            const auto Corner = Project(Positions[I].X - Width*.5f, Positions[I].Y + Width*.5f);
 #if !UE_BUILD_SHIPPING && !UE_SERVER
-                if (I == 0 && !MotionReviewPath.IsEmpty() && Frame.Tick >= NextMotionCapture && NextMotionCapture <= 480)
+            if (!MotionReviewPath.IsEmpty() && !NextMotionCapture)
+            {
+                if (GetNetMode() != NM_Client) { NextMotionCapture = 180; }
+                else if (Frame.Receipts.Num() >= 2 && Frame.Receipts[0] >= 100 && Frame.Receipts[1] >= 100)
                 {
-                    CaptureMotion(Frame.Tick, Corner, Width*Scale, I);
+                    NextMotionCapture = ((Frame.Tick / 60) + 2) * 60;
                 }
+            }
+            if (I == 0 && !MotionReviewPath.IsEmpty() && MotionSamples < 6 && NextMotionCapture && Frame.Tick >= NextMotionCapture &&
+                Corner.X >= 1 && Corner.Y >= 1 && Corner.X + Width * Scale < Canvas->SizeX && Corner.Y + Width * Scale < Canvas->SizeY * .85f)
+            {
+                CaptureMotion(Frame.Tick, Corner, Width*Scale, I);
+            }
 #endif
-                // The native Skia surface is authored bottom-up for Unity's texture convention.
-                DrawTexture(RigTextures[I],Corner.X,Corner.Y,Width*Scale,Width*Scale,0,1,1,-1,FLinearColor::White);
+            DrawTexture(RigTextures[I],Corner.X,Corner.Y,Width*Scale,Width*Scale,0,1,1,-1,FLinearColor::White);
+        }
+        if (((Pose & 32) || Healing) && !(Pose & 4))
+        {
+            Markers.DrawStatus(*this, Athlete, StatusDiameter, bHome, Healing);
+        }
+        if (!(Pose & 4) && Frame.Status.IsValidIndex(I) && Frame.Status[I] && Frame.Gestures.IsValidIndex(I))
+        {
+            const auto& Gesture = Frame.Gestures[I];
+            if (Gesture.Shield || Gesture.Reflector) { DrawDefenceField(I, Gesture, Athlete, Scale, MatchSeconds); }
+        }
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+        if (I == 0 && !HealingReviewPath.IsEmpty() && PlayerOwner && Drawing && !(Pose & 4))
+        {
+            const auto* Controller = Cast<AMatchController>(PlayerOwner);
+            if (Controller && Controller->GetSeat() >= 0)
+            {
+                CaptureHealing(Frame.Tick, Athlete, StatusDiameter, Healing, Controller->GetSeat());
             }
         }
-        else if (!(Pose & 4)) { Sprite(Challenger, Channels[1], Channels[2], 1.65f, 1.77f, Color); }
-        if ((Pose & 8) && !(Pose & 4)) { Markers.DrawCover(*this, Athlete, Scale, bHome, Channels[0]); }
+#endif
     }
     for (FIntPoint Shot : Frame.Shots)
     {
@@ -209,7 +205,57 @@ void AArenaHud::DrawHUD()
              FLinearColor::White, 20.f, Canvas->SizeY - 38.f);
 }
 
+void AArenaHud::DrawDefenceField(int Seat, const FChallengerGesture& Gesture, FVector2D Center, float Scale, float MatchTime)
+{
+    constexpr int32 Side = 150;
+    constexpr float Density = 48.f;
+    if (!FieldDrawing) { FieldDrawing = MakeShared<FChallengerDrawing>(TEXT("ChallengerEffects.txt"), Side, Density); }
+    if (!FieldTextures.IsValidIndex(Seat)) { FieldTextures.SetNum(Seat + 1); }
+    if (!FieldTextures[Seat])
+    {
+        FieldTextures[Seat] = UTexture2D::CreateTransient(Side, Side, PF_R8G8B8A8);
+        FieldTextures[Seat]->NeverStream = true;
+        FieldTextures[Seat]->UpdateResource();
+    }
+    const float Gaze = Gesture.Sight * .0001f;
+    float Channels[32] {};
+    Channels[0] = MatchTime;
+    Channels[2] = Gesture.Shield > 0;
+    Channels[5] = Gesture.Reflector > 0;
+    Channels[3] = Channels[6] = Gesture.Deflection / 255.f;
+    Channels[4] = Channels[7] = Channels[8] = FMath::Atan2(FMath::Cos(Gaze), FMath::Sin(Gaze));
+    FVector2D Socket;
+    if (FieldDrawing->Draw(Seat, Channels, *FieldTextures[Seat], Socket))
+    {
+        const float Width = Side / Density * Scale;
+        DrawTexture(FieldTextures[Seat], Center.X - Width*.5f, Center.Y - Width*.5f, Width, Width, 0, 1, 1, -1, FLinearColor::White);
+    }
+}
+
 #if !UE_BUILD_SHIPPING && !UE_SERVER
+void AArenaHud::CaptureHealing(uint32 Tick, FVector2D Center, float Diameter, bool Active, int OwnerSeat)
+{
+    if (!Tick || FScreenshotRequest::IsScreenshotRequested()) { return; }
+    if (Center.X < Diameter || Center.Y < Diameter || Center.X + Diameter >= Canvas->SizeX ||
+        Center.Y + Diameter >= Canvas->SizeY * .85f) { return; }
+
+    const TCHAR* Phase = nullptr;
+    if (!HasHealingSample || Active != PreviousHealing)
+    {
+        Phase = Active ? TEXT("on") : HasHealingSample ? TEXT("off") : TEXT("baseline");
+    }
+    else if (Active && !CapturedSustain && Tick - HealingBegan >= 60) { Phase = TEXT("sustained"); }
+    if (!Phase) { return; }
+    const FString Prefix = HealingReviewPath + FString::Printf(TEXT("-%u-%s"), Tick, Phase);
+    const FString Metadata = FString::Printf(TEXT("%u %d %d %.4f %.4f %.4f"), Tick, OwnerSeat, int(Active), Center.X, Center.Y, Diameter);
+    if (!FFileHelper::SaveStringToFile(Metadata, *(Prefix + TEXT(".view")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) { return; }
+    FScreenshotRequest::RequestScreenshot(Prefix + TEXT(".png"), false, false);
+    if (Active && (!HasHealingSample || !PreviousHealing)) { HealingBegan = Tick; CapturedSustain = false; }
+    else if (Active) { CapturedSustain = true; }
+    HasHealingSample = true;
+    PreviousHealing = Active;
+}
+
 void AArenaHud::CaptureMotion(uint32 Tick, FVector2D Corner, double Width, int Seat)
 {
     float PaintedAt = 0;
@@ -224,6 +270,7 @@ void AArenaHud::CaptureMotion(uint32 Tick, FVector2D Corner, double Width, int S
         return;
     }
     FScreenshotRequest::RequestScreenshot(Prefix + TEXT(".png"), false, false);
-    NextMotionCapture += 60;
+    ++MotionSamples;
+    NextMotionCapture = FMath::Max(NextMotionCapture + 60, Tick + 30);
 }
 #endif

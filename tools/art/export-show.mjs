@@ -29,6 +29,7 @@ if (plate.atlases.length !== 1 || frame.rect.join(',') !== '2,2,320,320' || Math
     throw new Error('Review ground marker dimensions before exporting the revised asset');
 await copyFile(resolve(marker,frame.path),resolve(media,'PlayerMarker.png'));
 await copyFile(resolve(resources,'Skirmball/Lock.png'),resolve(media,'Lock.png'));
+await copyFile(resolve(source,'unity/Assets/BigCrimeToon/Resources/Shutout/ChallengerEffects.txt'),resolve(media,'ChallengerEffects.txt'));
 await copyFile(resolve(resources,'Skirmball/Ring.png'),resolve(media,'Ring.png'));
 await copyFile(resolve(source,'builds/game/skirmball/Skirmball_Data/Plugins/x86_64/StadiumShow.dll'),
     resolve('unreal/ThirdParty/ChallengerDrawing/Win64/StadiumShow.dll'));

@@ -17,6 +17,8 @@ export async function connectLink(server, port, profile, clientIndex, seed) {
     const timers = new Set();
     const counts = {up: 0, down: 0, upBytes: 0, downBytes: 0, dropped: 0, duplicates: 0, reordered: 0};
     let peer;
+    let blackoutUntil = 0;
+    let blackoutDrops = 0;
     function random() {
         seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
         return seed / 4294967296;
@@ -25,6 +27,11 @@ export async function connectLink(server, port, profile, clientIndex, seed) {
         const index = ++counts[direction];
         counts[direction + 'Bytes'] += data.length;
         if ((profile.burst && index % 151 >= 148) || random() < (profile.loss || 0)) {
+            ++counts.dropped;
+            return;
+        }
+        if (performance.now() < blackoutUntil) {
+            ++blackoutDrops;
             ++counts.dropped;
             return;
         }
@@ -52,7 +59,15 @@ export async function connectLink(server, port, profile, clientIndex, seed) {
         socket.bind(0, socket === front ? '127.0.0.1' : '0.0.0.0');
         await bound;
     }
-    return {port: front.address().port, counts, close() {
+    const openedAt = performance.now();
+    function measure() {
+        const elapsedSeconds = (performance.now() - openedAt) / 1000;
+        return {...counts,elapsedSeconds,upBytesPerSecond:counts.upBytes/elapsedSeconds,downBytesPerSecond:counts.downBytes/elapsedSeconds};
+    }
+    return {port: front.address().port, counts, measure,
+        interrupt(milliseconds) { blackoutUntil = performance.now() + milliseconds; },
+        interruptedDatagrams() { return blackoutDrops; },
+        close() {
         for (const timer of timers) clearTimeout(timer);
         front.close();
         back.close();

@@ -22,6 +22,10 @@ Advance authoritative rules in fixed steps. A network tick limit controls engine
 
 Use logical actions for controls. Resolve the actual binding, local player's focus owner and controller family separately. Resolve a mouse click and a focused gamepad activation to the same button action. Render prompts per seat. Keep time-critical input independent of textures, layout and animation. Handle storefront identity, invitations, suspend/resume and permissions behind narrow integrations. Store-specific settings and packaging profiles remain versioned independently of generated artifacts.
 
+## Authoritative state and visible effects
+
+A replicated interval has a single referee tick and a complete set of values for that tick. Consumers must never see a partially updated frame. Commands carry continuous axes separately from one-shot input edges. Redundant command history and acknowledgement identify a physical action across retransmissions. Timers, absorption, recovery and returned projectiles are referee decisions. The clients select the bank artwork, layer, orientation, colour and animation time from that state. Use the original rig as soon as the field is presented on screen.
+
 ## Review and delivery
 
 Every feature change describes its input, output, failure case and a way to replay it. Check mappings on at least two input families, offline and network paths when shared rules change, and the dedicated target for accidental rendering dependencies. Run a focused gameplay test, build and launch the affected targets. Record the commit, toolchain, hardware, workload, clock source and result for performance claims.
