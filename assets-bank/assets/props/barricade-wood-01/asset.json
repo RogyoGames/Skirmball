@@ -1,0 +1,1 @@
+{"schema":1,"id":"props/barricade-wood-01","name":"Barricade bois 01","kind":"sprite","pixelsPerUnit":160,"frames":[{"id":"intact","image":"drawings.svg","element":"intact","pivot":[0.5,0.5]}],"palette":{"wood":"#c29662","wood-light":"#deb482","wood-edge":"#654e38"}}

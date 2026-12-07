@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360">
+  <svg id="warm-port" width="128" height="128" viewBox="-1 -1 2 2"><circle r="1" fill="#ffaf9e"/></svg>
+  <svg id="plasma-port" width="128" height="128" viewBox="-1 -1 2 2"><circle r="1" fill="#f9b9ff"/></svg>
+  <svg id="flight-shadow" width="128" height="128" viewBox="-1 -1 2 2"><circle r="1" fill="#173735"/></svg>
+  <svg id="diffuser-field" width="360" height="360" viewBox="-31.25 -31.25 62.5 62.5">
+    <circle r="28.888889" fill="#8aa2f3" fill-opacity=".22" stroke="#9cafea" stroke-width="1.25"/>
+    <path d="M-22.5333 -4.6222L-6.9333 -21.9556" stroke="#d2ddff" stroke-opacity=".6" stroke-width="1.15"/>
+    <path d="M-21.9556 .5778L-15.6 -6.6444" stroke="#d2ddff" stroke-opacity=".45" stroke-width=".85"/>
+  </svg>
+</svg>

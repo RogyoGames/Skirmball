@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "sampleRate": 44100,
+  "outputSampleRate": 48000,
+  "durationSeconds": 5,
+  "warmupSeconds": 3,
+  "volume": 0.35,
+  "states": [
+    {
+      "id": "overrun",
+      "pedal": 0,
+      "load": -1
+    },
+    {
+      "id": "light",
+      "pedal": 0.2,
+      "load": 0.2
+    },
+    {
+      "id": "loaded",
+      "pedal": 0.85,
+      "load": 1
+    }
+  ],
+  "loop": {
+    "firstSeconds": 0.65,
+    "targetSeconds": 3,
+    "crossfadeSeconds": 0.04
+  },
+  "events": {
+    "start": {
+      "warmupSeconds": 0,
+      "starterSeconds": 1.2,
+      "measurementStartSeconds": 3,
+      "firstSeconds": 0,
+      "lastSeconds": 2.2
+    },
+    "stop": {
+      "firstSeconds": 0,
+      "lastSeconds": 1.8
+    },
+    "lift": {
+      "pedal": 0.85,
+      "firstSeconds": 0.55,
+      "lastSeconds": 1.65
+    }
+  },
+  "eventFadeInSeconds": 0.01,
+  "eventFadeOutSeconds": 0.04
+}

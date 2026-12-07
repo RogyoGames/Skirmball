@@ -1,0 +1,5467 @@
+{
+  "schema": 1,
+  "id": "effects/ils-projecteur-beam-b-optics",
+  "name": "Projector beam-b optics",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "beam-180-000",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-000",
+      "rect": [
+        1230,
+        171,
+        1,
+        1
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "beam-180-054",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-054",
+      "rect": [
+        1230,
+        171,
+        1,
+        1
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "beam-180-055",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-055",
+      "rect": [
+        209,
+        160,
+        1022,
+        22
+      ],
+      "pivot": [
+        0.9990215264187867,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-056",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-056",
+      "rect": [
+        206,
+        156,
+        1025,
+        30
+      ],
+      "pivot": [
+        0.9990243902439024,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-057",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-057",
+      "rect": [
+        202,
+        152,
+        1029,
+        38
+      ],
+      "pivot": [
+        0.9990281827016521,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-058",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-058",
+      "rect": [
+        199,
+        147,
+        1032,
+        48
+      ],
+      "pivot": [
+        0.999031007751938,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-059",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-059",
+      "rect": [
+        196,
+        144,
+        1035,
+        54
+      ],
+      "pivot": [
+        0.9990338164251208,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-060",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-060",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-061",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-061",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-062",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-062",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-063",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-063",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-064",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-064",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-065",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-065",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-066",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-066",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-067",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-067",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-068",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-068",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-069",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-069",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-070",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-070",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-071",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-071",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-072",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-072",
+      "rect": [
+        195,
+        129,
+        1036,
+        84
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-073",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-073",
+      "rect": [
+        195,
+        82,
+        1124,
+        178
+      ],
+      "pivot": [
+        0.9208185053380783,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-074",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-074",
+      "rect": [
+        195,
+        66,
+        1140,
+        210
+      ],
+      "pivot": [
+        0.9078947368421053,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-075",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-075",
+      "rect": [
+        195,
+        61,
+        1145,
+        220
+      ],
+      "pivot": [
+        0.9039301310043668,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-076",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-076",
+      "rect": [
+        195,
+        56,
+        1150,
+        230
+      ],
+      "pivot": [
+        0.9,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-077",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-077",
+      "rect": [
+        195,
+        50,
+        1156,
+        242
+      ],
+      "pivot": [
+        0.8953287197231834,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-078",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-078",
+      "rect": [
+        195,
+        44,
+        1162,
+        254
+      ],
+      "pivot": [
+        0.8907056798623064,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-079",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-079",
+      "rect": [
+        195,
+        38,
+        1168,
+        266
+      ],
+      "pivot": [
+        0.8861301369863014,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-080",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-080",
+      "rect": [
+        195,
+        33,
+        1173,
+        276
+      ],
+      "pivot": [
+        0.8823529411764706,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-081",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-081",
+      "rect": [
+        195,
+        28,
+        1178,
+        286
+      ],
+      "pivot": [
+        0.8786078098471987,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-082",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-082",
+      "rect": [
+        196,
+        24,
+        1181,
+        294
+      ],
+      "pivot": [
+        0.8755292125317528,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-083",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-083",
+      "rect": [
+        196,
+        21,
+        1185,
+        300
+      ],
+      "pivot": [
+        0.8725738396624473,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-084",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-084",
+      "rect": [
+        196,
+        19,
+        1186,
+        304
+      ],
+      "pivot": [
+        0.8718381112984823,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-085",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-085",
+      "rect": [
+        196,
+        18,
+        1187,
+        306
+      ],
+      "pivot": [
+        0.8711036225779275,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-086",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-086",
+      "rect": [
+        196,
+        18,
+        1187,
+        306
+      ],
+      "pivot": [
+        0.8711036225779275,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-087",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-087",
+      "rect": [
+        196,
+        19,
+        1186,
+        304
+      ],
+      "pivot": [
+        0.8718381112984823,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-088",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-088",
+      "rect": [
+        197,
+        19,
+        1185,
+        304
+      ],
+      "pivot": [
+        0.8717299578059071,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-089",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-089",
+      "rect": [
+        197,
+        20,
+        1184,
+        302
+      ],
+      "pivot": [
+        0.8724662162162162,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-090",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-090",
+      "rect": [
+        197,
+        21,
+        1183,
+        300
+      ],
+      "pivot": [
+        0.8732037193575655,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-091",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-091",
+      "rect": [
+        197,
+        22,
+        1182,
+        298
+      ],
+      "pivot": [
+        0.873942470389171,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-092",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-092",
+      "rect": [
+        197,
+        23,
+        1181,
+        296
+      ],
+      "pivot": [
+        0.8746824724809483,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-093",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-093",
+      "rect": [
+        198,
+        25,
+        1178,
+        292
+      ],
+      "pivot": [
+        0.8760611205432938,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-094",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-094",
+      "rect": [
+        198,
+        26,
+        1177,
+        290
+      ],
+      "pivot": [
+        0.8768054375531011,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-095",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-095",
+      "rect": [
+        198,
+        28,
+        1175,
+        286
+      ],
+      "pivot": [
+        0.8782978723404256,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-096",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-096",
+      "rect": [
+        198,
+        30,
+        1173,
+        282
+      ],
+      "pivot": [
+        0.8797953964194374,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-097",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-097",
+      "rect": [
+        198,
+        32,
+        1171,
+        278
+      ],
+      "pivot": [
+        0.8812980358667806,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-098",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-098",
+      "rect": [
+        198,
+        34,
+        1169,
+        274
+      ],
+      "pivot": [
+        0.8828058169375534,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-099",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-099",
+      "rect": [
+        198,
+        36,
+        1167,
+        270
+      ],
+      "pivot": [
+        0.884318766066838,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-100",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-100",
+      "rect": [
+        198,
+        38,
+        1165,
+        266
+      ],
+      "pivot": [
+        0.8858369098712446,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-101",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-101",
+      "rect": [
+        198,
+        40,
+        1163,
+        262
+      ],
+      "pivot": [
+        0.8873602751504729,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-102",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-102",
+      "rect": [
+        199,
+        42,
+        1160,
+        258
+      ],
+      "pivot": [
+        0.8887931034482759,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-103",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-103",
+      "rect": [
+        199,
+        44,
+        1158,
+        254
+      ],
+      "pivot": [
+        0.8903281519861831,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-104",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-104",
+      "rect": [
+        199,
+        46,
+        1156,
+        250
+      ],
+      "pivot": [
+        0.8918685121107266,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-105",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-105",
+      "rect": [
+        199,
+        48,
+        1154,
+        246
+      ],
+      "pivot": [
+        0.8934142114384749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-106",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-106",
+      "rect": [
+        199,
+        50,
+        1152,
+        242
+      ],
+      "pivot": [
+        0.8949652777777778,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-107",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-107",
+      "rect": [
+        199,
+        52,
+        1150,
+        238
+      ],
+      "pivot": [
+        0.8965217391304348,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-108",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-108",
+      "rect": [
+        199,
+        54,
+        1148,
+        234
+      ],
+      "pivot": [
+        0.8980836236933798,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-109",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-109",
+      "rect": [
+        199,
+        56,
+        1146,
+        230
+      ],
+      "pivot": [
+        0.8996509598603839,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-110",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-110",
+      "rect": [
+        199,
+        58,
+        1144,
+        226
+      ],
+      "pivot": [
+        0.9012237762237763,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-111",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-111",
+      "rect": [
+        199,
+        60,
+        1142,
+        222
+      ],
+      "pivot": [
+        0.9028021015761821,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-112",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-112",
+      "rect": [
+        199,
+        62,
+        1140,
+        218
+      ],
+      "pivot": [
+        0.9043859649122807,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-113",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-113",
+      "rect": [
+        199,
+        64,
+        1138,
+        214
+      ],
+      "pivot": [
+        0.9059753954305799,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-114",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-114",
+      "rect": [
+        199,
+        66,
+        1136,
+        210
+      ],
+      "pivot": [
+        0.9075704225352113,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-115",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-115",
+      "rect": [
+        199,
+        68,
+        1134,
+        206
+      ],
+      "pivot": [
+        0.9091710758377425,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-116",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-116",
+      "rect": [
+        199,
+        71,
+        1131,
+        200
+      ],
+      "pivot": [
+        0.9115826702033598,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-117",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-117",
+      "rect": [
+        199,
+        71,
+        1131,
+        200
+      ],
+      "pivot": [
+        0.9115826702033598,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-118",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-118",
+      "rect": [
+        199,
+        72,
+        1130,
+        198
+      ],
+      "pivot": [
+        0.9123893805309734,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-119",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-119",
+      "rect": [
+        199,
+        151,
+        1051,
+        40
+      ],
+      "pivot": [
+        0.9809705042816366,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-180-120",
+      "image": "beam-180.draw.json.gz",
+      "element": "beam-180-120",
+      "rect": [
+        199,
+        151,
+        1051,
+        40
+      ],
+      "pivot": [
+        0.9809705042816366,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-000",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-000",
+      "rect": [
+        1230,
+        171,
+        1,
+        1
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "beam-225-054",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-054",
+      "rect": [
+        1230,
+        171,
+        1,
+        1
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "beam-225-055",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-055",
+      "rect": [
+        209,
+        160,
+        1022,
+        22
+      ],
+      "pivot": [
+        0.9990215264187867,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-056",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-056",
+      "rect": [
+        206,
+        156,
+        1025,
+        30
+      ],
+      "pivot": [
+        0.9990243902439024,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-057",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-057",
+      "rect": [
+        202,
+        152,
+        1029,
+        38
+      ],
+      "pivot": [
+        0.9990281827016521,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-058",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-058",
+      "rect": [
+        199,
+        147,
+        1032,
+        48
+      ],
+      "pivot": [
+        0.999031007751938,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-059",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-059",
+      "rect": [
+        196,
+        144,
+        1035,
+        54
+      ],
+      "pivot": [
+        0.9990338164251208,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-060",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-060",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-061",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-061",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-062",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-062",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-063",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-063",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-064",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-064",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-065",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-065",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-066",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-066",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-067",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-067",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-068",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-068",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-069",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-069",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-070",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-070",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-071",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-071",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-072",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-072",
+      "rect": [
+        195,
+        129,
+        1036,
+        84
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-073",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-073",
+      "rect": [
+        195,
+        82,
+        1124,
+        178
+      ],
+      "pivot": [
+        0.9208185053380783,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-074",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-074",
+      "rect": [
+        195,
+        66,
+        1140,
+        210
+      ],
+      "pivot": [
+        0.9078947368421053,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-075",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-075",
+      "rect": [
+        195,
+        61,
+        1145,
+        220
+      ],
+      "pivot": [
+        0.9039301310043668,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-076",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-076",
+      "rect": [
+        195,
+        56,
+        1150,
+        230
+      ],
+      "pivot": [
+        0.9,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-077",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-077",
+      "rect": [
+        195,
+        50,
+        1156,
+        242
+      ],
+      "pivot": [
+        0.8953287197231834,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-078",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-078",
+      "rect": [
+        195,
+        44,
+        1162,
+        254
+      ],
+      "pivot": [
+        0.8907056798623064,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-079",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-079",
+      "rect": [
+        195,
+        38,
+        1168,
+        266
+      ],
+      "pivot": [
+        0.8861301369863014,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-080",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-080",
+      "rect": [
+        195,
+        33,
+        1173,
+        276
+      ],
+      "pivot": [
+        0.8823529411764706,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-081",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-081",
+      "rect": [
+        195,
+        28,
+        1178,
+        286
+      ],
+      "pivot": [
+        0.8786078098471987,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-082",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-082",
+      "rect": [
+        196,
+        24,
+        1181,
+        294
+      ],
+      "pivot": [
+        0.8755292125317528,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-083",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-083",
+      "rect": [
+        196,
+        21,
+        1185,
+        300
+      ],
+      "pivot": [
+        0.8725738396624473,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-084",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-084",
+      "rect": [
+        196,
+        19,
+        1186,
+        304
+      ],
+      "pivot": [
+        0.8718381112984823,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-085",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-085",
+      "rect": [
+        196,
+        18,
+        1187,
+        306
+      ],
+      "pivot": [
+        0.8711036225779275,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-086",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-086",
+      "rect": [
+        196,
+        18,
+        1187,
+        306
+      ],
+      "pivot": [
+        0.8711036225779275,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-087",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-087",
+      "rect": [
+        196,
+        19,
+        1186,
+        304
+      ],
+      "pivot": [
+        0.8718381112984823,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-088",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-088",
+      "rect": [
+        197,
+        19,
+        1185,
+        304
+      ],
+      "pivot": [
+        0.8717299578059071,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-089",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-089",
+      "rect": [
+        197,
+        20,
+        1184,
+        302
+      ],
+      "pivot": [
+        0.8724662162162162,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-090",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-090",
+      "rect": [
+        197,
+        21,
+        1183,
+        300
+      ],
+      "pivot": [
+        0.8732037193575655,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-091",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-091",
+      "rect": [
+        197,
+        22,
+        1182,
+        298
+      ],
+      "pivot": [
+        0.873942470389171,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-092",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-092",
+      "rect": [
+        197,
+        23,
+        1181,
+        296
+      ],
+      "pivot": [
+        0.8746824724809483,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-093",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-093",
+      "rect": [
+        198,
+        25,
+        1178,
+        292
+      ],
+      "pivot": [
+        0.8760611205432938,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-094",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-094",
+      "rect": [
+        198,
+        26,
+        1177,
+        290
+      ],
+      "pivot": [
+        0.8768054375531011,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-095",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-095",
+      "rect": [
+        198,
+        28,
+        1175,
+        286
+      ],
+      "pivot": [
+        0.8782978723404256,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-096",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-096",
+      "rect": [
+        198,
+        30,
+        1173,
+        282
+      ],
+      "pivot": [
+        0.8797953964194374,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-097",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-097",
+      "rect": [
+        198,
+        32,
+        1171,
+        278
+      ],
+      "pivot": [
+        0.8812980358667806,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-098",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-098",
+      "rect": [
+        198,
+        34,
+        1169,
+        274
+      ],
+      "pivot": [
+        0.8828058169375534,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-099",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-099",
+      "rect": [
+        198,
+        36,
+        1167,
+        270
+      ],
+      "pivot": [
+        0.884318766066838,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-100",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-100",
+      "rect": [
+        198,
+        38,
+        1165,
+        266
+      ],
+      "pivot": [
+        0.8858369098712446,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-101",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-101",
+      "rect": [
+        198,
+        40,
+        1163,
+        262
+      ],
+      "pivot": [
+        0.8873602751504729,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-102",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-102",
+      "rect": [
+        199,
+        42,
+        1160,
+        258
+      ],
+      "pivot": [
+        0.8887931034482759,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-103",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-103",
+      "rect": [
+        199,
+        44,
+        1158,
+        254
+      ],
+      "pivot": [
+        0.8903281519861831,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-104",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-104",
+      "rect": [
+        199,
+        46,
+        1156,
+        250
+      ],
+      "pivot": [
+        0.8918685121107266,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-105",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-105",
+      "rect": [
+        199,
+        48,
+        1154,
+        246
+      ],
+      "pivot": [
+        0.8934142114384749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-106",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-106",
+      "rect": [
+        199,
+        50,
+        1152,
+        242
+      ],
+      "pivot": [
+        0.8949652777777778,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-107",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-107",
+      "rect": [
+        199,
+        52,
+        1150,
+        238
+      ],
+      "pivot": [
+        0.8965217391304348,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-108",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-108",
+      "rect": [
+        199,
+        54,
+        1148,
+        234
+      ],
+      "pivot": [
+        0.8980836236933798,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-109",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-109",
+      "rect": [
+        199,
+        56,
+        1146,
+        230
+      ],
+      "pivot": [
+        0.8996509598603839,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-110",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-110",
+      "rect": [
+        199,
+        58,
+        1144,
+        226
+      ],
+      "pivot": [
+        0.9012237762237763,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-111",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-111",
+      "rect": [
+        199,
+        60,
+        1142,
+        222
+      ],
+      "pivot": [
+        0.9028021015761821,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-112",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-112",
+      "rect": [
+        199,
+        62,
+        1140,
+        218
+      ],
+      "pivot": [
+        0.9043859649122807,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-113",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-113",
+      "rect": [
+        199,
+        64,
+        1138,
+        214
+      ],
+      "pivot": [
+        0.9059753954305799,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-114",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-114",
+      "rect": [
+        199,
+        66,
+        1136,
+        210
+      ],
+      "pivot": [
+        0.9075704225352113,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-115",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-115",
+      "rect": [
+        199,
+        68,
+        1134,
+        206
+      ],
+      "pivot": [
+        0.9091710758377425,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-116",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-116",
+      "rect": [
+        199,
+        71,
+        1131,
+        200
+      ],
+      "pivot": [
+        0.9115826702033598,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-117",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-117",
+      "rect": [
+        199,
+        71,
+        1131,
+        200
+      ],
+      "pivot": [
+        0.9115826702033598,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-118",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-118",
+      "rect": [
+        199,
+        72,
+        1130,
+        198
+      ],
+      "pivot": [
+        0.9123893805309734,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-119",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-119",
+      "rect": [
+        199,
+        151,
+        1051,
+        40
+      ],
+      "pivot": [
+        0.9809705042816366,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-225-120",
+      "image": "beam-225.draw.json.gz",
+      "element": "beam-225-120",
+      "rect": [
+        199,
+        151,
+        1051,
+        40
+      ],
+      "pivot": [
+        0.9809705042816366,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-000",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-000",
+      "rect": [
+        1230,
+        171,
+        1,
+        1
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "beam-270-054",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-054",
+      "rect": [
+        1230,
+        171,
+        1,
+        1
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "beam-270-055",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-055",
+      "rect": [
+        209,
+        160,
+        1022,
+        22
+      ],
+      "pivot": [
+        0.9990215264187867,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-056",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-056",
+      "rect": [
+        206,
+        156,
+        1025,
+        30
+      ],
+      "pivot": [
+        0.9990243902439024,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-057",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-057",
+      "rect": [
+        202,
+        152,
+        1029,
+        38
+      ],
+      "pivot": [
+        0.9990281827016521,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-058",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-058",
+      "rect": [
+        199,
+        147,
+        1032,
+        48
+      ],
+      "pivot": [
+        0.999031007751938,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-059",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-059",
+      "rect": [
+        196,
+        144,
+        1035,
+        54
+      ],
+      "pivot": [
+        0.9990338164251208,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-060",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-060",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-061",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-061",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-062",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-062",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-063",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-063",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-064",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-064",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-065",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-065",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-066",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-066",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-067",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-067",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-068",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-068",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-069",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-069",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-070",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-070",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-071",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-071",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-072",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-072",
+      "rect": [
+        195,
+        129,
+        1036,
+        84
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-073",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-073",
+      "rect": [
+        195,
+        82,
+        1124,
+        178
+      ],
+      "pivot": [
+        0.9208185053380783,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-074",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-074",
+      "rect": [
+        195,
+        66,
+        1140,
+        210
+      ],
+      "pivot": [
+        0.9078947368421053,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-075",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-075",
+      "rect": [
+        195,
+        61,
+        1145,
+        220
+      ],
+      "pivot": [
+        0.9039301310043668,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-076",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-076",
+      "rect": [
+        195,
+        56,
+        1150,
+        230
+      ],
+      "pivot": [
+        0.9,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-077",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-077",
+      "rect": [
+        195,
+        50,
+        1156,
+        242
+      ],
+      "pivot": [
+        0.8953287197231834,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-078",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-078",
+      "rect": [
+        195,
+        44,
+        1162,
+        254
+      ],
+      "pivot": [
+        0.8907056798623064,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-079",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-079",
+      "rect": [
+        195,
+        38,
+        1168,
+        266
+      ],
+      "pivot": [
+        0.8861301369863014,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-080",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-080",
+      "rect": [
+        195,
+        33,
+        1173,
+        276
+      ],
+      "pivot": [
+        0.8823529411764706,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-081",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-081",
+      "rect": [
+        195,
+        28,
+        1178,
+        286
+      ],
+      "pivot": [
+        0.8786078098471987,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-082",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-082",
+      "rect": [
+        196,
+        24,
+        1181,
+        294
+      ],
+      "pivot": [
+        0.8755292125317528,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-083",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-083",
+      "rect": [
+        196,
+        21,
+        1185,
+        300
+      ],
+      "pivot": [
+        0.8725738396624473,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-084",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-084",
+      "rect": [
+        196,
+        19,
+        1186,
+        304
+      ],
+      "pivot": [
+        0.8718381112984823,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-085",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-085",
+      "rect": [
+        196,
+        18,
+        1187,
+        306
+      ],
+      "pivot": [
+        0.8711036225779275,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-086",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-086",
+      "rect": [
+        196,
+        18,
+        1187,
+        306
+      ],
+      "pivot": [
+        0.8711036225779275,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-087",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-087",
+      "rect": [
+        196,
+        19,
+        1186,
+        304
+      ],
+      "pivot": [
+        0.8718381112984823,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-088",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-088",
+      "rect": [
+        197,
+        19,
+        1185,
+        304
+      ],
+      "pivot": [
+        0.8717299578059071,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-089",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-089",
+      "rect": [
+        197,
+        20,
+        1184,
+        302
+      ],
+      "pivot": [
+        0.8724662162162162,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-090",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-090",
+      "rect": [
+        197,
+        21,
+        1183,
+        300
+      ],
+      "pivot": [
+        0.8732037193575655,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-091",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-091",
+      "rect": [
+        197,
+        22,
+        1182,
+        298
+      ],
+      "pivot": [
+        0.873942470389171,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-092",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-092",
+      "rect": [
+        197,
+        23,
+        1181,
+        296
+      ],
+      "pivot": [
+        0.8746824724809483,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-093",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-093",
+      "rect": [
+        198,
+        25,
+        1178,
+        292
+      ],
+      "pivot": [
+        0.8760611205432938,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-094",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-094",
+      "rect": [
+        198,
+        26,
+        1177,
+        290
+      ],
+      "pivot": [
+        0.8768054375531011,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-095",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-095",
+      "rect": [
+        198,
+        28,
+        1175,
+        286
+      ],
+      "pivot": [
+        0.8782978723404256,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-096",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-096",
+      "rect": [
+        198,
+        30,
+        1173,
+        282
+      ],
+      "pivot": [
+        0.8797953964194374,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-097",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-097",
+      "rect": [
+        198,
+        32,
+        1171,
+        278
+      ],
+      "pivot": [
+        0.8812980358667806,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-098",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-098",
+      "rect": [
+        198,
+        34,
+        1169,
+        274
+      ],
+      "pivot": [
+        0.8828058169375534,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-099",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-099",
+      "rect": [
+        198,
+        36,
+        1167,
+        270
+      ],
+      "pivot": [
+        0.884318766066838,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-100",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-100",
+      "rect": [
+        198,
+        38,
+        1165,
+        266
+      ],
+      "pivot": [
+        0.8858369098712446,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-101",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-101",
+      "rect": [
+        198,
+        40,
+        1163,
+        262
+      ],
+      "pivot": [
+        0.8873602751504729,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-102",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-102",
+      "rect": [
+        199,
+        42,
+        1160,
+        258
+      ],
+      "pivot": [
+        0.8887931034482759,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-103",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-103",
+      "rect": [
+        199,
+        44,
+        1158,
+        254
+      ],
+      "pivot": [
+        0.8903281519861831,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-104",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-104",
+      "rect": [
+        199,
+        46,
+        1156,
+        250
+      ],
+      "pivot": [
+        0.8918685121107266,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-105",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-105",
+      "rect": [
+        199,
+        48,
+        1154,
+        246
+      ],
+      "pivot": [
+        0.8934142114384749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-106",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-106",
+      "rect": [
+        199,
+        50,
+        1152,
+        242
+      ],
+      "pivot": [
+        0.8949652777777778,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-107",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-107",
+      "rect": [
+        199,
+        52,
+        1150,
+        238
+      ],
+      "pivot": [
+        0.8965217391304348,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-108",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-108",
+      "rect": [
+        199,
+        54,
+        1148,
+        234
+      ],
+      "pivot": [
+        0.8980836236933798,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-109",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-109",
+      "rect": [
+        199,
+        56,
+        1146,
+        230
+      ],
+      "pivot": [
+        0.8996509598603839,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-110",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-110",
+      "rect": [
+        199,
+        58,
+        1144,
+        226
+      ],
+      "pivot": [
+        0.9012237762237763,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-111",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-111",
+      "rect": [
+        199,
+        60,
+        1142,
+        222
+      ],
+      "pivot": [
+        0.9028021015761821,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-112",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-112",
+      "rect": [
+        199,
+        62,
+        1140,
+        218
+      ],
+      "pivot": [
+        0.9043859649122807,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-113",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-113",
+      "rect": [
+        199,
+        64,
+        1138,
+        214
+      ],
+      "pivot": [
+        0.9059753954305799,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-114",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-114",
+      "rect": [
+        199,
+        66,
+        1136,
+        210
+      ],
+      "pivot": [
+        0.9075704225352113,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-115",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-115",
+      "rect": [
+        199,
+        68,
+        1134,
+        206
+      ],
+      "pivot": [
+        0.9091710758377425,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-116",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-116",
+      "rect": [
+        199,
+        71,
+        1131,
+        200
+      ],
+      "pivot": [
+        0.9115826702033598,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-117",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-117",
+      "rect": [
+        199,
+        71,
+        1131,
+        200
+      ],
+      "pivot": [
+        0.9115826702033598,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-118",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-118",
+      "rect": [
+        199,
+        72,
+        1130,
+        198
+      ],
+      "pivot": [
+        0.9123893805309734,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-119",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-119",
+      "rect": [
+        199,
+        151,
+        1051,
+        40
+      ],
+      "pivot": [
+        0.9809705042816366,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-270-120",
+      "image": "beam-270.draw.json.gz",
+      "element": "beam-270-120",
+      "rect": [
+        199,
+        151,
+        1051,
+        40
+      ],
+      "pivot": [
+        0.9809705042816366,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-000",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-000",
+      "rect": [
+        1230,
+        171,
+        1,
+        1
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "beam-315-054",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-054",
+      "rect": [
+        1230,
+        171,
+        1,
+        1
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "beam-315-055",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-055",
+      "rect": [
+        209,
+        160,
+        1022,
+        22
+      ],
+      "pivot": [
+        0.9990215264187867,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-056",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-056",
+      "rect": [
+        206,
+        156,
+        1025,
+        30
+      ],
+      "pivot": [
+        0.9990243902439024,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-057",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-057",
+      "rect": [
+        202,
+        152,
+        1029,
+        38
+      ],
+      "pivot": [
+        0.9990281827016521,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-058",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-058",
+      "rect": [
+        199,
+        147,
+        1032,
+        48
+      ],
+      "pivot": [
+        0.999031007751938,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-059",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-059",
+      "rect": [
+        196,
+        144,
+        1035,
+        54
+      ],
+      "pivot": [
+        0.9990338164251208,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-060",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-060",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-061",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-061",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-062",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-062",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-063",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-063",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-064",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-064",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-065",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-065",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-066",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-066",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-067",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-067",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-068",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-068",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-069",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-069",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-070",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-070",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-071",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-071",
+      "rect": [
+        195,
+        143,
+        1036,
+        56
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-072",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-072",
+      "rect": [
+        195,
+        129,
+        1036,
+        84
+      ],
+      "pivot": [
+        0.999034749034749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-073",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-073",
+      "rect": [
+        195,
+        82,
+        1124,
+        178
+      ],
+      "pivot": [
+        0.9208185053380783,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-074",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-074",
+      "rect": [
+        195,
+        66,
+        1140,
+        210
+      ],
+      "pivot": [
+        0.9078947368421053,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-075",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-075",
+      "rect": [
+        195,
+        61,
+        1145,
+        220
+      ],
+      "pivot": [
+        0.9039301310043668,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-076",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-076",
+      "rect": [
+        195,
+        56,
+        1150,
+        230
+      ],
+      "pivot": [
+        0.9,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-077",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-077",
+      "rect": [
+        195,
+        50,
+        1156,
+        242
+      ],
+      "pivot": [
+        0.8953287197231834,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-078",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-078",
+      "rect": [
+        195,
+        44,
+        1162,
+        254
+      ],
+      "pivot": [
+        0.8907056798623064,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-079",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-079",
+      "rect": [
+        195,
+        38,
+        1168,
+        266
+      ],
+      "pivot": [
+        0.8861301369863014,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-080",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-080",
+      "rect": [
+        195,
+        33,
+        1173,
+        276
+      ],
+      "pivot": [
+        0.8823529411764706,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-081",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-081",
+      "rect": [
+        195,
+        28,
+        1178,
+        286
+      ],
+      "pivot": [
+        0.8786078098471987,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-082",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-082",
+      "rect": [
+        196,
+        24,
+        1181,
+        294
+      ],
+      "pivot": [
+        0.8755292125317528,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-083",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-083",
+      "rect": [
+        196,
+        21,
+        1185,
+        300
+      ],
+      "pivot": [
+        0.8725738396624473,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-084",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-084",
+      "rect": [
+        196,
+        19,
+        1186,
+        304
+      ],
+      "pivot": [
+        0.8718381112984823,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-085",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-085",
+      "rect": [
+        196,
+        18,
+        1187,
+        306
+      ],
+      "pivot": [
+        0.8711036225779275,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-086",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-086",
+      "rect": [
+        196,
+        18,
+        1187,
+        306
+      ],
+      "pivot": [
+        0.8711036225779275,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-087",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-087",
+      "rect": [
+        196,
+        19,
+        1186,
+        304
+      ],
+      "pivot": [
+        0.8718381112984823,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-088",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-088",
+      "rect": [
+        197,
+        19,
+        1185,
+        304
+      ],
+      "pivot": [
+        0.8717299578059071,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-089",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-089",
+      "rect": [
+        197,
+        20,
+        1184,
+        302
+      ],
+      "pivot": [
+        0.8724662162162162,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-090",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-090",
+      "rect": [
+        197,
+        21,
+        1183,
+        300
+      ],
+      "pivot": [
+        0.8732037193575655,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-091",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-091",
+      "rect": [
+        197,
+        22,
+        1182,
+        298
+      ],
+      "pivot": [
+        0.873942470389171,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-092",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-092",
+      "rect": [
+        197,
+        23,
+        1181,
+        296
+      ],
+      "pivot": [
+        0.8746824724809483,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-093",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-093",
+      "rect": [
+        198,
+        25,
+        1178,
+        292
+      ],
+      "pivot": [
+        0.8760611205432938,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-094",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-094",
+      "rect": [
+        198,
+        26,
+        1177,
+        290
+      ],
+      "pivot": [
+        0.8768054375531011,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-095",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-095",
+      "rect": [
+        198,
+        28,
+        1175,
+        286
+      ],
+      "pivot": [
+        0.8782978723404256,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-096",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-096",
+      "rect": [
+        198,
+        30,
+        1173,
+        282
+      ],
+      "pivot": [
+        0.8797953964194374,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-097",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-097",
+      "rect": [
+        198,
+        32,
+        1171,
+        278
+      ],
+      "pivot": [
+        0.8812980358667806,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-098",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-098",
+      "rect": [
+        198,
+        34,
+        1169,
+        274
+      ],
+      "pivot": [
+        0.8828058169375534,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-099",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-099",
+      "rect": [
+        198,
+        36,
+        1167,
+        270
+      ],
+      "pivot": [
+        0.884318766066838,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-100",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-100",
+      "rect": [
+        198,
+        38,
+        1165,
+        266
+      ],
+      "pivot": [
+        0.8858369098712446,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-101",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-101",
+      "rect": [
+        198,
+        40,
+        1163,
+        262
+      ],
+      "pivot": [
+        0.8873602751504729,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-102",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-102",
+      "rect": [
+        199,
+        42,
+        1160,
+        258
+      ],
+      "pivot": [
+        0.8887931034482759,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-103",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-103",
+      "rect": [
+        199,
+        44,
+        1158,
+        254
+      ],
+      "pivot": [
+        0.8903281519861831,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-104",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-104",
+      "rect": [
+        199,
+        46,
+        1156,
+        250
+      ],
+      "pivot": [
+        0.8918685121107266,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-105",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-105",
+      "rect": [
+        199,
+        48,
+        1154,
+        246
+      ],
+      "pivot": [
+        0.8934142114384749,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-106",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-106",
+      "rect": [
+        199,
+        50,
+        1152,
+        242
+      ],
+      "pivot": [
+        0.8949652777777778,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-107",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-107",
+      "rect": [
+        199,
+        52,
+        1150,
+        238
+      ],
+      "pivot": [
+        0.8965217391304348,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-108",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-108",
+      "rect": [
+        199,
+        54,
+        1148,
+        234
+      ],
+      "pivot": [
+        0.8980836236933798,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-109",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-109",
+      "rect": [
+        199,
+        56,
+        1146,
+        230
+      ],
+      "pivot": [
+        0.8996509598603839,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-110",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-110",
+      "rect": [
+        199,
+        58,
+        1144,
+        226
+      ],
+      "pivot": [
+        0.9012237762237763,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-111",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-111",
+      "rect": [
+        199,
+        60,
+        1142,
+        222
+      ],
+      "pivot": [
+        0.9028021015761821,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-112",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-112",
+      "rect": [
+        199,
+        62,
+        1140,
+        218
+      ],
+      "pivot": [
+        0.9043859649122807,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-113",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-113",
+      "rect": [
+        199,
+        64,
+        1138,
+        214
+      ],
+      "pivot": [
+        0.9059753954305799,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-114",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-114",
+      "rect": [
+        199,
+        66,
+        1136,
+        210
+      ],
+      "pivot": [
+        0.9075704225352113,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-115",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-115",
+      "rect": [
+        199,
+        68,
+        1134,
+        206
+      ],
+      "pivot": [
+        0.9091710758377425,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-116",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-116",
+      "rect": [
+        199,
+        71,
+        1131,
+        200
+      ],
+      "pivot": [
+        0.9115826702033598,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-117",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-117",
+      "rect": [
+        199,
+        71,
+        1131,
+        200
+      ],
+      "pivot": [
+        0.9115826702033598,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-118",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-118",
+      "rect": [
+        199,
+        72,
+        1130,
+        198
+      ],
+      "pivot": [
+        0.9123893805309734,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-119",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-119",
+      "rect": [
+        199,
+        151,
+        1051,
+        40
+      ],
+      "pivot": [
+        0.9809705042816366,
+        0.5
+      ]
+    },
+    {
+      "id": "beam-315-120",
+      "image": "beam-315.draw.json.gz",
+      "element": "beam-315-120",
+      "rect": [
+        199,
+        151,
+        1051,
+        40
+      ],
+      "pivot": [
+        0.9809705042816366,
+        0.5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "beam-180-synchronized",
+      "name": "Beam 180 synchronized",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "beam-180-000",
+          "duration": 2.45
+        },
+        {
+          "frame": "beam-180-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-063",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-064",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-065",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-066",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-067",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-068",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-069",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-070",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-071",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-072",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-073",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-074",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-075",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-076",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-077",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-078",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-079",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-080",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-081",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-082",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-083",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-084",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-085",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-086",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-087",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-088",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-089",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-090",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-091",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-092",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-093",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-094",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-095",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-096",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-097",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-098",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-099",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-100",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-101",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-102",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-103",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-104",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-105",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-106",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-107",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-108",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-109",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-110",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-111",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-112",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-113",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-114",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-115",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-116",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-117",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-118",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-119",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-120",
+          "duration": 0.008333333333333333
+        }
+      ]
+    },
+    {
+      "id": "beam-180-cut-flight",
+      "name": "Beam 180 cut flight",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "beam-180-000",
+          "duration": 2.45
+        },
+        {
+          "frame": "beam-180-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-180-063",
+          "duration": 0.004999999999999893
+        },
+        {
+          "frame": "beam-180-000",
+          "duration": 0.35
+        }
+      ]
+    },
+    {
+      "id": "beam-180-steady",
+      "name": "Beam 180 steady",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "beam-180-120"
+        }
+      ]
+    },
+    {
+      "id": "beam-225-synchronized",
+      "name": "Beam 225 synchronized",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "beam-225-000",
+          "duration": 2.45
+        },
+        {
+          "frame": "beam-225-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-063",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-064",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-065",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-066",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-067",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-068",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-069",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-070",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-071",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-072",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-073",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-074",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-075",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-076",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-077",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-078",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-079",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-080",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-081",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-082",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-083",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-084",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-085",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-086",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-087",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-088",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-089",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-090",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-091",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-092",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-093",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-094",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-095",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-096",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-097",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-098",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-099",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-100",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-101",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-102",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-103",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-104",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-105",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-106",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-107",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-108",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-109",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-110",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-111",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-112",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-113",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-114",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-115",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-116",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-117",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-118",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-119",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-120",
+          "duration": 0.008333333333333333
+        }
+      ]
+    },
+    {
+      "id": "beam-225-cut-flight",
+      "name": "Beam 225 cut flight",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "beam-225-000",
+          "duration": 2.45
+        },
+        {
+          "frame": "beam-225-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-225-063",
+          "duration": 0.004999999999999893
+        },
+        {
+          "frame": "beam-225-000",
+          "duration": 0.35
+        }
+      ]
+    },
+    {
+      "id": "beam-225-steady",
+      "name": "Beam 225 steady",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "beam-225-120"
+        }
+      ]
+    },
+    {
+      "id": "beam-270-synchronized",
+      "name": "Beam 270 synchronized",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "beam-270-000",
+          "duration": 2.45
+        },
+        {
+          "frame": "beam-270-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-063",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-064",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-065",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-066",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-067",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-068",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-069",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-070",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-071",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-072",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-073",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-074",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-075",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-076",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-077",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-078",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-079",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-080",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-081",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-082",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-083",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-084",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-085",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-086",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-087",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-088",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-089",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-090",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-091",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-092",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-093",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-094",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-095",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-096",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-097",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-098",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-099",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-100",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-101",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-102",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-103",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-104",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-105",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-106",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-107",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-108",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-109",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-110",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-111",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-112",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-113",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-114",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-115",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-116",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-117",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-118",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-119",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-120",
+          "duration": 0.008333333333333333
+        }
+      ]
+    },
+    {
+      "id": "beam-270-cut-flight",
+      "name": "Beam 270 cut flight",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "beam-270-000",
+          "duration": 2.45
+        },
+        {
+          "frame": "beam-270-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-270-063",
+          "duration": 0.004999999999999893
+        },
+        {
+          "frame": "beam-270-000",
+          "duration": 0.35
+        }
+      ]
+    },
+    {
+      "id": "beam-270-steady",
+      "name": "Beam 270 steady",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "beam-270-120"
+        }
+      ]
+    },
+    {
+      "id": "beam-315-synchronized",
+      "name": "Beam 315 synchronized",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "beam-315-000",
+          "duration": 2.45
+        },
+        {
+          "frame": "beam-315-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-063",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-064",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-065",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-066",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-067",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-068",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-069",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-070",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-071",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-072",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-073",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-074",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-075",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-076",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-077",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-078",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-079",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-080",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-081",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-082",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-083",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-084",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-085",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-086",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-087",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-088",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-089",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-090",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-091",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-092",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-093",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-094",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-095",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-096",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-097",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-098",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-099",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-100",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-101",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-102",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-103",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-104",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-105",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-106",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-107",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-108",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-109",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-110",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-111",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-112",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-113",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-114",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-115",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-116",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-117",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-118",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-119",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-120",
+          "duration": 0.008333333333333333
+        }
+      ]
+    },
+    {
+      "id": "beam-315-cut-flight",
+      "name": "Beam 315 cut flight",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "beam-315-000",
+          "duration": 2.45
+        },
+        {
+          "frame": "beam-315-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "beam-315-063",
+          "duration": 0.004999999999999893
+        },
+        {
+          "frame": "beam-315-000",
+          "duration": 0.35
+        }
+      ]
+    },
+    {
+      "id": "beam-315-steady",
+      "name": "Beam 315 steady",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "beam-315-120"
+        }
+      ]
+    }
+  ]
+}

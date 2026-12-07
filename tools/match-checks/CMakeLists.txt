@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(SkirmballMatchChecks LANGUAGES CXX)
+enable_testing()
+set(RULES "${CMAKE_CURRENT_SOURCE_DIR}/../../unreal/Source/Skirmball/Private/Match")
+add_executable(match-checks MatchChecks.cpp "${RULES}/ArenaGeometry.cpp" "${RULES}/SportCourt.cpp" "${RULES}/StadiumFleet.cpp" "${RULES}/LockerRoom.cpp" "${RULES}/SportMatch.cpp")
+target_include_directories(match-checks PRIVATE "${RULES}")
+target_compile_features(match-checks PRIVATE cxx_std_17)
+add_test(NAME shared-rules COMMAND match-checks)

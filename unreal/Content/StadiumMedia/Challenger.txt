@@ -1,0 +1,2209 @@
+// Coordinates describe the same physical shell in the portrait, glove and court views.
+// A layer is [contour, fill, ink, pen width]. Curves use absolute point pairs.
+const BallModels=(()=>{
+  const suture='M-105 0 C-105 -6 -96 -12 -83 -21 C-56 -41 -30 -56 -2 -57 C25 -58 54 -46 82 -25 C94 -16 105 -8 105 -1 C105 6 95 14 82 24 C54 45 26 58 -1 58 C-28 58 -55 46 -82 26 C-95 16 -105 8 -105 0 Z';
+  const hull='M-100 -15 Q-98 -26 -85 -36 C-64 -52 -51 -56 -27 -56 L42 -55 Q65 -54 80 -42 L95 -29 Q103 -22 103 -11 L103 10 Q103 21 93 29 L77 42 Q60 54 42 54 L-28 55 Q-53 56 -74 44 L-91 32 Q-102 24 -102 12 Z';
+  const trilobe='M88 -2 C89 15 75 28 54 32 C32 36 17 42 0 53 C-20 66 -42 70 -58 60 C-73 51 -77 36 -74 17 C-72 5 -72 -5 -74 -17 C-78 -37 -73 -51 -60 -60 C-43 -72 -23 -67 -5 -56 C14 -44 30 -38 51 -34 C74 -30 87 -19 88 -2 Z';
+  const designs=[
+    {id:'reference',name:'Ballon actuel',glow:'#ffe3a3',finish:'duo',
+      caption:'La coque du match, avec ses panneaux courbes et sa pointe relevée au pectoral.',
+      note:'À la réception, observe la part de coque qui reste visible entre le gant et le casque.'},
+    {id:'suture',name:'Suture',glow:'#ffe3a3',caption:'Deux pointes souples, une prise sombre et trois lacets ivoire.',
+      note:'La prise court dans la longueur. Même enroulé contre le torse, le ballon garde un détail qui évoque le rugby.',
+      span:105,squash:.25, layers:[
+        [suture,'#eeb554'],
+        ['M-99 5 C-66 26 -41 37 -9 38 C28 39 61 24 98 -2 Q102 -5 102 -1 Q100 8 81 22 C53 43 26 55 -1 55 C-35 54 -72 31 -99 8 Z','#cd8d41'],
+        ['M-88 -12 C-58 -30 -33 -43 -3 -46 C26 -48 47 -39 65 -29 C39 -38 19 -40 -3 -38 C-31 -36 -62 -22 -83 -10 Q-90 -7 -88 -12 Z','#fad082'],
+        ['M-100 0 Q-76 -1 -48 -8 M47 -9 Q75 -12 99 -5','none','#ac713b',3.3],
+        ['M-52 -8 C-30 -19 9 -23 42 -18 Q50 -17 52 -12 Q53 -7 45 -5 C13 -7 -19 -4 -43 4 Q-52 7 -55 1 Q-58 -3 -52 -8 Z','#504839'],
+        ['M-28 -12 Q-24 -6 -24 0 M-4 -16 Q1 -10 1 -4 M21 -17 Q26 -12 26 -6','none','#fff1c8',6.8],
+        [suture,'none','#503f32',7.4]
+      ]},
+    {id:'hull',name:'Carène',glow:'#fff0cd',caption:'Une coque ivoire à bouts courts, avec un seul embout orange.',
+      note:'L’embout donne un repère de rotation. Le grand panneau ivoire doit rester visible entre les tirs et les traînées.',
+      span:103,squash:.22,layers:[
+        [hull,'#344e55'],
+        ['M-87 -26 Q-66 -49 -41 -50 L40 -50 Q51 -50 61 -46 C42 -35 29 -20 17 -4 Q6 13 -10 20 L-62 33 Q-76 25 -87 15 Q-94 6 -91 -6 Z','#e7e1c8'],
+        ['M-56 38 L-10 26 Q13 20 24 2 Q41 -21 62 -39 L75 -37 L89 -24 Q94 -18 94 -12 L91 8 Q76 33 49 43 Q22 48 -20 48 Q-40 48 -56 38 Z','#b3c1b6'],
+        ['M-96 -14 Q-90 -27 -71 -37 L-55 -44 Q-47 -46 -45 -41 Q-41 -27 -48 -11 L-62 26 Q-64 32 -70 30 L-86 21 Q-98 13 -96 -1 Z','#e88037'],
+        ['M-89 -16 Q-78 -29 -62 -34','none','#ffbc75',4.4],
+        ['M42 25 Q62 19 75 4 L83 -7','none','#536d6b',6.4],
+        [hull,'none','#293e46',7.4]
+      ]},
+    {id:'trilobe',name:'Trilobe',glow:'#e3efa0',caption:'Trois coussinets citron autour d’une jonction en Y.',
+      note:'Les trois appuis émoussés donnent un rythme au ballon qui tourne. C’est la forme à juger en priorité dans le creux du bras.',
+      span:88,squash:.19,layers:[
+        [trilobe,'#35483f'],
+        ['M-65 -19 C-69 -36 -66 -47 -56 -54 C-43 -63 -28 -60 -10 -49 L16 -35 Q23 -31 17 -25 Q4 -8 -9 -6 L-58 -7 Q-64 -8 -65 -19 Z','#d9e779'],
+        ['M-64 13 Q-63 7 -55 7 L-13 7 Q0 9 10 21 L19 32 Q22 37 15 41 L-8 54 Q-37 70 -55 53 Q-69 45 -64 13 Z','#acc452'],
+        ['M33 -28 Q39 -32 51 -28 C70 -25 80 -15 81 -4 C83 9 70 21 55 25 L37 30 Q31 31 26 24 L9 6 Q4 -1 11 -9 Z','#e7ef93'],
+        ['M-54 -44 Q-45 -53 -34 -50 M48 -22 Q60 -22 67 -15','none','#f8f6c4',4.0],
+        [trilobe,'none','#34443c',7.0]
+      ]}
+  ];
+  let selected=designs[0];
+  const known=new Map(designs.map(model=>[model.id,model]));
+  // The surface shifts slightly towards the near cap as the nose rises.
+  // Outlines and seams use the same projection so the ink stays on the shell.
+  function project(path,model,lift){
+    let axis=0,x=0;
+    return path.replace(/-?(?:\d*\.)?\d+/g,word=>{
+      const v=Number(word);
+      if(axis===0){
+        axis=1;x=v;
+        return (.1*(x*(1-model.squash*lift)+model.span*.065*lift*(1-(x/model.span)**2))).toFixed(3);
+      }
+      axis=0;
+      return (.1*(v*(1+.018*lift)-.026*lift*x)).toFixed(3);
+    });
+  }
+  const projections=new Map();
+  function projected(model,lift){
+    const step=Math.round(Math.max(0,Math.min(1,lift))*120),key=model.id+'/'+step;
+    if(!projections.has(key)){
+      projections.set(key,model.layers.map(([path,fill,edge='none',pen=0])=>{
+        const d=project(path,model,step/120);
+        return {d,form:new Path2D(d),fill,edge,width:pen/10};
+      }));
+    }
+    return projections.get(key);
+  }
+  function draw(c,model,x,y,yaw,lift){
+    c.save();c.translate(x,y);c.rotate(yaw);c.lineJoin=c.lineCap='round';
+    for(const {form,fill,edge,width} of projected(model,lift)){
+      if(fill!=='none'){c.fillStyle=fill;c.fill(form);}
+      if(width){c.strokeStyle=edge;c.lineWidth=width;c.stroke(form);}
+    }
+    c.restore();
+  }
+  return {designs,get selected(){return selected;},select(id){selected=known.get(id)||designs[0];},projected,draw};
+})();
+
+
+const BallFinishes=[
+  {id:'plain',name:'Bord à bord',caption:'Le jaune doré rejoint le jaune paille sur un grand arc continu.',panel:'#f5e5b5',width:0},
+  {id:'fine',name:'Filet gris',caption:'Un filet gris chaud souligne la courbure des deux panneaux.',panel:'#f5e5b5',width:.43},
+  {id:'joint',name:'Joint large',caption:'La même courbe avec un joint gris presque aussi épais que le contour.',panel:'#f5e5b5',width:.88},
+  {id:'pearl',name:'Blanc ivoire',caption:'Le joint large sur un ivoire plus clair, pour comparer les deux teintes.',panel:'#f5f0e1',width:.88}
+];
+
+// Walk the lower half of the actual four cubic shell edges, starting at its
+// right side in camera space. Only the coloured panels rotate with the ball.
+function lowerShellShade(contour,lift,yaw){
+  const coords=contour.flat.map((v,i)=>v+(contour.tilted[i]-v)*lift);
+  const start=Math.atan2(-5.85*Math.sin(yaw),(9.55-2.5*lift)*Math.cos(yaw));
+  const points=[];
+  for(let i=0;i<=24;i++){
+    const turn=(2+(start+Math.PI*i/24)/(Math.PI/2)+4)%4;
+    const edge=Math.floor(turn),k=edge*6,t=turn-edge,s=1-t;
+    const coordinate=n=>s*s*s*coords[k+n]+3*s*s*t*coords[k+n+2]+3*s*t*t*coords[k+n+4]+t*t*t*coords[k+n+6];
+    points.push([coordinate(0),coordinate(1)]);
+  }
+  const [right]=points,left=points.at(-1),belly=points[12];
+  const bend=right.map((n,i)=>.28*(n+left[i])*.5+.72*belly[i]);
+  const pair=p=>p.map(n=>n.toFixed(3)).join(' ');
+  return 'M'+points.map(pair).join(' L')+' Q'+pair(bend)+' '+pair(right)+'Z';
+}
+
+
+
+
+
+const PassMotion = (() => {
+  // Forward bearings use a shoulder sweep in radians. Side and rear bearings
+  // use wrist and guide offsets from the left shoulder in the runner's frame.
+  const directions = {
+    front:      {angle:0,   sweep:-.32, releaseFlex:.72, twist:.20},
+    frontRight: {angle:45,  sweep:-.52, releaseFlex:.80, twist:.74},
+    right:      {angle:90,  wrist:[10,-13], guide:[-10,-17], ball:[.55,-1],   twist:.86},
+    backRight:  {angle:135, wrist:[1,15],   guide:[-20,-1],  ball:[-.35,1],   twist:-.82},
+    back:       {angle:180, wrist:[-7,16],  guide:[-19,-2],  ball:[-.32,1],   twist:-.56},
+    backLeft:   {angle:225, wrist:[-13,12], guide:[-15,-7],  ball:[-.95,.5],  twist:-.40},
+    left:       {angle:270, wrist:[-18,-1], guide:[-9,-9],   ball:[-1,-.15],  twist:-.28},
+    frontLeft:  {angle:315, sweep:-.72, releaseFlex:.74, twist:.04}
+  };
+  const opening=-.25;
+  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const compass=Object.values(directions);
+  function track(course,target){
+    const eighth=Math.round(wrap(target-course)/(Math.PI/4));
+    return {key:compass[(eighth+8)%8],course,target};
+  }
+  function relative(track,yaw){
+    return {key:track.key,course:wrap(track.course-yaw),bearing:wrap(track.target-yaw)};
+  }
+  function state(time,withBall,direction){
+    const {ramp,clamp}=Handling;
+    const weight=(withBall?1:ramp(time,opening-.08,opening))*(1-ramp(time,.105,.28));
+    const turn=ramp(time,opening,-.015)*(1-ramp(time,.035,.23));
+    const state={pass:direction,time,weight,tucked:1-ramp(time,opening,0),
+      twist:direction.key.twist*turn*weight,held:withBall&&time<=0,possessed:withBall&&time<=0};
+    if(direction.key.sweep!==undefined){
+      // The glove loosens just before the ball leaves the pectoral. Most
+      // of the arm opening and the shoulder turn happen after separation.
+      const apex=12/Handling.hz;
+      state.fromChest=true;
+      state.tucked=1-ramp(time,0,apex);
+      state.open=ramp(time,-.04,apex)*(1-ramp(time,apex,.25));
+      state.palmCup=weight*(1-ramp(time,-.035,.055));
+      state.twist=direction.key.twist*weight*ramp(time,0,apex)*(1-ramp(time,apex,.25));
+    }else{
+      const progress=clamp((time-opening)/-opening);
+      state.open=progress*progress*(2-progress);
+    }
+    return state;
+  }
+  // Recover the visible bend from the wrist and an outside elbow guide.
+  // Both links can foreshorten in the overhead view, within their suit lengths.
+  function solveElbow(shoulder,wrist,guide){
+    const dx=wrist[0]-shoulder[0],dy=wrist[1]-shoulder[1],reach=Math.hypot(dx,dy);
+    if(reach<.001)return guide;
+    const x=dx/reach,y=dy/reach,gx=guide[0]-shoulder[0],gy=guide[1]-shoulder[1];
+    const upper=10.3999,lower=9.9999;
+    const along=Handling.clamp(gx*x+gy*y,Math.max(0,reach-lower),Math.min(upper,reach));
+    const limit=Math.sqrt(Math.max(0,Math.min(upper**2-along**2,lower**2-(reach-along)**2)));
+    const across=Handling.clamp(-gx*y+gy*x,-limit,limit);
+    return [shoulder[0]+x*along-y*across,shoulder[1]+y*along+x*across];
+  }
+  // Rotate both links from the actual carry on this stride. The wrist follows
+  // the turning forearm, so opening the glove never extends the hand separately.
+  function openForwardArm(shoulder,carryElbow,carryHand,open,key){
+    const upperX=carryElbow[0]-shoulder[0],upperY=carryElbow[1]-shoulder[1];
+    const lowerX=carryHand[0]-carryElbow[0],lowerY=carryHand[1]-carryElbow[1];
+    const carryFlex=Math.atan2(upperX*lowerY-upperY*lowerX,upperX*lowerX+upperY*lowerY);
+    const turn=key.sweep*open;
+    const elbow=Handling.offset(shoulder,[upperX,upperY],turn);
+    const wrist=Handling.offset(elbow,[lowerX,lowerY],turn+(key.releaseFlex-carryFlex)*open);
+    return {elbow,wrist};
+  }
+  function guideSideOrBackArm(s,shoulder,elbow,wrist){
+    const {key,course,bearing}=s.pass,{offset,mix}=Handling;
+    const recovery=Handling.ramp(s.time,.055,.23);
+    const u=s.open*(1-recovery),v=1-u;
+    const dir=[Math.sin(bearing),-Math.cos(bearing)];
+    const end=offset(shoulder,key.wrist,course),guide=offset(shoulder,key.guide,course);
+    const follow=1.5*Math.sin(Math.min(1,Math.max(0,s.time)/.06)*Math.PI*.5)*(1-recovery);
+    const hand=end.map((n,i)=>v**3*wrist[i]+3*v*v*u*guide[i]+3*v*u*u*(n-6*dir[i])+u**3*n+follow*dir[i]+(s.pass.stroke?.[i]||0));
+    const reach=Math.hypot(hand[0]-shoulder[0],hand[1]-shoulder[1]);
+    if(reach>20.30){
+      for(let i=0;i<2;i++)hand[i]=mix(shoulder[i],hand[i],20.30/reach);
+    }
+    const pole=offset(shoulder,[-9.4,key.wrist[1]*.42],course);
+    return {wrist:hand,elbow:solveElbow(shoulder,hand,elbow.map((n,i)=>mix(n,pole[i],u)))};
+  }
+  function extend(s,shoulder,elbow,wrist,carryYaw,carryPalm){
+    const {key,course,bearing}=s.pass;
+    if(s.fromChest)return {...openForwardArm(shoulder,elbow,wrist,s.open,key),yaw:carryYaw,palm:carryPalm};
+    const arm=guideSideOrBackArm(s,shoulder,elbow,wrist);
+    const axis=bearing-Math.PI/2,travel=1-s.tucked;
+    // An oval has two equivalent tips. Use the nearest one to avoid a spin.
+    const rest=course-1.21,finish=rest+.5*wrap(2*(axis-rest));
+    const yaw=carryYaw+wrap(finish-carryYaw)*travel;
+    const local=Handling.rotate(-key.ball[0],-key.ball[1],course-finish);
+    const palm=Math.atan2(5.22*local[1],8.75*local[0]);
+    return {...arm,yaw,palm:carryPalm+wrap(palm-carryPalm)*travel};
+  }
+  const front={key:directions.front,course:0,bearing:0};
+  return {track,relative,state,extend,front};
+})();
+
+
+
+
+
+
+
+const Handling = (() => {
+  const hz=120,dt=1/hz;
+  const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function ease(t){t=clamp(t);return t*t*(3-2*t);}
+  const ramp=(t,a,b)=>ease((t-a)/(b-a));
+  function rotate(x,y,a){return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];}
+  function offset(origin,v,a){const q=rotate(v[0],v[1],a);return [origin[0]+q[0],origin[1]+q[1]];}
+
+  // Each key describes two projected bones, never an absolute target for a stretching wrist.
+  // Local axes are outwards/forwards relative to the rotating chest. Both bone lengths
+  // are bounded by the 10.4 and 10.0 units of the original suit drawing.
+  // Channels: upper XY, lower XY, ball yaw, angle of the palm on the oval, torso twist.
+  // The elbow supports the low end in front of the left pectoral. The leading
+  // tip pitches up towards the camera while the chest supplies the plan rotation.
+  const tuck=[-4.1,-7.05,4.2,-8.25,-1.21,-1.16,0];
+  const shot=[
+    [-.76,tuck],[-.36,[-6.3,1.4,1.6,-7.0,-1.03,-1.24,-.56]],
+    [-.13,[-7.6,2.1,1.1,-7.35,-1.07,-1.50,-.62]],
+    [-.058,[-7.5,-2.6,.5,-9.1,-1.31,-2.30,-.30]],
+    [0,[-3.9,-8.1,1.6,-9.45,-1.55,-3.19,.54]],
+    [.085,[-1.2,-8.75,6.2,-7.5,-1.71,-3.46,.75]],
+    [.22,[-1.7,-7.4,6.0,-6.95,-1.58,-3.25,.49]],[.48,tuck]
+  ];
+  const isPass=kind=>kind==='pass'||kind==='deep'||kind==='clear';
+  const isThrow=kind=>isPass(kind)||kind==='shot';
+  const isGather=kind=>kind==='catch'||kind==='pickup';
+  const joinFrames=12;
+  const receive=[
+    [-.10,tuck],[0,[-5.15,-6.65,2.5,-8.15,-1.26,-1.86,0]],
+    [.065,[-5.45,-7.25,2.2,-8.65,-1.30,-1.93,0]],
+    [.12,[-4.65,-7.0,3.55,-8.25,-1.25,-1.45,0]],[.19,tuck]
+  ];
+  function slope(a,b){return a*b<=0?0:2*a*b/(a+b);}
+  function sample(keys,t){
+    if(t<=keys[0][0])return keys[0][1];
+    let j=1;while(j<keys.length&&t>keys[j][0])j++;
+    if(j===keys.length)return keys.at(-1)[1];
+    const [ta,a]=keys[j-1],[tb,b]=keys[j],span=tb-ta,u=(t-ta)/span,s=u*u;
+    const prev=keys[j-2],next=keys[j+1];
+    return a.map((v,k)=>{
+      const d=(b[k]-v)/span;
+      const left=prev?slope((v-prev[1][k])/(ta-prev[0]),d):0;
+      const right=next?slope(d,(next[1][k]-b[k])/(next[0]-tb)):0;
+      return (2*s*u-3*s+1)*v+(s*u-2*s+u)*span*left+(-2*s*u+3*s)*b[k]+(s*u-s)*span*right;
+    });
+  }
+  function state(kind,t,withBall,power=1,direction=PassMotion.front){
+    let weight=withBall?1:0,keys=tuck,held=withBall,possessed=withBall,tucked=1;
+    if(isPass(kind))return {keys:tuck,...PassMotion.state(t,withBall,direction)};
+    if(kind==='shot'){
+      const board=shot,amplitude=.60+.40*power;
+      const time=t<0?t/(.52+.48*power):t;
+      const start=board[0][0],finish=board.at(-1)[0];
+      weight=(withBall?1:ramp(time,start-.12,start))*(1-ramp(time,finish*.40,finish));
+      keys=sample(board,time);
+      if(amplitude!==1)keys=keys.map((v,i)=>mix(tuck[i],v,amplitude));
+      tucked=1-ramp(time,start,0);
+      possessed=held=withBall&&t<=0;
+    }else if(isGather(kind)){
+      weight=ramp(t,-.12,0)*(withBall?1:1-ramp(t,.12,.25));
+      keys=sample(receive,t);
+      tucked=ramp(t,.045,.19);
+      possessed=withBall&&t>=0;
+      held=withBall&&t>=joinFrames/hz;
+    }
+    return {weight,keys,held,possessed,tucked,twist:keys[6]*weight};
+  }
+  function apply(r,p){
+    const sport=p.sport;if(!sport||sport.weight<=0)return;
+    const [ux,uy,fx,fy,yaw,carryPalm]=sport.keys;
+    const a=r.arms[0],w=sport.weight;
+    // Load changes with the actual supporting boot. Rotate the tucked links a
+    // few degrees, without changing their length or adding a second gait clock.
+    const load=(p.gesture.loadLeft-p.gesture.loadRight)*sport.tucked*p.move;
+    const cradle=r.chestYaw+load*(.035+.045*p.run);
+    let elbow=offset(a.shoulder,[ux,uy],cradle);
+    const carryWrist=offset(elbow,[fx,fy],cradle-load*.033);
+    let wrist=carryWrist;
+    let ballYaw=cradle+yaw,palm=carryPalm;
+    if(sport.pass&&sport.open>0){
+      const pose=PassMotion.extend(sport,a.shoulder,elbow,wrist,ballYaw,palm);
+      elbow=pose.elbow;wrist=pose.wrist;ballYaw=pose.yaw;palm=pose.palm;
+    }
+    a.elbow=a.elbow.map((n,i)=>mix(n,elbow[i],w));a.wrist=a.wrist.map((n,i)=>mix(n,wrist[i],w));
+    r.supportWeight*=1-w;
+    // The point under the padded front of the glove lies on the shell. Let the
+    // contact roll from the nose towards the trailing end as the palm unfolds.
+    const lift=sport.tucked,contactLength=8.75*mix(1,7.05/9.55,lift);
+    const normal=ballYaw+Math.atan2(Math.sin(palm)/5.22,Math.cos(palm)/contactLength);
+    // At a chest release the shell keeps its original brace against the
+    // moving torso even while the glove starts to clear the flight path.
+    const brace=sport.fromChest?carryWrist:a.wrist;
+    const fingertips=offset(brace,[.1,-1.25],r.chestYaw);
+    const cuppedPalm=offset(brace,[-1.40,0],normal);
+    const touch=fingertips.map((v,i)=>mix(v,cuppedPalm[i],sport.fromChest?1:sport.tucked));
+    const centre=offset(touch,[-contactLength*Math.cos(palm),-5.22*Math.sin(palm)],ballYaw);
+    r.ball={x:centre[0],y:centre[1],yaw:ballYaw,touch,lift,normal};
+  }
+  const flatRim=' C4.416 5.226 2.204 5.85 -0.05 5.85 C-5.05 5.85 -9.55 2.9 -9.55 0 C-9.55 -0.812 -9.155 -1.645 -8.474 -2.419Z';
+  const flatCut='M-8.474 -2.419 C-2.7 -5.08 4.12 -1.62 6.147 4.269';
+  const shell=[
+    'M-9.55 0 C-9.55 -2.8 -4.85 -5.85 .05 -5.85 C4.95 -5.85 9.55 -2.7 9.55 0 C9.55 2.9 4.85 5.85 -.05 5.85 C-5.05 5.85 -9.55 2.9 -9.55 0Z',
+    'M-8.65 .75 C-5.6 3.65 -1.8 4.15 1.4 3.76 C4.78 3.35 7.2 1.96 8.6 .57 C6.85 3.8 3.5 5.3 -.2 5.24 C-4.6 5.2 -7.45 3.1 -8.65 .75Z',
+    'M-1.56 -4.23 C.16 -2.76 1.64 -.85 2.13 1.08 Q2.59 2.81 2.39 4.14',
+    'M-8.474 -2.419 C-4.1 -2.55 -.95 2.65 6.147 4.269'+flatRim,
+    flatCut+flatRim,'M-7.071 -2.942 C-1.84 -4.453 3.845 -1.391 5.924 3.677'
+  ];
+  // Same shell tilted towards the overhead camera. The nearer cap grows rounder
+  // and the luminous seam curves away over the far half of the visible surface.
+  const raisedRim=' C3.415 5.135 1.767 5.85 -0.05 5.85 C-3.85 5.85 -7.05 3.15 -7.05 0 C-7.05 -0.928 -6.762 -1.81 -6.262 -2.594Z';
+  const raisedCut='M-6.262 -2.594 C-2.22 -4.85 3.06 -1.46 4.664 4.122';
+  const raised=[
+    'M-7.05 0 C-7.05 -3.2 -3.62 -5.85 .05 -5.85 C3.88 -5.85 7.05 -2.31 7.05 0 C7.05 2.47 3.90 5.85 -.05 5.85 C-3.85 5.85 -7.05 3.15 -7.05 0Z',
+    'M-6.38 .75 C-4.76 3.19 -2.04 4.06 .74 3.97 C3.36 3.87 5.37 2.56 6.42 1.08 C5.94 3.83 3.25 5.25 -.20 5.24 C-3.56 5.17 -5.67 3.07 -6.38 .75Z',
+    'M-.27 -4.32 C-2.39 -2.90 -2.71 -.44 -2.10 1.45 Q-1.48 3.35 .45 4.29',
+    'M-6.262 -2.594 C-3.15 -2.85 -1.15 2.38 4.664 4.122'+raisedRim,
+    raisedCut+raisedRim,'M-5.271 -3.029 C-1.542 -4.247 2.85 -1.25 4.488 3.56'
+  ];
+  // Matching Bézier handles keep the contour, shading and seam continuous
+  // between the fully tilted carry and the flat profile at the fingertips.
+  const coordinate=/-?(?:\d*\.)?\d+/g;
+  const outlines=shell.map((flat,i)=>({
+    chunks:flat.split(coordinate),flat:flat.match(coordinate).map(Number),
+    tilted:raised[i].match(coordinate).map(Number)
+  }));
+  function projectedShell(lift){
+    if(lift===0)return shell;
+    if(lift===1)return raised;
+    return outlines.map(key=>{
+      let path=key.chunks[0];
+      for(let k=0;k<key.flat.length;k++)path+=mix(key.flat[k],key.tilted[k],lift).toFixed(3)+key.chunks[k+1];
+      return path;
+    });
+  }
+  // The cut sweeps from rim to rim. Its outside curves are segments of the
+  // body outline at both inclinations so the two inks meet under the same rim.
+  function paintShell([body,shade,stripe,panel,curvedPanel,seam],finish,lift,yaw,paint){
+    paint(body,'#edb951','none',0);
+    const design=BallFinishes.find(candidate=>candidate.id===finish);
+    if(design){
+      paint(curvedPanel,design.panel,'none',0);
+      if(design.width)paint(seam,'none','#827d70',design.width);
+      paint(lowerShellShade(outlines[0],lift,yaw),'#463c3345','none',0,true);
+      paint(body,'none','#000000',.98);
+      return;
+    }
+    if(finish==='white'||finish==='duo'){
+      const whitePanel=finish==='white';
+      paint(panel,whitePanel?'#faf8f1':'#24474c','none',0);
+      paint(shade,'#182c3422','none',0);
+      paint(body,'none',whitePanel?'#000000':'#243537',.98);
+      return;
+    }
+    paint(shade,'#ce9243','none',0);
+    paint(stripe,'none','#fff0b7',1.24);
+    paint(body,'none','#524737',.98);
+  }
+  function drawHeld(p,r,put){
+    if(!p.sport?.held&&!p.bodyLayerBall)return;
+    const ball=p.bodyLayerBall||r.ball,at=[ball.x,ball.y],changing=ball.lift>0&&ball.lift<1;
+    if(BallModels.selected.layers){
+      for(const {d,fill,edge,width} of BallModels.projected(BallModels.selected,ball.lift)){
+        put(d,fill,edge,width,at,ball.yaw,1,false,'ball');
+      }
+      return;
+    }
+    paintShell(projectedShell(ball.lift),BallModels.selected.finish,ball.lift,(p.bodyYaw??0)+ball.yaw,(path,fill,edge,width,moving)=>{
+      put(path,fill,edge,width,at,ball.yaw,1,changing||moving,'ball');
+    });
+  }
+  let paths;
+  function drawBall(c,x,y,angle,lift=0,model=BallModels.selected){
+    if(model.layers){BallModels.draw(c,model,x,y,angle,lift);return;}
+    paths??=shell.map(d=>new Path2D(d));
+    const forms=lift===0?paths:projectedShell(lift).map(d=>new Path2D(d));
+    c.save();c.translate(x,y);c.rotate(angle);
+    c.lineCap=c.lineJoin='round';
+    paintShell(forms,model.finish,lift,angle,(path,fill,edge,width,moving)=>{
+      if(moving)path=new Path2D(path);
+      if(fill!=='none'){c.fillStyle=fill;c.fill(path);}
+      if(width){c.strokeStyle=edge;c.lineWidth=width;c.stroke(path);}
+    });c.restore();
+  }
+  return {hz,dt,clamp,mix,ease,ramp,rotate,offset,isPass,isThrow,isGather,joinFrames,state,apply,drawHeld,drawBall};
+})();
+
+
+
+/* Authored overhead poses. Each row is a drawing key, in contact time.
+   The sole stays on the court; articulation above it can change at any time. */
+const TrialLocomotion = (() => {
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+  // Shape-preserving Hermite curves keep the compression and release distinct.
+  // A local extremum has a horizontal tangent; adjoining keys share a tangent.
+  function drawingTrack(rows) {
+    const slopes = rows.map((row, i) => row.map((v, j) => {
+      if (!j || !i || i === rows.length - 1) return 0;
+      const prev = rows[i - 1], next = rows[i + 1];
+      const a = (v - prev[j]) / (row[0] - prev[0]);
+      const b = (next[j] - v) / (next[0] - row[0]);
+      return a * b > 0 ? 2 * a * b / (a + b) : 0;
+    }));
+    return function sample(phase, result) {
+      let i = 0;
+      while (i < rows.length - 2 && phase > rows[i + 1][0]) i++;
+      const a = rows[i], b = rows[i + 1], width = b[0] - a[0];
+      const t = clamp((phase - a[0]) / width), v = 1 - t;
+      for (let j = 1; j < a.length; j++) {
+        result[j - 1] = mix(a[j], b[j], t * t * (3 - 2 * t))
+          + width * t * v * (v * slopes[i][j] - t * slopes[i + 1][j]);
+      }
+      return result;
+    };
+  }
+
+  // Contact, compression, single support, toe-off, fold, passing foot, reach.
+  // Upper arm pitch in degrees (+ forward), elbow flexion, knee drive,
+  // support compression, rear-edge boot fold, forward reach of the pelvis.
+  // The arm travels opposite the leg on the same side.
+  const walk = drawingTrack([
+    [0, -26, 34, .12, .16, 0, .66], [.10, -24, 33, .24, .63, 0, .82],
+    [.24, -10, 29, .15, .31, 0, .39], [.40, 13, 30, .08, .10, .03, -.34],
+    [.57, 25, 39, .03, .04, .30, -.83], [.68, 23, 45, .34, 0, .65, -.59],
+    [.79, 10, 42, .65, 0, .48, .05], [.91, -15, 36, .34, 0, .10, .56],
+    [1, -26, 34, .12, .16, 0, .66]
+  ]);
+  const run = drawingTrack([
+    [0, -34, 62, .28, .27, .04, .82], [.09, -29, 65, .43, .99, 0, 1],
+    [.20, -8, 63, .28, .71, .04, .50], [.31, 18, 68, .10, .19, .20, -.35],
+    [.43, 40, 76, .05, .02, .61, -.98], [.53, 42, 84, .39, 0, .98, -.87],
+    [.64, 26, 82, .93, 0, .84, -.32], [.75, 4, 76, 1, 0, .46, .38],
+    [.88, -24, 65, .62, .02, .13, .80], [1, -34, 62, .28, .27, .04, .82]
+  ]);
+
+  // Straight running: catch below the hip, push through the toe, then
+  // fold the heel under the leg. The free elbow drives back as the knee
+  // reaches forward, and opens on the return past the ribs.
+  const forwardRun = drawingTrack([
+    [0,-41,53,.28,.26,.03,.77], [.09,-36,56,.48,.96,0,.91],
+    [.21,-10,52,.28,.65,.06,.47], [.33,21,59,.08,.14,.27,-.45],
+    [.43,38,70,.06,0,.72,-.93], [.55,35,73,.53,0,1,-.82],
+    [.65,21,68,.93,0,.83,-.25], [.76,-3,61,.96,0,.44,.41],
+    [.88,-32,54,.59,.02,.12,.76], [1,-41,53,.28,.26,.03,.77]
+  ]);
+
+  // Vertical drawings along the free step. The walking toe brushes
+  // past the support. Running folds early and unfolds on the approach.
+  const walkFlight = drawingTrack([
+    [0,0],[.12,.12],[.29,.49],[.50,.76],[.68,.59],[.85,.18],[1,0]
+  ]);
+  const runFlight = drawingTrack([
+    [0,0],[.10,.13],[.23,.52],[.39,.95],[.51,1],[.66,.71],[.82,.26],[1,0]
+  ]);
+
+  // Inside lean, lateral shift of the belt, counterbalance of the outside
+  // elbow, extra flexion at the outside knee, lead of the inside shoulder.
+  const bend = drawingTrack([
+    [0,0,0,0,0,0],[.22,.11,.14,.95,.08,.28],[.52,.245,.43,2.4,.20,.88],
+    [.78,.32,.78,3.8,.33,1.52],[1,.37,1.0,4.4,.42,1.95]
+  ]);
+  // Gather / load / redirect / push / receive / release. All values return
+  // to neutral, so entering from either support or cancelling a cut is legal.
+  // [time, drop, weight over support, torso lean, elbow opening, knee load, twist]
+  const cut = drawingTrack([
+    [0,0,0,0,0,0,0],[.10,.37,.31,.05,.22,.35,.08],
+    [.25,1,.96,.28,.96,.94,.65],[.40,.89,1,.70,1,1,1],
+    [.54,.37,.36,1,.71,.56,.58],[.70,-.16,-.18,.72,.28,.14,.21],
+    [.86,-.04,-.11,.25,.07,.02,.04],[1,0,0,0,0,0,0]
+  ]);
+  const legFields = ['arm','elbow','drive','load','fold','reach'];
+  const bodyFields = ['roll','belt','balanceArm','outsideKnee','shoulder','drop','shift','cutLean','openLeft','openRight','plantLeft','plantRight','twist'];
+  const fields = [...bodyFields, ...['Left','Right'].flatMap(side => legFields.map(f => f + side))];
+  const neutral = () => Object.fromEntries(fields.map(key => [key,0]));
+  const degrees = Math.PI / 180;
+
+  class PosePlayer {
+    constructor() {
+      this.pose = neutral(); this.velocity = neutral(); this.target = neutral();
+      this.walkKey = []; this.runKey = []; this.forwardKey = []; this.bendKey = []; this.cutKey = [];
+      this.intent = null; this.cut = null;
+      this.legTime = [null,null];
+      this.legRate = [0,0];
+    }
+    readStick(body, heading, moving, dt) {
+      if (!moving || body.aiming) { this.intent = null; this.cut = null; return; }
+      if (this.intent === null) this.intent = heading;
+      const change = wrap(heading - this.intent);
+      // A quick sweep triggers the same entry as a flick. Continuous bends
+      // settle into the curvature track. A counter-command can interrupt now.
+      const continuingArc=body.curveStride>.6 && body.lastTravel!==null &&
+        Math.abs(wrap(heading-body.lastTravel))<.45 && Math.sign(change)===Math.sign(body.pathTurn);
+      if (Math.abs(change) > .89 && body.speed > 27 && !continuingArc) {
+        const direction = Math.abs(change) > 3.04 ? body.turnSign : Math.sign(change);
+        const outer = direction > 0 ? 0 : 1, other = 1 - outer;
+        const feet = body.feet.feet;
+        const support = !feet[outer].air ? outer : !feet[other].air ? other :
+          (feet[0].air.age/feet[0].air.duration > feet[1].air.age/feet[1].air.duration ? 0 : 1);
+        this.cut = {direction, support, age:0, goal:heading,
+          duration:mix(.51,.39,body.run), strength:clamp(.65 + (Math.abs(change)-.89)*.32)};
+        this.intent = heading;
+      } else {
+        this.intent += change * (-Math.expm1(-dt/.094));
+        if (this.cut && Math.abs(wrap(heading-this.cut.goal)) > .72) this.cut = null;
+      }
+    }
+    prepareSupport(body) {
+      const e=this.cut;
+      if (!e || e.age>e.duration*.52) return;
+      const feet=body.feet.feet, outside=e.direction>0?0:1, shoe=feet[outside];
+      if (!shoe.air) e.support=outside;
+      else if (feet[e.support].air && !feet[1-e.support].air) e.support=1-e.support;
+      // Gather the reaching shoe once, sufficiently late in its descent.
+      // An interrupted gather inherits the position and tangent of that foot.
+      if (!e.gathered && !body.pivot && shoe.air && !shoe.air.closing && !shoe.air.bracing) {
+        const a=shoe.air;
+        if (a.age/a.duration>.57 && a.duration-a.age>.074) {
+          body.feet.finishLanding(body,outside);
+          e.gathered=true;
+        }
+      }
+    }
+    advance(body, period, dt) {
+      const t = this.target, moving = clamp(body.speed/42);
+      const gait = body.run, contactEnd = mix(.57,.43,gait);
+      const event = this.cut, amplitude = event ? event.strength : 0;
+      const turn = event ? event.direction : 0;
+      if (event && body.feet.feet[event.support].air && !body.feet.feet[1-event.support].air)
+        event.support=1-event.support;
+      const supportingFoot=event ? body.feet.feet[event.support] : null;
+      const loaded=supportingFoot && !supportingFoot.air ? clamp(supportingFoot.contact/.042) : 0;
+      const planted=event ? (event.support*2-1)*loaded : 0;
+      bend(Math.abs(body.bank),this.bendKey);
+      cut(event ? event.age/event.duration : 1,this.cutKey);
+      const [lean,belt,arm,knee,shoulder] = this.bendKey;
+      const [drop,shift,redirect,open,load,twist] = this.cutKey;
+      const sign = Math.sign(body.bank), banking = mix(.48,1,gait);
+      t.roll = sign*lean*banking;
+      t.belt = sign*belt*banking;
+      t.balanceArm = sign*arm*banking; t.outsideKnee=sign*knee*banking;
+      t.shoulder = sign*shoulder*banking;
+      t.drop=drop*amplitude; t.shift=shift*planted*amplitude;
+      t.cutLean=turn*redirect*amplitude; t.twist=turn*twist*amplitude;
+      for (const [i, foot] of body.feet.feet.entries()) {
+        const side = i ? 'Right' : 'Left', outside = (i*2-1) === -turn;
+        const air = foot.air;
+        // A shortened catch keeps its incoming drawing phase. The foot
+        // advances from that pose to contact instead of starting another swing.
+        const flight = air ? mix(air.poseStart || 0,1,clamp(air.age/air.duration)) : 0;
+        const phase = air ? mix(contactEnd,1,flight) :
+          contactEnd*clamp(foot.contact/(period*(2-mix(.89,1.23,gait))));
+        // An early catch can cut across several authored keys. Advance
+        // the limb clock through them from its current drawing; changing
+        // support must never rewind a wrist or skip a passing knee.
+        if (this.legTime[i]===null || moving<.035) {
+          this.legTime[i]=phase; this.legRate[i]=0;
+        } else {
+          const clock=this.legTime[i], error=phase-clock-Math.round(phase-clock);
+          const base=1/(2*period);
+          const wanted=clamp(base+error*10,0,base*1.72);
+          this.legRate[i]=mix(this.legRate[i],wanted,-Math.expm1(-dt/.041));
+          this.legTime[i]=(clock+dt*this.legRate[i])%1;
+        }
+        walk(this.legTime[i],this.walkKey); run(this.legTime[i],this.runKey);
+        forwardRun(this.legTime[i],this.forwardKey);
+        for (let j=0;j<legFields.length;j++) {
+          const running=mix(this.runKey[j],this.forwardKey[j],body.forwardRun);
+          t[legFields[j]+side]=moving*mix(this.walkKey[j],running,gait);
+        }
+        t['open'+side]=open*(outside?1:.30)*amplitude;
+        t['plant'+side]=load*(event && i===event.support ? loaded : 0)*amplitude;
+      }
+      // Exact critically damped response carries both position and velocity
+      // when keys, support legs or gestures change between simulation samples.
+      const rate = 52, keep = Math.exp(-rate*dt);
+      for (const name of fields) {
+        const offset=this.pose[name]-t[name], velocity=this.velocity[name];
+        const tail=velocity+rate*offset;
+        this.pose[name]=t[name]+(offset+tail*dt)*keep;
+        this.velocity[name]=(velocity-rate*tail*dt)*keep;
+      }
+      if (event) { event.age+=dt; if(event.age>=event.duration)this.cut=null; }
+    }
+  }
+  function flight(t,gait,walkSample,runSample) {
+    walkFlight(t,walkSample); runFlight(t,runSample);
+    const height=mix(walkSample[0],runSample[0],gait);
+    // Integrate an eased speed through the passing pose. This gives
+    // both contacts zero speed and acceleration, with one continuous
+    // carrying motion between them.
+    const ramp=mix(.34,.30,gait), cruise=1/(1-ramp);
+    const edge=Math.min(t,1-t);
+    if(edge<ramp){
+      const u=edge/ramp;
+      const area=ramp*cruise*u*u*u*(1-.5*u);
+      walkSample[0]=t<.5?area:1-area;
+    }else walkSample[0]=cruise*(t-.5*ramp);
+    walkSample[1]=height;
+    return walkSample;
+  }
+  return  {PosePlayer,fields,flight,degrees};
+})();
+
+
+/* Grip displacement is measured in Challenger drawing units. The last channel
+   drives the moving part on the item. Durations are independent of locomotion. */
+const CapacityPoses = (() => {
+  const profiles = {
+    rifle: { label:'Fusil automatique', short:'Auto', color:'#eeb875', help:'Maintiens le tir pour suivre une cible en rafale, même en dash.', stowTime:.43, drawTime:.35, via:[20,7.6], dockAngle:1.36, support:[-3.1,-8.7], muzzle:[0,-24.8], lockMetres:12, cooldown:.121, grip:[8.1,-8.8] },
+    sniper: { label:'Sniper à rails', short:'Sniper', color:'#e7eee2', help:'Un appui tire immédiatement. Anticipe la traversée du Rapide. Accroche jusqu’à 23 m dans le cadre commun.', stowTime:.48, drawTime:.36, via:[21,5], dockAngle:1.17, support:[-2.6,-14], muzzle:[0,-38], lockMetres:23, cooldown:.78, grip:[7.6,-8.5] },
+    grenade: { label:'Lance-grenades à impulsion', short:'Impulsion', color:'#ff9678', help:'Sous L2, déplace le point de chute au stick droit. Tire par-dessus un couvert pour repousser un groupe.', stowTime:.46, drawTime:.36, via:[21,9], dockAngle:1.62, support:[-5,-6.8], muzzle:[0,-19.4], lockMetres:0, cooldown:.85, grip:[8.7,-9] },
+    turret: { label:'Tourelle déployable', short:'Tourelle', color:'#73e5b3', help:'Choisis un sol libre sous L2 et lance le disque. Ta tourelle précédente assure le relais jusqu’à l’atterrissage.', stowTime:.32, drawTime:.24, via:[18,1], dockAngle:2.9, support:null, muzzle:[0,-3], lockMetres:0, cooldown:1.35, grip:[13,-9] },
+    parry: { label:'Renvoyeur frontal', short:'Renvoi', color:'#c7a2ff', help:'L2 allume ou coupe l’arc frontal. Reprends ton arme pour diriger les renvois. Réserve de 40 points, 12 s de fonctionnement.', stowTime:.33, drawTime:.25, via:[16,4], dockAngle:2.65, support:null, muzzle:[0,-9], lockMetres:12, cooldown:1.8, grip:[10,-13] }
+  };
+  Object.assign(profiles,{
+    pistol:{label:'Pistolet à plasma',short:'Pistolet',color:'#87d7f0',help:'R2 en semi-auto. Une boule ronde, un coup de poignet et une nouvelle occasion de te replacer.',stowTime:.30,drawTime:.23,via:[18,4],dockAngle:2.8,support:null,muzzle:[0,-15],grip:[11,-11],lockMetres:9,cooldown:.28},
+    drone:{label:'Mini-robot ailier',short:'Ailier',color:'#ffca69',help:'L2 choisit Défensif, Offensif ou Rappel. R2 confirme. En offensif, déplace la zone au stick droit. Le dernier ordre continue avec ton arme en main.',stowTime:.34,drawTime:.22,via:[17,2],dockAngle:2.8,support:null,muzzle:[0,-5],grip:[12,-10],lockMetres:0,cooldown:.18},
+    shield:{label:'Bouclier à plaques',short:'Bouclier',color:'#80bbff',help:'L2 allume ou coupe les plaques. Protection tout autour, 60 points et 14 s disponibles. Couper conserve les réserves. Recharge après épuisement.',stowTime:.37,drawTime:.29,via:[18,6],dockAngle:2.5,support:null,muzzle:[0,-6],grip:[10,-12],lockMetres:0,cooldown:8},
+    heal:{label:'Kit de soin continu',short:'Soin',color:'#a7e887',help:'L2 ouvre ou ferme la fiole fixée au harnais. Elle rend 3 PV par seconde, même sous le feu. La réserve de 60 PV se conserve à l’arrêt.',stowTime:.34,drawTime:.26,via:[17,5],dockAngle:2.3,support:null,muzzle:[0,-7],grip:[11,-9],lockMetres:0,cooldown:1},
+    boost:{label:'Booster de vitesse',short:'Booster',color:'#ffad56',help:'L2 déclenche 5 s de survitesse. Change de capacité et continue ta course. Recharge de 10 s après la poussée.',stowTime:.33,drawTime:.26,via:[18,4],dockAngle:2.55,support:null,muzzle:[0,-8],grip:[10,-10],lockMetres:0,cooldown:10}
+  });
+  // Each board has its own beat, silhouette and mechanical response.
+  const boards = {
+    rifle:{ labels:['Épauler','Percussion','Rappel','Reprise'], keys:[[0,0,0,0,0],[.022,0,2.4,.013,1],[.060,0,1.2,0,.4],[.121,0,0,0,0]] },
+    sniper:{ labels:['Aligner','Recul sur rail','Amortir','Réaligner'], keys:[[0,0,0,0,0],[.048,1.2,7,.065,1],[.20,1,4.2,.045,.85],[.45,-.5,-.4,-.014,.18],[.78,0,0,0,0]] },
+    grenade:{ labels:['Caler','Éjection','Indexer le barillet','Ressaisir'], keys:[[0,0,0,0,0],[.075,2.3,4,.23,.12],[.23,1.5,2,.29,.45],[.46,-1.2,-1,-.07,1],[.76,0,0,0,0]] },
+    turret:{ labels:['Armer le bras','Lâcher le disque','Accompagner','Saisir le suivant'], keys:[[0,2,2,.32,0],[.095,5,4,.77,.24],[.18,-4,-7,-.60,1],[.29,-3,-5,-.43,.68],[.52,0,0,0,0]] },
+    parry:{ labels:['Présenter','Ouvrir les ailettes','Encaisser','Rabattre'], keys:[[0,0,0,0,0],[.12,-4,-3,-.25,.64],[.24,-6,-5,-.36,1],[.42,-6,-5,-.36,1]] }
+  };
+  Object.assign(boards,{
+    pistol:{labels:['Pointer','Fouetter','Absorber','Reprendre'],keys:[[0,0,0,0,0],[.04,2,4.6,.27,1],[.13,1,1.3,-.08,.32],[.27,0,0,0,0]]},
+    drone:{labels:['Présenter','Désigner','Transmettre','Relâcher'],keys:[[0,1,0,.09,0],[.10,-3,-5,-.36,.55],[.23,-4,-7,-.45,1],[.45,0,0,0,0]]},
+    shield:{labels:['Saisir','Armer','Emboîter','Relâcher'],keys:[[0,0,0,0,0],[.12,-4,-1,-.28,.25],[.28,-2,-4,-.17,1],[.49,0,0,0,.25]]},
+    heal:{labels:['Présenter','Amorcer','Pomper','Relâcher'],keys:[[0,0,0,0,0],[.14,-3,3,-.25,.25],[.29,-4,1,-.31,1],[.47,0,0,0,0]]},
+    boost:{labels:['Saisir','Enclencher','Pousser','Libérer'],keys:[[0,0,0,0,0],[.05,2,2,.19,.3],[.13,-2,-4,-.35,1],[.33,0,0,0,0]]}
+  });
+  function sample(id,age){
+    const keys=boards[id].keys;
+    if(!Number.isFinite(age))return [0,0,0,0];
+    const end=keys.findIndex(k=>k[0]>=age);
+    if(end<0)return keys.at(-1).slice(1);
+    if(end===0)return keys[0].slice(1);
+    const a=keys[end-1],b=keys[end],u=(age-a[0])/(b[0]-a[0]),t=u*u*(3-2*u);
+    return a.slice(1).map((v,i)=>v+(b[i+1]-v)*t);
+  }
+  return {profiles,boards,sample};
+})();
+
+
+
+/* Equipment has its own carry arc and two grip sockets, expressed in the
+   soldier's overhead drawing coordinates. The feet keep their own clock. */
+const TrialEquipment = (() => {
+  const smooth = value => {
+    const t = Math.min(1, Math.max(0, value));
+    return t * t * (3 - 2 * t);
+  };
+  const windowWeight = (phase, start, end) => smooth((phase - start) / (end - start));
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  function offset(origin, local, angle) {
+    const c = Math.cos(angle), s = Math.sin(angle);
+    return [origin[0] + local[0] * c - local[1] * s, origin[1] + local[0] * s + local[1] * c];
+  }
+
+  const backSocket = [-.8, 8.0];
+  const handoverSeconds = 4 / 60;
+  const profiles = CapacityPoses.profiles;
+  // The retainer crosses the receiver at the same place on the suit.
+  // A longer barrel moves the handgrip back along the rifle rail.
+  function rifleMount(gripShift) {
+    const {dockAngle, via} = profiles.rifle;
+    return {socket: offset(backSocket, [0, gripShift], dockAngle), via, angle: dockAngle};
+  }
+  const backMounts = {
+    rifle: rifleMount(0), grenade: rifleMount(-1), sniper: rifleMount(6),
+    pistol: {socket: [6.8, 7.8], via: [19, 15], angle: -1.98}
+  };
+  const triggerItems = new Set(['rifle', 'pistol', 'sniper', 'grenade']);
+  // Forward reach in drawing units. The short pistol clears the shoulder;
+  // the rifle stays close enough to seat its stock against the suit.
+  const drawnReach = {rifle: 2, pistol: 3.8};
+
+  class Carry {
+    constructor(item = 'rifle') {
+      this.item = item;
+      this.handPhase = Number(Boolean(profiles[item].support));
+      this.sprinting = false;
+      this.phase = 0;
+      this.velocity = 0;
+    }
+    get twoHanded() { return smooth(this.handPhase); }
+    update(strength, dt) {
+      if (strength >= .94) this.sprinting = true;
+      if (strength <= .84) this.sprinting = false;
+      const profile = profiles[this.item];
+      // Selecting a capacity changes the payload immediately. Only the hands take time to settle.
+      const step = dt / handoverSeconds;
+      this.handPhase = profile.support ? Math.min(1,this.handPhase+step) : Math.max(0,this.handPhase-step);
+      const goal = this.sprinting ? 1 : 0;
+      if (this.phase === goal) { this.velocity = 0; return; }
+      // A reversal preserves the grip's position and brakes its current
+      // velocity before moving back along the same authored gesture.
+      const speed = goal ? 1 / profile.stowTime : -1 / profile.drawTime;
+      this.velocity += (speed - this.velocity) * (1 - Math.exp(-dt / .028));
+      this.phase = Math.min(1, Math.max(0, this.phase + this.velocity * dt));
+    }
+    get available() { return !this.sprinting && this.phase <= .015; }
+  }
+
+  function elbowTo(arm, wrist, side, chestYaw) {
+    const dx = wrist[0] - arm.shoulder[0], dy = wrist[1] - arm.shoulder[1];
+    const distance = Math.hypot(dx, dy) || 1;
+    // The projected elbow stays outside the rib cage; its vertical bend
+    // absorbs the shortening when the hand passes beside the shoulder.
+    const bend = Math.sqrt(Math.max(0, 10.4 ** 2 - (distance * .5) ** 2));
+    const middle = [arm.shoulder[0] + dx * .5, arm.shoulder[1] + dy * .5];
+    return offset(middle, [side * bend * .78, bend * .50], chestYaw);
+  }
+
+  // Place the elbow beside the shoulder-to-grip line in the overhead drawing.
+  // When recoil shortens the reach, the elbow drops in depth: its projection
+  // narrows too, so the gun never folds the forearm back onto the upper arm.
+  function triggerElbow(shoulder, wrist, ready, twoHandedGrip) {
+    const upper = 10.4, lower = 10;
+    const dx = wrist[0] - shoulder[0], dy = wrist[1] - shoulder[1];
+    const reach = Math.hypot(dx, dy);
+    if (reach === 0) return shoulder.slice();
+    if (reach >= upper + lower) return mix(shoulder, wrist, upper / reach);
+    const along = Math.max(reach - lower, Math.min(upper, reach * (.42 + .07 * ready)));
+    const available = Math.min(upper ** 2 - along ** 2, lower ** 2 - (reach - along) ** 2);
+    const spreadRatio = (twoHandedGrip ? .455 : .51) - .065 * ready;
+    const spread = Math.min(Math.sqrt(Math.max(0, available)), 6.4 * Math.tanh(spreadRatio * reach / 6.4));
+    return [shoulder[0] + (along * dx - spread * dy) / reach,
+      shoulder[1] + (along * dy + spread * dx) / reach];
+  }
+
+  function place(pose, body) {
+    const {chest, chestYaw, hip, pelvisYaw, arms} = body;
+    const item = pose.item || 'rifle', profile = profiles[item];
+    const phase = pose.carryPhase || 0;
+    const travel = windowWeight(phase, 0, .76);
+    const release = windowWeight(phase, .76, 1);
+    const right = arms[1], left = arms[0];
+    const twoHanded = pose.twoHanded ?? Number(Boolean(profile.support));
+    const lift = .55 * pose.gesture.shoulder * (1 - pose.ready);
+    const low = Math.max(pose.braced||0,pose.tuck||0);
+    const action=pose.action || [0,0,0,0];
+    const frontGrip = offset(chest,[profile.grip[0]+action[0],profile.grip[1]+lift+action[1]],pose.twist);
+    const hand = mix(right.wrist, frontGrip, profile.support ? twoHanded : .72);
+    const carried = mix(hand,offset(chest,[10.7,-3.6],chestYaw),low*.82);
+    const rifleAngle = pose.twist - .14 * (1 - pose.ready);
+    const startAngle = body.weaponAngle + (rifleAngle - body.weaponAngle) * twoHanded + low*.70 + action[2];
+    const mount = backMounts[item];
+    const onShoulder = item === 'pistol';
+    const mountYaw = onShoulder ? chestYaw : pelvisYaw;
+    const dock = offset(onShoulder ? chest : hip, mount?.socket ?? backSocket, mountYaw);
+    const via = offset(chest, mount?.via ?? profile.via, chestYaw);
+    const carryGrip = mix(mix(carried, via, travel), mix(via, dock, travel), travel);
+    const turning = travel + (windowWeight(phase, .16, .76) - travel) * twoHanded;
+    const weaponAngle = startAngle + (mountYaw + (mount?.angle ?? profile.dockAngle) - startAngle) * turning;
+    const onTrigger = triggerItems.has(item) ? 1 - windowWeight(phase, 0, .60) : 0;
+    const reach = (drawnReach[item] || 0) * onTrigger;
+    const grip = reach ? offset(carryGrip, [0, -reach], weaponAngle) : carryGrip;
+    // Release the fore-end first. The trigger hand stays attached all the
+    // way to the clip, then catches the already-running opposite-leg swing.
+    const supportWeight = twoHanded * (1 - windowWeight(phase, 0, .25));
+    if (supportWeight > 0) {
+      // The rifle slides through the support palm by the same small distance.
+      // The left arm keeps its reach as the right hand brings the stock forward.
+      const fore = offset(carryGrip, profile.support ?? profiles.rifle.support, weaponAngle);
+      const constrained = elbowTo(left, fore, -1, chestYaw);
+      left.elbow = mix(left.elbow, constrained, supportWeight);
+      left.wrist = mix(left.wrist, fore, supportWeight);
+    }
+    const freeGuide = Math.max(travel,low);
+    const guide = freeGuide + (1-freeGuide)*(profile.support ? twoHanded : .72);
+    right.wrist = mix(grip, right.wrist, release);
+    right.triggerWeight = onTrigger;
+    if (onTrigger < 1) {
+      right.elbow = mix(right.elbow, elbowTo(right, grip, 1, chestYaw), guide * (1 - release));
+    }
+    if (onTrigger > 0) {
+      // Let the glove read slightly farther up the receiver when drawn.
+      // It slides back to the carry socket before the weapon reaches the back.
+      right.wrist = offset(right.wrist, [0, -1.6 * onTrigger], weaponAngle);
+      const bent = triggerElbow(right.shoulder, right.wrist, pose.ready, Boolean(profile.support));
+      right.elbow = onTrigger === 1 ? bent : mix(right.elbow, bent, onTrigger);
+    }
+    const drawnMuzzle=profile.muzzle;
+    return {grip, weaponAngle, release, supportWeight, item, travel, muzzle: offset(grip, drawnMuzzle, weaponAngle),
+      holster: onShoulder ? {grip: dock, angle: mountYaw + mount.angle} : null};
+  }
+
+  return  {Carry, profiles, place, windowWeight};
+})();
+
+
+
+
+/* All foot contacts are stored on the court; drawing space faces up. */
+const TrialMotion = (() => {
+  const scale=.82;
+  const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
+  const smooth=n=>(n=clamp(n),n*n*(3-2*n));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+  const rotate=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
+  const approach=(v,t,dt,seconds)=>mix(v,t,1-Math.exp(-dt/seconds));
+  const angle=(x,y)=>Math.atan2(x,-y);
+
+  // The foot moving towards the sideline leads a compact lateral step.
+  // Oblique forward running blends continuously into this timing.
+  function sideTravel(b){
+    if(!b.aiming)return 0;
+    const across=rotate(b.vx,b.vy,-b.yaw)[0]/Math.max(1,b.speed);
+    return Math.sign(across)*smooth((Math.abs(across)-.35)/.48)*smooth(b.speed/28);
+  }
+  function halfStance(b){
+    return 6.3+1.55*smooth(b.speed/41)+1.2*Math.abs(sideTravel(b))-1.10*b.forwardRun;
+  }
+
+  // The ground contact is the ball of the foot. A planted boot may
+  // swivel around that point while the heel follows a short arc.
+  const forefootOffset=2.8*scale;
+  function groundContact(f){
+    return {x:f.x+forefootOffset*Math.sin(f.yaw),y:f.y-forefootOffset*Math.cos(f.yaw)};
+  }
+  function steerSole(b,f,side,dt){
+    // Use the pelvis' actual turn. The free shoe can look slightly
+    // further along the bend; both filters retain state across footfalls.
+    const lead=clamp(b.spin,-9,9)*(.009+.010*f.lift);
+    const target=b.yaw+side*.018*(1-b.forwardRun)+lead;
+    f.guide+=delta(target,f.guide)*(-Math.expm1(-dt/.020));
+    f.yaw+=delta(f.guide,f.yaw)*(-Math.expm1(-dt/(.026-.009*f.lift)));
+    if(f.anchor){
+      f.x=f.anchor.x-forefootOffset*Math.sin(f.yaw);
+      f.y=f.anchor.y+forefootOffset*Math.cos(f.yaw);
+    }
+  }
+
+  class GroundStride {
+    constructor(b){
+      this.walkSwing=[];this.runSwing=[];
+      this.lastStepped=-1;this.next=0;this.phase=0;this.steps=0;this.wake=true;
+      this.feet=[-1,1].map(side=>{
+        const home=this.home(b,side);
+        return {...home,guide:home.yaw,anchor:groundContact(home),vx:0,vy:0,air:null,lift:0,contact:1,weight:.5};
+      });
+      this.transfer=0;this.balanceTarget=0;this.impact=[0,0];this.locked=-1;
+    }
+    home(b,side,lead=0){
+      const sweep=clamp(b.pathTurn*lead,-1.15,1.15);
+      const look=b.yaw+clamp(delta(b.wantedYaw,b.yaw),-lead*6,lead*6)+sweep;
+      const travel=smooth(b.speed/41);
+      const mixedPose=b.animation.pose;
+      const width=halfStance(b)+Math.max(0,-side*mixedPose.roll)*1.6;
+      const [x,y]=rotate(side*width*scale,(7.7-5.3*travel-1.6*b.run+2.4*b.forwardRun+side*.40)*scale,look);
+      const lag=.067*(1-Math.exp(-lead/.067));
+      // Forecast the landing along the curved path. A straight tangent
+      // would put the next step outside a tight bend and force a late correction.
+      const half=sweep*.5,chord=Math.abs(half)>.0001?Math.sin(half)/half:1;
+      const gather=1-.22*Math.max(0,mixedPose.drop);
+      const travelX=(b.wantX*lead+(b.vx-b.wantX)*lag)*gather;
+      const travelY=(b.wantY*lead+(b.vy-b.wantY)*lag)*gather;
+      const offset=rotate(travelX*chord,travelY*chord,half);
+      const bx=clamp(b.x+offset[0],b.bounds.left,b.bounds.right);
+      const by=clamp(b.y+offset[1],b.bounds.top,b.bounds.bottom);
+      return {x:bx+x,y:by+y,yaw:b.yaw+side*.018*(1-b.forwardRun)};
+    }
+    finishLanding(b,index){
+      const f=this.feet[index],air=f.air;
+      if(!air||air.closing||air.bracing)return;
+      // A late change of direction can leave too little leg reach to
+      // wait for the full swing. Lower the nearer boot into a short
+      // catch step from its actual position, without a second lift.
+      const poseStart=mix(air.poseStart||0,1,clamp(air.age/air.duration));
+      const target=this.home(b,index*2-1,.045);
+      // Set down the advancing foot along its incoming tangent. Reaching
+      // backwards for a new target halfway down produces a visible double take.
+      const duration=.090, coast=duration*.43;
+      const vx=f.vx,vy=f.vy,speed=Math.hypot(vx,vy);
+      const blend=smooth(speed/115);
+      const dx=mix(target.x-f.x,vx*coast,blend),dy=mix(target.y-f.y,vy*coast,blend);
+      const reach=Math.min(1,15*scale/(Math.hypot(dx,dy)||1));
+      const to={x:f.x+dx*reach,y:f.y+dy*reach};
+      f.air={x:f.x,y:f.y,vx:f.vx,vy:f.vy,to,age:0,duration,poseStart,startLift:f.lift,closing:true};
+    }
+    place(b,index,period,settle=false){
+      const foot=this.feet[index],side=index*2-1;
+      const turn=smooth((Math.abs(b.spin)-.85)/3.5);
+      const otherFoot=this.feet[1-index],other=otherFoot.air;
+      if(turn>.03&&!settle&&!other&&this.lastStepped===index&&this.locked<0&&
+          otherFoot.contact>foot.contact+.025)return false;
+      // The next turning step waits for the recovering shoe to reach
+      // its landing. Two simultaneous emergency steps look like one hop.
+      if(other && !settle && (turn>.03 || b.pivot || other.turn>.15)){
+        const [lx,ly]=rotate((foot.x-b.x)/scale,(foot.y-b.y)/scale,-b.yaw);
+        const reach=Math.hypot(lx-side*6.2,ly-6.5);
+        // Long support reaches release earlier, as the opposite boot is
+        // descending. It completes that descent before the new foot peaks.
+        const release=mix(.78,.68,b.curveStride)*(1-smooth((reach-13)/8));
+        if(b.curveStride<.55)other.landingPriority=true;
+        if(other.age<other.duration*release)return false;
+        if(!other.closing&&other.age<other.duration*mix(.63,.39,b.curveStride))this.finishLanding(b,1-index);
+      }
+      const travel=sideTravel(b),shuffle=Math.abs(travel);
+      const leading=side*travel>0;
+      // The leading shoe opens the step gradually. The following shoe
+      // has a shorter recovery, so it catches up before the split grows.
+      const lateralDuration=leading?1.29+.12*b.run:.86+.12*b.run;
+      const regular=period*mix(mix(.89,1.23,b.run),lateralDuration,shuffle);
+      // A held curve has a regular alternating stride. Only an abrupt
+      // direction change needs the short catch used for a cut.
+      const duration=settle?.15:mix(regular,Math.min(regular,.20),turn*(1-b.curveStride));
+      const afterTouch=mix((2*period-duration)*.48,leading?mix(.112,.070,b.run):mix(.095,.076,b.run),shuffle);
+      const lead=settle?0:duration+afterTouch;
+      const target=this.home(b,side,lead);
+      // A turning recovery describes a small arc around the supporting
+      // shoe. Its endpoints and endpoint velocities stay on the original step.
+      const bend=settle?0:smooth((Math.abs(b.spin)-1.15)/5.5);
+      // In overhead projection the recovering knee and shoe pass just
+      // outside the jacket. The support width is unchanged at both ends.
+      const passing=settle?0:(mix(1.05,3.8,b.run)-2.0*b.forwardRun*b.run)*(1-shuffle)*(1-.68*b.curveStride);
+      // Flex the free leg behind the belt through the passing pose.
+      // Moving the ankle and its frame together keeps the clamp attached.
+      const heelRecovery=settle?0:5.1*b.forwardRun;
+      const arc=rotate(side*scale*(passing+2.7*bend),scale*(heelRecovery-1.7*bend),b.yaw);
+      foot.air={x:foot.x,y:foot.y,vx:foot.vx,vy:foot.vy,to:target,age:0,duration,
+        startLift:foot.lift,settle,arc,turn};
+      if(!settle){this.steps++;this.lastStepped=index;}
+      return true;
+    }
+    brace(b){
+      // Catch the body on a real support. A foot on the floor is never
+      // teleported; a runner in flight finishes the nearest landing first.
+      const along=(f)=>((f.x-b.x)*b.vx+(f.y-b.y)*b.vy)/Math.max(1,b.speed);
+      const scores=this.feet.map(f=>(f.air?-30*(1-f.air.age/f.air.duration):45)+along(f));
+      const i=scores[1]>scores[0]?1:0,f=this.feet[i],side=i*2-1;
+      if(f.air){
+        const at=rotate(side*9*scale,-8*scale,b.yaw);
+        const dx=b.x+at[0]-f.x,dy=b.y+at[1]-f.y;
+        const reach=Math.min(1,6.8*scale/(Math.hypot(dx,dy)||1));
+        const poseStart=mix(f.air.poseStart||0,1,clamp(f.air.age/f.air.duration));
+        f.air={x:f.x,y:f.y,vx:f.vx,vy:f.vy,poseStart,to:{x:f.x+dx*reach,y:f.y+dy*reach},
+          age:0,duration:.056,startLift:f.lift,bracing:true};
+      }
+      this.next=1-i;this.phase=.62;this.locked=i;
+      return i;
+    }
+    load(b,dt,period){
+      let weights=[0,0],impulses=[0,0];
+      this.feet.forEach((f,i)=>{
+        if(f.air){f.contact=0;return;}
+        f.contact+=dt;
+        const u=f.contact/Math.max(.15,period);
+        weights[i]=(.2+.8*smooth(u/.28))*(1-.79*smooth((u-.56)/.67));
+        impulses[i]=smooth(u/.24)*(1-smooth((u-.36)/.65));
+        if(this.locked===i){weights[i]=1;impulses[i]=Math.max(impulses[i],b.braking);}
+      });
+      const sum=weights[0]+weights[1],moving=smooth(b.speed/27);
+      const intensity=Math.max(moving,b.braking);
+      // Mid-swing is the broad part of single support. Begin handing
+      // weight back before the next shoe lands, even at running cadence.
+      const support=sum>.01?(weights[1]-weights[0])/sum:0;
+      const swing=this.feet[0].lift-this.feet[1].lift;
+      const desired=this.locked>=0?support:.84*swing+.16*support;
+      this.balanceTarget=approach(this.balanceTarget,desired*intensity,dt,.028);
+      this.transfer=approach(this.transfer,this.balanceTarget,dt,.036);
+      for(let i=0;i<2;i++){
+        this.feet[i].weight=sum?weights[i]/sum:0;
+        this.impact[i]=approach(this.impact[i],impulses[i]*intensity,dt,.041);
+      }
+    }
+    update(b,dt){
+      this.feet.forEach((f,i)=>{
+        f.previousX=f.x;f.previousY=f.y;
+        steerSole(b,f,i*2-1,dt);
+      });
+      if(!b.pivot||b.pivot.age>.135)this.locked=-1;
+      if(this.locked>=0){
+        const f=this.feet[this.locked],side=this.locked*2-1;
+        const [x,y]=rotate((f.x-b.x)/scale,(f.y-b.y)/scale,-b.yaw);
+        // A collision or an oblique cut can carry the hip past the planted
+        // forefoot early. Release the support while the knee can still flex.
+        if(side*x < -1.6 || Math.hypot(x-side*8,y-4)>26.2)this.locked=-1;
+      }
+      const lateral=Math.abs(rotate(b.vx,b.vy,-b.yaw)[0]);
+      const outerTravel=b.curveStride*Math.abs(b.pathTurn)*scale*halfStance(b);
+      const strideLength=(mix(20.8,32.1,b.run)+6.0*b.forwardRun)*(1+.40*(b.boostDrive||0));
+      const rate=(b.speed+.48*outerTravel)/(strideLength*(1-.18*clamp(lateral/90)));
+      // A reversal gets a foot exchange even when forward speed passes zero.
+      const pivot=Math.abs(b.spin)/2.3;
+      const frequency=Math.max(rate,1.36*smooth((b.speed-1.6)/5),Math.min(3.55,pivot));
+      const moving=frequency>.22;
+      const period=1/clamp(frequency,1.38,4.0);
+      if(moving){
+        if(this.wake){
+          const sideMotion=rotate(b.wantX,b.wantY,-b.yaw)[0];
+          this.next=Math.abs(sideMotion)>18?(sideMotion>0?1:0):this.next;
+          const commanded=Math.hypot(b.wantX,b.wantY);
+          const startingRate=clamp(commanded/mix(20.8,32.1,smooth((commanded-48)/52)),1.42,3.8);
+          if(this.place(b,this.next,.61/startingRate))this.next=1-this.next;
+          this.phase=.43;this.wake=false;
+        }else this.phase+=dt*frequency;
+        const across=sideTravel(b),leading=across>0?1:0;
+        const interval=1+(this.next===leading?.45:-.45)*Math.abs(across);
+        if(this.phase>=interval){
+          // An early recovery can already occupy the scheduled shoe.
+          // Grant the beat to the other shoe or retain it until touchdown.
+          let i=this.feet[this.next].air?1-this.next:this.next;
+          if(Math.abs(b.spin)>1.3&&this.locked<0&&this.feet.every(f=>!f.air)){
+            if(this.feet[1-i].contact>this.feet[i].contact+.025)i=1-i;
+          }
+          if(i!==this.locked&&!this.feet[i].air&&this.place(b,i,period)){
+            this.next=1-i;this.phase-=interval;
+          }else this.phase=interval;
+        }
+      }else{
+        this.wake=true;this.phase=0;
+        if(!this.feet.some(f=>f.air)){
+          let i=this.next;
+          const error=j=>{const h=this.home(b,j*2-1),f=this.feet[j];return Math.hypot(f.x-h.x,f.y-h.y)+3*Math.abs(delta(h.yaw,f.yaw));};
+          if(error(1-i)>error(i))i=1-i;
+          if(error(i)>.78){this.place(b,i,period,true);this.next=1-i;}
+        }
+      }
+      // End double support before the pelvis has turned through either
+      // sole. At an explicit reversal the planted forefoot carries the pivot.
+      if(moving&&this.feet.every(f=>!f.air)){
+        const [left,right]=this.feet,ahead=b.yaw+b.spin*.044;
+        const clearance=(right.x-left.x)*Math.cos(ahead)+(right.y-left.y)*Math.sin(ahead);
+        const turnLoad=Math.abs(b.spin)*Math.min(left.contact,right.contact);
+        if((this.locked>=0&&clearance<8.5*scale)||(b.curveStride<.7&&Math.abs(b.spin)>1.7&&turnLoad>.13)){
+          const i=this.locked>=0?1-this.locked:left.contact>=right.contact?0:1;
+          if(this.place(b,i,Math.min(period,.21))){this.next=1-i;this.phase=.12;}
+        }
+      }
+      if(moving){
+        // Replant before a large pivot winds a leg across the body's centre.
+        // On a normal straight stride the regular distance clock owns both feet.
+        for(let i=0;i<2;i++){
+          const foot=this.feet[i];if(foot.air||i===this.locked)continue;
+          const side=i*2-1,[lx,ly]=rotate(foot.x-b.x,foot.y-b.y,-b.yaw);
+          const extension=Math.hypot(lx/scale-side*6.2,ly/scale-6.5);
+          const turn=smooth((Math.abs(b.spin)-1.4)/3.2);
+          const urgent=side*lx<mix(2.8+1.6*turn,-6.5,b.curveStride)*scale ||
+            extension>mix(25.5-5.0*turn,33.0,b.curveStride);
+          if(urgent){
+            const recovery=Math.min(period,.20);
+            if(this.place(b,i,recovery)){this.next=1-i;this.phase=.35;}
+          }
+        }
+      }
+      const [swingL,swingR]=this.feet.map(f=>f.air);
+      if(b.curveStride<.65&&Math.abs(b.spin)>2&&swingL&&swingR&&!swingL.closing&&!swingR.closing){
+        const leftPhase=swingL.age/swingL.duration,rightPhase=swingR.age/swingR.duration;
+        if(Math.abs(leftPhase-rightPhase)<.27)
+          this.finishLanding(b,leftPhase===rightPhase?1-this.lastStepped:leftPhase>rightPhase?0:1);
+      }
+      const swings=this.feet.map(f=>f.air);
+      const flying=swings.map(Boolean);
+      this.feet.forEach((f,i)=>{
+        const a=f.air;if(!a)return;
+        a.rate=approach(a.rate||1,a.landingPriority&&!a.closing&&!a.bracing?1.28:1,dt,.033);
+        a.age=Math.min(a.age+dt*a.rate,a.duration);const t=a.age/a.duration;
+        // Ease the landing target into place before the forefoot takes weight.
+        if(t<.90&&!a.bracing&&!a.closing){
+          const remaining=a.duration-a.age;
+          const travel=sideTravel(b),leading=(i*2-1)*travel>0;
+          const afterTouch=mix(period*mix(.53,.34,b.run),leading?mix(.112,.070,b.run):mix(.095,.076,b.run),Math.abs(travel));
+          const lead=(!moving||a.settle)?0:remaining+afterTouch;
+          const target=this.home(b,i*2-1,lead);
+          const k=1-Math.exp(-dt*(1-smooth((t-.54)/.36))/.03);
+          a.to.x=mix(a.to.x,target.x,k);a.to.y=mix(a.to.y,target.y,k);
+        }
+        // Authored timing separates the lifted recovery from the reaching foot.
+        const [advance,height]=TrialLocomotion.flight(t,b.run,this.walkSwing,this.runSwing);
+        const u=a.closing||a.bracing||a.settle ? smooth(t) : advance;
+        // Match the heel's incoming velocity at lift-off and when an
+        // airborne recovery shortens. The tangent fades out at touchdown.
+        const tangent=a.duration*t*(1-t)*(1-t);
+        f.x=mix(a.x,a.to.x,u)+a.vx*tangent;
+        f.y=mix(a.y,a.to.y,u)+a.vy*tangent;
+        if(a.arc){
+          const bow=Math.sin(Math.PI*t)**2;
+          f.x+=a.arc[0]*bow;f.y+=a.arc[1]*bow;
+        }
+        f.lift=(1-u)*a.startLift+((a.closing||a.bracing)?0:height*(a.settle?.23:1));
+        if(t>=1){f.air=null;f.lift=0;}
+      });
+      this.feet.forEach((f,i)=>{
+        if(!flying[i])return;
+        const side=i*2-1,[lx,ly]=rotate(f.x-b.x,f.y-b.y,-b.yaw);
+        // A newly released heel may already be outside its ordinary
+        // swing lane. Wind in that initial excursion over the first part
+        // of the step instead of snapping the ankle inside on frame one.
+        const a=swings[i],release=1-smooth(a.age/(a.duration*.47));
+        const start=rotate((a.x-b.x)/scale,(a.y-b.y)/scale,-b.yaw);
+        const inside=3.9-release*Math.max(0,3.9-side*start[0]);
+        const x=side*Math.max(inside,side*lx/scale),y=ly/scale;
+        const tx=x-side*6.2,ty=y-6.5;
+        const initialReach=Math.hypot(start[0]-side*6.2,start[1]-6.5);
+        const radius=25.3+release*Math.max(0,initialReach-25.3);
+        // Enter the reach limit with a continuous tangent rather than
+        // freezing the extended toe until the torso catches up with it.
+        const distance=Math.hypot(tx,ty), band=3.0;
+        const edge=clamp((distance-radius+band)/(2*band));
+        const limited=distance>=radius+band ? radius : distance-band*edge*edge;
+        const reach=distance>0 ? limited/distance : 1;
+        let localX=side*6.2+tx*reach,localY=6.5+ty*reach;
+        // A release inherited from an extended lateral support may
+        // briefly lead far behind the belt. Flex into the outer reach
+        // envelope before the following contact.
+        const span=Math.hypot(localX,localY);
+        if(span>32.2){
+          const u=clamp((span-32.2)/5.2);
+          const allowed=span>=37.4 ? 34.8 : span-2.6*u*u;
+          localX*=allowed/span;localY*=allowed/span;
+        }
+        const [wx,wy]=rotate(localX*scale,localY*scale,b.yaw);
+        f.x=b.x+wx;f.y=b.y+wy;
+      });
+      // During a pivot the airborne foot travels around the support side.
+      // Keep their tracks distinct while preserving every planted contact.
+      // Carry clearance from the previous sample on the same swing. A
+      // change of supporting foot must not reassign an existing correction
+      // to the other ankle in a single frame.
+      this.feet.forEach((f,i)=>{
+        const a=swings[i];if(!a)return;
+        const keep=Math.exp(-dt/.105);
+        a.rawX=f.x;a.rawY=f.y;
+        f.x+=(a.clearX||0)*keep;f.y+=(a.clearY||0)*keep;
+      });
+      const [left,right]=this.feet,ax=Math.cos(b.yaw),ay=Math.sin(b.yaw);
+      const gap=(right.x-left.x)*ax+(right.y-left.y)*ay,count=flying[0]+flying[1];
+      if(count){
+        // Share corrections by swing height, transferring them smoothly
+        // as the other foot lifts or lands.
+        const mobility=this.feet.map((f,i)=>flying[i] ? .001 + f.lift : 0);
+        const total=mobility[0]+mobility[1],share=mobility.map(m=>m/total);
+        if(gap<7.7*scale){
+          this.feet.forEach((f,i)=>{
+            const k=(i*2-1)*(7.7*scale-gap)*share[i];f.x+=ax*k;f.y+=ay*k;
+          });
+        }
+        this.clearSoles(b,share);
+      }
+      this.feet.forEach((f,i)=>{
+        if(flying[i]){
+          const a=swings[i];a.clearX=f.x-a.rawX;a.clearY=f.y-a.rawY;
+          f.anchor=f.air?null:groundContact(f);
+        }
+        f.vx=(f.x-f.previousX)/dt;f.vy=(f.y-f.previousY)/dt;
+      });
+      this.load(b,dt,period);
+      b.animation.advance(b,period,dt);
+    }
+    clearSoles(b,share){
+      const [left,right]=this.feet;
+      const dx=right.x-left.x,dy=right.y-left.y;
+      if(dx*dx+dy*dy>(52*scale)**2)return;
+      // The visible sole fits around a heel-to-toe segment. Its centre
+      // is .8 units in front of the ankle and its half-length is 4.1.
+      // Use the body's lateral axis for the whole pass: a nearest-point
+      // normal flips when an airborne boot travels past the other heel.
+      const ax=Math.cos(b.yaw),ay=Math.sin(b.yaw);
+      const l=left.yaw-b.yaw,r=right.yaw-b.yaw;
+      const ls=Math.sin(l),rs=Math.sin(r),lc=Math.cos(l),rc=Math.cos(r);
+      const fore=dx*ay-dy*ax+.8*scale*(rc-lc);
+      const foreGap=Math.abs(fore)-4.1*scale*(Math.abs(rc)+Math.abs(lc));
+      const clearance=12.4*scale;
+      const nearby=1-smooth((foreGap-clearance)/(17*scale));
+      const sideGap=dx*ax+dy*ay+.8*scale*(rs-ls)-4.1*scale*(Math.abs(rs)+Math.abs(ls));
+      const shift=nearby*Math.max(0,clearance-sideGap);
+      left.x-=ax*shift*share[0];left.y-=ay*shift*share[0];
+      right.x+=ax*shift*share[1];right.y+=ay*shift*share[1];
+    }
+    local(b){
+      return this.feet.map(f=>{
+        const [x,y]=rotate(f.x-b.x,f.y-b.y,-b.yaw);
+        return [x/scale,y/scale,delta(f.yaw,b.yaw),f.lift];
+      });
+    }
+  }
+
+  class Motor{
+    constructor(x,y,yaw=0,bounds={left:0,right:480,top:0,bottom:308}){
+      this.x=x;this.y=y;this.yaw=this.wantedYaw=yaw;this.bounds=bounds;
+      this.vx=this.vy=this.wantX=this.wantY=this.speed=this.spin=0;
+      this.forwardRun=0;this.run=this.bank=this.stride=this.upper=this.ready=0;this.aiming=false;
+      this.cutGather=0;this.leanDemand=0;this.lastTravel=null;this.stickTurn=0;this.pathTurn=0;this.curveStride=0;this.pivot=null;this.braking=0;this.braceSide=0;this.rebound=0;
+      this.animation=new TrialLocomotion.PosePlayer();
+      this.feet=new GroundStride(this);this.turnSign=1;
+    }
+    update(input,dt,bounds,target=null){
+      this.bounds=bounds;
+      const length=Math.hypot(input.x,input.y),strength=clamp(length);
+      const moving=strength>.075,ix=moving?input.x/length:0,iy=moving?input.y/length:0;
+      const requestedRun=smooth((strength-.62)/.28);
+      const sprintDrive=smooth((strength-.84)/.16);
+      const gaitSpeed=moving?mix(48*clamp(strength/.57,.22,1),96,requestedRun)+12*sprintDrive:0;
+      if(input.aim&&!this.aiming)this.aimHeading=this.yaw;
+      this.aiming=Boolean(input.aim);
+      if(this.aiming&&input.aimHeading!=null)this.aimHeading=input.aimHeading;
+      const gaze=target&&input.aimHeading==null?angle(target.x-this.x,target.y-this.y):this.aimHeading??this.yaw;
+      const travel=moving?angle(ix,iy):this.wantedYaw;
+      this.animation.readStick(this,travel,moving,dt);
+      // A real stick need not deliver a new sample every simulation tick.
+      // Accumulate small heading increments; classify flicks by their angle,
+      // not by a rate that would double on every other tick at 60 Hz.
+      const turnAngle=moving&&this.lastTravel!==null?delta(travel,this.lastTravel):0;
+      const hasCut=Boolean(this.animation.cut);
+      const tracking=moving&&!this.aiming&&!hasCut&&Math.abs(turnAngle)<.49;
+      this.stickTurn=approach(this.stickTurn,tracking?turnAngle/dt:0,dt,.074);
+      this.pathTurn=approach(this.pathTurn,this.stickTurn*smooth(this.speed/40),dt,.043);
+      const bend=tracking?smooth((Math.abs(this.pathTurn)-.80)/1.80):0;
+      this.curveStride=approach(this.curveStride,bend,dt,bend>this.curveStride?.075:.042);
+      this.lastTravel=moving?travel:null;
+      if(this.aiming){
+        this.wantedYaw=input.facingHeading??(input.holdFacing?this.yaw:gaze);
+      }else if(moving)this.wantedYaw=travel;
+      let error=delta(this.wantedYaw,this.yaw);
+      const against=(ix*this.vx+iy*this.vy)/Math.max(this.speed,1);
+      if(!this.pivot&&!this.aiming&&moving&&this.speed>31&&against<-.62&&Math.abs(error)>1.94){
+        const foot=this.feet.brace(this),side=foot*2-1;
+        if(Math.abs(error)>2.98){
+          const local=this.feet.local(this)[foot];
+          // At a true reversal either turn is possible. Turn around the
+          // expected heel, including the small remaining braking distance.
+          const contactY=this.feet.feet[foot].air?-8:local[1];
+          this.turnSign=contactY+this.speed*.038/scale<0?-side:side;
+        }else this.turnSign=Math.sign(error);
+        if(this.animation.cut){
+          this.animation.cut.direction=this.turnSign;
+          this.animation.cut.support=foot;
+        }
+        this.pivot={age:0,fromX:this.vx/this.speed,fromY:this.vy/this.speed,side,run:this.run};
+      }
+      if(this.pivot){
+        const p=this.pivot;p.age+=dt;
+        const changedBack=ix*p.fromX+iy*p.fromY>.55;
+        if(this.aiming||!moving||changedBack||p.age>.38)this.pivot=null;
+      }
+      if(Math.abs(error)>Math.PI-.09)error=Math.abs(error)*this.turnSign;
+      else if(Math.abs(error)>.15)this.turnSign=Math.sign(error);
+      const reversing=Boolean(this.pivot);
+      const turnRate=reversing?13.5:8.7;
+      const desiredSpin=clamp(error*(reversing?16:12),-turnRate,turnRate);
+      const cut=this.animation.cut;
+      // The command bends the velocity immediately. Hips gather over
+      // the supporting shoe, then unwind through an oblique cut.
+      const cutting=cut&&!reversing&&!this.aiming;
+      const omega=cutting?approach(this.spin,desiredSpin,dt,.033):desiredSpin;
+      const oldYaw=this.yaw;this.yaw+=omega*dt;this.spin=delta(this.yaw,oldYaw)/dt;
+      // The first input sample brakes the old velocity. Speed builds in
+      // the new direction as the planted leg turns the hips through it.
+      const alignment=Math.cos(delta(this.wantedYaw,this.yaw));
+      const facing=this.aiming?1:reversing?smooth((alignment-.03)/.80):mix(.32,1,smooth((alignment+.45)/1.25));
+      // A forward drive lengthens the stride while there is room to follow
+      // through. Fade it on a bend, a cut or a sideways aiming step.
+      const curvature=Math.max(Math.abs(this.pathTurn),Math.abs(this.spin),Math.abs(this.stickTurn));
+      const aligned=1-smooth((Math.abs(delta(travel,this.yaw))-.12)/.5);
+      const forwardDemand=moving&&!hasCut&&!reversing
+        ? requestedRun*aligned*(1-smooth((curvature-.28)/1.07)) : 0;
+      this.forwardRun=approach(this.forwardRun,forwardDemand,dt,forwardDemand>this.forwardRun?.080:.045);
+      const response=!moving?.040:reversing&&alignment<.12?.038:mix(.067,.050,this.forwardRun);
+      const p=this.pivot;
+      if(p)this.braceSide=p.side;
+      this.braking=approach(this.braking,p?smooth(p.age/.038)*(1-smooth((p.age-.096)/.085)):0,dt,.020);
+      this.rebound=approach(this.rebound,p?smooth((p.age-.109)/.078)*(1-smooth((p.age-.204)/.13)):0,dt,.028);
+      const compression=cutting?cut.strength*(1-smooth((cut.age/cut.duration-.30)/.45)):0;
+      this.cutGather=approach(this.cutGather,compression,dt,compression>this.cutGather?.023:.048);
+      this.boostDrive=(input.boost||0)*smooth((Math.hypot(input.x,input.y)-.23)/.65);
+      const stepSpeed=(1+1.18*this.boostDrive)*(gaitSpeed+24*this.forwardRun*sprintDrive)*facing*(1-.26*this.cutGather);
+      this.wantX=ix*stepSpeed;this.wantY=iy*stepSpeed;
+      const previousVx=this.vx,previousVy=this.vy;
+      this.vx=approach(this.vx,this.wantX,dt,response);this.vy=approach(this.vy,this.wantY,dt,response);
+      if(!moving&&Math.hypot(this.vx,this.vy)<.7)this.vx=this.vy=0;
+      const oldX=this.x,oldY=this.y;
+      if(input.drive){this.vx=input.drive.x;this.vy=input.drive.y;}
+      this.x=clamp(this.x+this.vx*dt,bounds.left,bounds.right);
+      this.y=clamp(this.y+this.vy*dt,bounds.top,bounds.bottom);
+      if(input.constrain)input.constrain(this,oldX,oldY);
+      if(target){
+        const dx=this.x-target.x,dy=this.y-target.y,d=Math.hypot(dx,dy);
+        if(d<34){const nx=d?dx/d:0,ny=d?dy/d:1;this.x=target.x+nx*34;this.y=target.y+ny*34;
+          const inward=Math.min(0,this.vx*nx+this.vy*ny);this.vx-=nx*inward;this.vy-=ny*inward;}
+      }
+      if((this.x===bounds.left&&this.vx<0)||(this.x===bounds.right&&this.vx>0))this.vx=0;
+      if((this.y===bounds.top&&this.vy<0)||(this.y===bounds.bottom&&this.vy>0))this.vy=0;
+      this.speed=Math.hypot(this.vx,this.vy);
+      this.run=approach(this.run,requestedRun*smooth((this.speed-48)/36),dt,.105);
+      // Project actual acceleration onto the athlete's right. A shallow
+      // weave therefore loads the inside edge even with little yaw error.
+      const lateralAcceleration=((this.vx-previousVx)*Math.cos(this.yaw)+(this.vy-previousVy)*Math.sin(this.yaw))/dt;
+      const rolling=Math.tanh(lateralAcceleration/150)*smooth((this.speed-10)/74)*(1-.83*this.braking);
+      this.leanDemand=approach(this.leanDemand,rolling,dt,.025);
+      this.bank=approach(this.bank,this.leanDemand,dt,.058);
+      this.ready=approach(this.ready,((this.aiming&&!input.lowered)||input.fire)?1:0,dt,.078);
+      // The weapon follows the shortest arc while the player's strafe heading stays planted.
+      const upperGoal=this.aiming?delta(gaze,this.yaw):0;
+      this.upper=delta(this.upper+delta(upperGoal,this.upper)*(1-Math.exp(-dt/.037)),0);
+      this.animation.prepareSupport(this);
+      this.feet.update(this,dt);
+      const feet=this.feet.local(this),drive=rotate(this.vx,this.vy,-this.yaw);
+      const stance=2*halfStance(this);
+      const swing=this.speed>1?((feet[1][0]-feet[0][0]-stance)*drive[0]+(feet[1][1]-feet[0][1]-.8)*drive[1])/this.speed:0;
+      this.stride=approach(this.stride,Math.tanh(swing/mix(17.2,28,this.run)),dt,.052);
+    }
+    pose(shot=0){
+      const feet=this.feet.local(this),v=rotate(this.vx,this.vy,-this.yaw);
+      return {feet,forwardRun:this.forwardRun,gesture:{...this.animation.pose},drive:this.speed>1?v.map(n=>n/this.speed):[0,-1],stride:this.stride,
+        run:Math.max(this.run,(this.pivot?.run||0)*this.braking),move:clamp(this.speed/48),
+        support:this.feet.transfer,impact:this.feet.impact.slice(),brake:this.braking,rebound:this.rebound,braceSide:this.braceSide,
+        bank:this.bank,twist:this.upper,ready:this.ready,shot};
+    }
+  }
+  return {Motor,rotate,scale,forefootOffset,clamp,smooth,mix};
+})();
+
+
+
+const CombatDash = (() => {
+  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  const trailHold=.09,trailFade=.42;
+  const landing=.215,recovery=.60,maxBursts=3;
+  const riseStart=.028,riseEnd=.081,fallStart=.165,fallEnd=.285,peakSpeed=540;
+  // Both smoothstep ramps have mean height 1/2. Their areas plus the plateau
+  // give the full open-court travel of one burst, independent of sample rate.
+  const burstDistance=peakSpeed*((riseEnd-riseStart)/2+fallStart-riseEnd+(fallEnd-fallStart)/2);
+  function weightsAt(t){
+    return {load:smooth(t/.033)*(1-smooth((t-.038)/.057)),
+      fly:smooth((t-.035)/.058)*(1-smooth((t-.17)/.09)),
+      land:smooth((t-.167)/.066)*(1-smooth((t-.25)/.105))};
+  }
+  class Dash {
+    constructor(){
+      this.age=1;this.count=0;this.side=1;this.x=0;this.y=-1;this.total=0;this.chains=0;
+      this.time=0;this.trails=[];this.previous=null;
+      this.queued=[];
+      this.distance=0;this.contacts=new Set();
+    }
+    get active(){return this.age<.33;}
+    get powered(){return this.age>riseStart&&this.age<fallEnd;}
+    get multiplier(){return this.count>1?1.06:1;}
+    get length(){return burstDistance*this.multiplier;}
+    get window(){return this.count>0&&this.count<maxBursts&&this.age>=landing&&this.age<recovery;}
+    press(input,heading){
+      const chained=this.age<recovery;
+      if((chained?this.count:0)+this.queued.length>=maxBursts)return;
+      const strength=Math.hypot(input.x,input.y);
+      // Capture the direction with each tap, even if the stick returns to neutral before landing.
+      const fallback=this.queued.at(-1)||(chained?this:null);
+      const x=strength>.17?input.x/strength:fallback?.x??Math.sin(heading);
+      const y=strength>.17?input.y/strength:fallback?.y??-Math.cos(heading);
+      this.queued.push({x,y});
+    }
+    launch(direction,body,aiming){
+      const chained=this.age<recovery;
+      this.previous=chained?{age:this.age,x:this.x,y:this.y,side:this.side}:null;
+      this.x=direction.x;this.y=direction.y;
+      this.side=chained?-this.side:body.feet.transfer>=0?1:-1;
+      // With the hips facing forward, let the outside foot lead a sideways push.
+      const across=this.x*Math.cos(body.yaw)+this.y*Math.sin(body.yaw);
+      if(aiming&&Math.abs(across)>.20)this.side=Math.sign(across);
+      this.age=0;this.count=chained?this.count+1:1;this.total++;if(chained)this.chains++;
+      this.distance=0;this.contacts.clear();
+      this.trails.push({points:[{x:body.x,y:body.y}],nx:-this.y,ny:this.x,lastMove:this.time});
+    }
+    update(dt,body,aiming){
+      const launch=this.queued.length>0&&(this.age>=recovery||this.window);
+      if(launch)this.launch(this.queued.shift(),body,aiming);
+      this.age+=dt;this.time+=dt;
+      if(this.age>=.06)this.previous=null;
+      while(this.trails.length&&this.time-this.trails[0].lastMove>=trailHold+trailFade)this.trails.shift();
+      return launch;
+    }
+    recordPosition(body){
+      const trail=this.trails.at(-1),points=trail.points,end=points.at(-1);
+      const dx=body.x-end.x,dy=body.y-end.y;
+      if(dx===0&&dy===0)return;
+      // Extend the straight stroke in place. A slide at a wall adds a real corner.
+      const before=points.at(-2);
+      if(before&&Math.abs((end.x-before.x)*dy-(end.y-before.y)*dx)<1e-6&&
+        (end.x-before.x)*dx+(end.y-before.y)*dy>0){
+        end.x=body.x;end.y=body.y;
+      }else points.push({x:body.x,y:body.y});
+      trail.lastMove=this.time;
+    }
+    opacity(trail){return 1-smooth((this.time-trail.lastMove-trailHold)/trailFade);}
+    get drive(){
+      const t=this.age;
+      const burst=peakSpeed*smooth((t-riseStart)/(riseEnd-riseStart))*(1-smooth((t-fallStart)/(fallEnd-fallStart)));
+      const speed=this.multiplier*burst;
+      return {x:this.x*speed,y:this.y*speed};
+    }
+    weights(){return weightsAt(this.age);}
+  }
+  // Body compression, shoulder drive and opposing feet are sampled in the
+  // same pose as the running skeleton, including the first recovery stride.
+  function actionPose(p,dash,brace,exposure,side){
+    const bank=brace*(1-exposure),g=p.gesture;
+    g.drop+=.40*bank;g.shift+=side*.32*bank;g.shoulder+=side*1.1*bank;
+    g.twist+=side*.78*bank;g.roll+=side*.13*bank;
+    p.lungeX=0;p.lungeY=0;p.tuck=0;
+    if(dash.age>=.355)return p;
+    // Let the previous landing settle across a redirected launch.
+    if(dash.previous)applyBurst(p,dash.previous,weightsAt(dash.previous.age+dash.age),1-smooth(dash.age/.06));
+    applyBurst(p,dash,dash.weights(),1);
+    // Keep the drawn weapon on its sightline as the legs take the impulse.
+    p.tuck*=1-p.ready;
+    return p;
+  }
+  function applyBurst(p,direction,weights,blend){
+    const load=weights.load*blend,fly=weights.fly*blend,land=weights.land*blend;
+    const g=p.gesture,pin=direction.side;
+    g.drop+=1.02*load+.80*land;
+    g.shift+=pin*(.65*load-.44*fly+.38*land);
+    g.shoulder+=pin*(3.6*fly-2.2*land);
+    g.twist+=pin*(1.04*fly-.64*land);
+    g.roll+=pin*(.22*fly-.075*land);
+    const twist=Math.atan2(direction.x,-direction.y)-p.worldYaw;
+    const dx=Math.sin(twist),dy=-Math.cos(twist);
+    // The shoulders travel ahead of the belt during extension and settle
+    // behind it on reception, even when the dash crosses the facing direction.
+    const pitch=9.4*fly-3.6*load-3.4*land;
+    p.lungeX+=dx*pitch;p.lungeY+=dy*pitch;p.tuck=Math.min(1,p.tuck+load*.78+fly*.91+land*.52);
+    for(let i=0;i<2;i++){
+      const sign=i===0?-1:1,lead=sign===pin?1:-1,f=p.feet[i],h=i?'Right':'Left';
+      const extension=lead>0?14:-25;
+      f[0]+=fly*(sign*6+dx*extension-f[0]);
+      f[1]+=fly*(dy*extension-f[1]);
+      f[3]+=fly*((lead>0?.50:.90)-f[3]);
+      g['arm'+h]+=-lead*56*fly+lead*21*land;
+      g['elbow'+h]+=16*load+13*fly;
+    }
+  }
+  return {Dash,actionPose};
+})();
+
+
+/* One set of tool contours for the glove, belt and harness. Local +Y is the outlet. */
+const SuitHardware = (() => {
+  const edge='#354647',lightRim='#62756b';
+  function vial(emit,charge=1,pulse=0,tilt=0){
+    const p=(d,fill,w=1.05,stroke=edge)=>emit(d,fill,stroke,w,0,0,0);
+    // Shock-absorbing horseshoe, sealed glass shoulder and threaded ivory cap.
+    p('M-3.8 -4.1 Q-5.2 -3.4 -5 0 L-4.5 4.8 Q-4.2 7.3 -.9 7.7 H1.1 Q4.6 7.4 4.8 4.1 L5 -.5 Q5.1 -3.7 3.4 -4.1 L3 4.3 Q.4 6.3 -2.9 4.3Z','#718277');
+    p('M-2.2 -6 H2.2 V-4.7 C4.2 -3.5 4 -1 3.9 .8 L3.6 3.9 Q3.3 6.4 0 6.4 Q-3.4 6.4 -3.6 3.7 L-3.9 -.7 Q-4.1 -3.2 -2.2 -4.7Z','#e2edcb');
+    const y=3.4-5.7*Math.max(0,Math.min(1,charge)),sway=Math.max(-.55,Math.min(.55,tilt));
+    p('M-2.95 '+(y+sway)+' Q0 '+(y+.7)+' 2.95 '+(y-sway)+' L2.7 3.6 Q2.45 5.2 0 5.3 Q-2.5 5.2 -2.7 3.5Z',pulse>.6?'#a7d978':'#89c16e',0);
+    p('M-2.25 -2.2 Q-2.7 -.4 -2.25 1.6','none',.78,'#fbfff0');
+    p('M-2.8 -7.5 Q0 -8.3 2.8 -7.5 Q3.45 -6.5 2.8 -5.3 Q0 -4.75 -2.85 -5.3 Q-3.5 -6.4 -2.8 -7.5Z','#dedbc0',.85);
+    p('M-3.65 3.8 Q-.5 5 3.6 3.7','none',.8,lightRim);
+  }
+  function turbine(emit,thrust=0,motion=0){
+    const p=(d,fill,w=1.05,stroke=edge)=>emit(d,fill,stroke,w,0,0,0);
+    if(thrust>.02){
+      for(const side of [-1,1]){
+        const plume=thrust*(7+4*motion);
+        emit('M-1.6 0 C-2.1 3 -.9 '+(plume*.9)+' .4 '+plume+' Q2.1 '+(plume*.46)+' 1.5 0Z','#f3ac66','#c99061',.5,side*3.4,4.7,-side*.12);
+        emit('M-.85 0 Q-.9 2 .12 '+(plume*.62)+' Q1.1 2.1 .85 0Z','#fff0b5',edge,0,side*3.4,4.7,-side*.12);
+      }
+    }
+    p('M-6.2 1.1 C-8.1 -1.6 -6.3 -5.1 -3.9 -6.3 C-1.2 -7.7 3.8 -7 5.8 -4.6 Q8.1 -1.8 6.3 1.8 L5.3 5.1 Q4.9 6.2 3.5 6.3 L2.2 6.2 Q1.1 5.8 .8 4.2 Q0 3.2 -.8 4.2 L-1.5 5.6 Q-2.2 6.7 -4.1 6.2 Q-5.5 5.9 -5.7 4.1Z','#8a735f',1.25);
+    p('M-5.9 -1.6 C-5.8 -5.2 -2.9 -6.4 .4 -6.1 C4.1 -6 6.1 -4.1 6 -1.4 C5.8 .95 3.6 2 1.8 1.8 L-1.1 1.3 Q-3.1 1.1 -4.3 2.1 Q-6 1.2 -5.9 -1.6Z','#e8a264');
+    p('M-3.9 -2.9 C-3.2 -4.8 .8 -5.1 2.6 -3.8 Q3.4 -2.8 2.4 -2 Q.8 -.8 -2.4 -1.1 Q-4.4 -1.3 -3.9 -2.9Z','#53665f',.78);
+    p('M-2.7 -2.6 Q-.8 -3.7 1.3 -3.15','none',.8,thrust>.1?'#ffe4a3':'#b8c2ac');
+    p('M-5.15 3.55 Q-3.4 3.22 -1.9 4.1 M2 4.2 Q3.55 3.4 5.2 3.6','none',1.05);
+    p('M-4.55 4.9 Q-3.55 4.7 -2.8 5 M2.8 5 Q3.65 4.7 4.55 4.9','none',.78,'#f3c591');
+  }
+  function switchPad(emit,accent){
+    emit('M-2.5 -2.4 Q0 -4.1 2.9 -2.2 Q4 .5 2.4 3 Q0 4.5 -2.4 2.8 Q-3.5 .4 -2.5 -2.4Z','#647673',edge,1,0,0,0);
+    emit('M-1.3 -.9 Q0 -1.9 1.7 -.8 Q1.8 .6 .8 1 Q-.8 1.7 -1.4 .5Z',accent,edge,.45,0,0,0);
+  }
+  return {vial,turbine,switchPad};
+})();
+
+
+
+
+
+
+/* Orthographic skeleton. X and Y are on the floor, Z is height.
+   A hinge angle can change while both manufactured link lengths stay fixed. */
+const TrialRig = (() => {
+  const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
+  const add=(a,b)=>a.map((v,i)=>v+b[i]);
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const rotate=(a,t)=>[a[0]*Math.cos(t)-a[1]*Math.sin(t),a[0]*Math.sin(t)+a[1]*Math.cos(t)];
+  const attach=(base,offset,yaw)=>add(base,rotate(offset,yaw));
+  const dot=(a,b)=>a.reduce((total,x,i)=>total+x*b[i],0);
+  const norm=a=>Math.hypot(...a);
+  const lengths=[20.8,19.8];
+  function hinge(top,end,side,lateral,kneeDrive,forwardRun){
+    const vector=end.map((x,i)=>x-top[i]),distance=norm(vector);
+    const axis=vector.map(x=>x/distance);
+    // The knee travels over the boot in a sprint. Banking and side steps
+    // use the wider flexion plane of the outside bearing.
+    const open=.34-.16*lateral+.47*kneeDrive;
+    const kneePlane=open+forwardRun*(.09+.09*kneeDrive-open);
+    const pole=[side*kneePlane,-1,.04],along=dot(pole,axis);
+    const across=pole.map((x,i)=>x-axis[i]*along),width=norm(across);
+    const a=lengths[0],b=lengths[1];
+    const x=(a*a-b*b+distance*distance)/(2*distance),y=Math.sqrt(Math.max(0,a*a-x*x));
+    return top.map((v,i)=>v+axis[i]*x+across[i]*y/width);
+  }
+  function arm(side,shoulder,s,g){
+    const suffix=side<0?'Left':'Right', aim=side===1?s.ready:0;
+    const free=TrialEquipment.windowWeight(s.carryPhase||0,.53,.96);
+    const carry=side===1?.49+.51*free:1, radians=TrialLocomotion.degrees;
+    const pitch=(-.10+g['arm'+suffix]*radians*carry)*(1-aim)+.03*aim;
+    const folded=g['elbow'+suffix]*radians;
+    const flex=(.40*(1-s.move)+folded*(side===1?.73+.27*free:1)+.26*g['open'+suffix])*(1-aim)+1.08*aim;
+    const open=g['open'+suffix], outside=Math.max(0,-side*g.balanceArm);
+    const ax=side*(2.45+(2.9*open+outside*.72)*(1-.82*aim));
+    const bx=side*(1.9+1.6*open+.24*outside)*(1-.70*aim);
+    const shoulderRun=Math.sqrt(10.4**2-ax**2), foreRun=Math.sqrt(10.0**2-bx**2);
+    const elbow=[shoulder[0]+ax,shoulder[1]-shoulderRun*Math.sin(pitch)];
+    const wrist=[elbow[0]+bx,elbow[1]-foreRun*Math.sin(pitch+flex)+aim*s.shot*1.2];
+    return {shoulder,elbow,wrist,open};
+  }
+  function core(s){
+    const g=s.gesture, load=Math.max(g.loadLeft,g.loadRight);
+    const reach=(g.reachRight-g.reachLeft)*.5;
+    const pelvisYaw=-reach*(.10+.055*s.run)-g.twist*.075;
+    const twoHanded=s.twoHanded??Number(Boolean(TrialEquipment.profiles[s.item||'rifle'].support));
+    const carried=1-TrialEquipment.windowWeight(s.carryPhase||0,0,.4);
+    // In the overhead projection a forward right arm leads with a negative shoulder yaw.
+    // Read the same contact-timed keys as the arms so a cut or reversal cannot lose phase.
+    const armSwing=(g.armLeft-g.armRight)*.5*TrialLocomotion.degrees;
+    const torsion=armSwing*(.35+.14*s.run)*(1-.9*s.ready)*(1-.52*twoHanded*carried);
+    const rifleStance=twoHanded*.24*carried;
+    const throwingTurn=(s.sport?.twist||0)*(.62-.25*s.ready);
+    const chestYaw=s.twist+torsion+g.twist*.17*(1-s.ready)+rifleStance+throwingTurn;
+    const roll=clamp(g.roll+.24*g.cutLean,-.49,.49);
+    const across=Math.sin(roll),breadth=Math.cos(roll);
+    const hip=[s.support*(2.05-.40*s.run-.75*s.forwardRun)+g.belt*.55+g.shift*1.95,
+      3.1+load*.65+g.drop*2.4];
+    // Compress on contact, then carry shoulders and helmet forward as
+    // the loaded leg extends. Both remain attached to the pelvic frame.
+    const drivePitch=s.forwardRun*(1.15+.95*load);
+    const kick=(s.shot||0)*(1.5-.65*twoHanded);
+    const chest=[hip[0]+across*10.8+(s.lungeX||0),hip[1]+(s.lungeY||0)+kick-2.7-s.move*(.48+1.05*s.run)-drivePitch+1.3*g.drop];
+    const head=attach(chest,[across*5.4,-1.9-.48*s.run+.4*g.drop],s.twist+(chestYaw-s.twist)*.72);
+    const arms=[-1,1].map(side=>{
+      const shoulder=rotate([side*11.7*breadth,-2.15-side*g.shoulder*.50],chestYaw-s.twist);
+      const a=arm(side,shoulder,s,g);
+      return {...a,shoulder:attach(chest,a.shoulder,s.twist),elbow:attach(chest,a.elbow,s.twist),wrist:attach(chest,a.wrist,s.twist)};
+    });
+    const grip=arms[1].wrist,weaponAngle=s.twist+(1-s.ready)*(.17+.16*s.run+reach*.08+g.twist*.07);
+    const body={hip,chest,head,arms,pelvisYaw,chestYaw,grip,weaponAngle,load,roll,breadth};
+    return Object.assign(body,TrialEquipment.place(s,body));
+  }
+  function solve(s){
+    const r=core(s);
+    Handling.apply(r,s);
+    // Let each glove leave its grip before the two arms open into a marking stance.
+    const guard=(s.guard||0)*r.release*(1-(s.sport?.weight||0));
+    if(guard>0){
+      for(const [i,a] of r.arms.entries()){
+        const side=i*2-1;
+        // Keep the elbows in front of the shoulder line and turn the forearms
+        // back towards the lane. The leading glove opens a little on a sidestep.
+        const lead=side*s.drive[0]*s.move;
+        const elbow=attach(a.shoulder,[side*(5.9+.5*lead),-4.9-.5*lead],r.chestYaw);
+        const wrist=attach(elbow,[side*(-2.6+.7*lead),-7-.6*lead],r.chestYaw);
+        a.elbow=mix(a.elbow,elbow,guard);a.wrist=mix(a.wrist,wrist,guard);
+      }
+    }
+    // A sliding shoulder plate follows the solved upper arm, including a hand fixed to a grip.
+    // Project on the forward axis instead of taking an angle from a foreshortened bone.
+    const forward=[Math.sin(r.chestYaw),-Math.cos(r.chestYaw)];
+    for(const [i,a] of r.arms.entries()){
+      const side=i*2-1;
+      const reach=(a.elbow[0]-a.shoulder[0])*forward[0]+(a.elbow[1]-a.shoulder[1])*forward[1];
+      a.plateYaw=r.chestYaw-side*.52*clamp(reach/10.4,-1,1);
+      // A foreshortened forearm has little visible direction. Keep the knuckles in the
+      // running pose until that direction reads; a planted palm takes its angle from the grip.
+      const dx=a.wrist[0]-a.elbow[0],dy=a.wrist[1]-a.elbow[1];
+      const length=Math.hypot(dx,dy),across=-forward[1]*dx+forward[0]*dy;
+      const ahead=forward[0]*dx+forward[1]*dy;
+      const free=r.chestYaw+(.95*across+side*(.72*(length-ahead)+.48))/(length+2);
+      // The carry arc already supplies an unwrapped heading from the grip to the harness.
+      const gripAngle=r.weaponAngle+(i===0?.85:-.12);
+      const held=i===0?r.supportWeight:1-r.release;
+      a.handYaw=free+held*(gripAngle-free);
+    }
+    const across=clamp((Math.abs(s.drive[0])-.35)/.48);
+    const lateral=across*across*(3-2*across)*s.move;
+    const legs=s.feet.map((foot,i)=>{
+      const side=i*2-1;
+      const hip=attach(r.hip,[side*9.15,1.1],r.pelvisYaw);
+      const ankle=attach(foot.slice(0,2),[side*3.3,1.75],foot[2]);
+      return {side,hip,ankle,foot,z:2.1+foot[3]*(4.7+6.8*s.run)*(1-.32*lateral)};
+    });
+    // Both hips share one height. At extreme reach the pelvis settles a
+    // little before a rail can ever stretch to reach a planted boot.
+    // Leave enough flexion for the knee to carry the passing pose.
+    // A nearly straight link changes projected angle too fast at full reach.
+    let height=38.2-1.05*s.run-r.load*(2.55+.90*s.run)-s.gesture.drop*4.4;
+    for(const l of legs){
+      const xy=Math.hypot(l.hip[0]-l.ankle[0],l.hip[1]-l.ankle[1]);
+      const ceiling=l.z+Math.sqrt(Math.max(1,(lengths[0]+lengths[1]-1.3)**2-xy*xy));
+      const overlap=Math.max(0,1.8-Math.abs(ceiling-height));
+      height=Math.min(height,ceiling)-overlap*overlap/7.2;
+    }
+    for(const l of legs){
+      l.top=[...l.hip,height];l.end=[...l.ankle,l.z];const sideName=l.side<0?'Left':'Right';
+      const drive=s.gesture['drive'+sideName]+s.gesture['plant'+sideName]*.55+Math.max(0,-l.side*s.gesture.outsideKnee);
+      l.knee=hinge(l.top,l.end,l.side,lateral,drive,s.forwardRun);
+      const u=l.top.map((v,i)=>v-l.knee[i]),v=l.end.map((n,i)=>n-l.knee[i]);
+      l.angle=Math.acos(clamp(dot(u,v)/(lengths[0]*lengths[1]),-1,1));
+      // A single-rod strut bridges the knee on its outer face. The two
+      // pins are 14.75 and 4.5 units from the hinge. Their distance stays
+      // between 10.25 and 19.25 at every angle, inside the working stroke.
+      const normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+      const outward=normal.map(x=>x*Math.sign(normal[0])*l.side*(3.25/norm(normal)));
+      const pivot=add(l.knee,outward);
+      const base=add(pivot,u.map(x=>x*14.75/lengths[0]));
+      const pin=add(pivot,v.map(x=>x*4.5/lengths[1]));
+      const axis=pin.map((x,i)=>x-base[i]),distance=norm(axis);
+      l.strut={base,pin,length:distance,gland:base.map((x,i)=>x+axis[i]*9.95/distance)};
+
+    }
+    return {...r,legs,height};
+  }
+  return {core,solve,lengths};
+})();
+
+
+
+/* The same local paths draw the object in the glove, on the back and in the inventory. */
+const CapacityArt = (() => {
+  const rim='#283d43', steel='#50676c', ivory='#e5eadc', coral='#dc7964', mint='#7bd2a9', violet='#9471bf';
+  function draw(item,mechanism,emit,reserve=1){
+    const part=(path,fill,width=1.15,x=0,y=0,turn=0)=>emit(path,fill,rim,width,x,y,turn);
+    if(item==='pistol'){
+      part('M-3.05 -3.7 Q-3.2 -5.3 -1.8 -5.6 H2.15 Q3.8 -5.5 3.85 -3.7 L4.2 5.2 Q4.3 7.3 1.2 7.45 Q-2.8 7.9 -3.2 5.75Z','#41565e');
+      part('M-3.8 -15 Q0 -16.3 3.8 -15 L4.2 -.3 Q.4 2.4 -4 -.2Z','#a8c9cd',1.25,0,mechanism*2.7);
+      part('M-2.7 -13.45 Q-2.7 -14.4 -1.3 -14.4 H1.45 Q2.85 -14.4 2.85 -13.4 V-11.4 Q2.8 -10.3 1.5 -10.3 H-1.4 Q-2.75 -10.3 -2.7 -11.45Z','#58727e',.75,0,mechanism*2.7);
+      part('M-1.55 -8.3 Q-1.6 -9.6 .1 -9.6 Q1.85 -9.6 1.7 -8.1 V-4.1 Q1.7 -2.7 0 -2.8 Q-1.55 -2.8 -1.55 -4.2Z','#8bf1fa',.65,0,mechanism*2.7);
+    }else if(item==='drone'){
+      part('M-6.9 -2.4 Q-7.5 -6 -3.1 -6.5 L2.9 -6.5 Q7.1 -6 7.1 -1.6 L6.6 3.2 Q5.9 6.4 3 6.8 L1.6 5.2 H-1.6 L-3.1 6.7 Q-6.4 6.5 -6.9 2.8Z','#858f80',1.22);
+      part('M-4.9 -2 C-4.7 -5.3 -2.1 -6 1 -5.8 C4.8 -5.5 5.9 -2.3 4.7 .6 C3.8 2.5 1.8 3.6 -.7 3.2 C-3.8 3.1 -5.2 1 -4.9 -2Z','#baa77b',1.05);
+      part('M-3.4 -2.6 Q-2.9 -3.8 -1.5 -3.9 L1.4 -3.7 Q2.8 -3.6 2.8 -2.3 Q2.8 -1.05 1.3 -1.1 H-2 Q-3.7 -1.2 -3.4 -2.6Z','#b5ddcf',.85,0,mechanism*.45);
+      part('M2.2 1.4 L3.1 .6 M3.1 2.1 L4 1.3','none',.68);
+    }else if(item==='shield'){
+      part('M-.7 -9.6 Q.1 -10.2 1.35 -9.45 C4.5 -8.2 7.1 -6.6 7 -3.8 L6.2 .9 Q5.1 5.1 1.2 7.8 Q.1 8.55 -1 7.8 Q-5.5 5.1 -6.2 1 L-7 -3.8 Q-7.4 -6.8 -.7 -9.6Z','#4978a3',1.3);
+      part('M-.8 -7.5 Q0 -8.2 1 -7.5 Q4.55 -5.9 4.2 -4.3 L3.35 -.3 Q2.9 2 1 3.6 Q0 4.4 -1 3.7 Q-3 2 -3.4 0 L-4.15 -4.15 Q-4.7 -5.8 -.8 -7.5Z','#a4d5ef',.9,0,-mechanism);
+      part('M-5 2 L0 6 L5 2','none',.9);
+    }else if(item==='heal'){
+      SuitHardware.vial(emit,reserve,mechanism);
+    }else if(item==='boost'){
+      SuitHardware.turbine(emit,mechanism*.35,0);
+    }else if(item==='sniper'){
+      part('M-3.05 -3.4 Q-3.4 -5.15 -1.5 -5.35 H1.8 Q3.2 -5.4 3.3 -3.5 L4.05 8.5 Q4.5 12.3 1.65 12.1 L-1.6 11.6 Q-3.6 11.3 -3.1 9.35 L-2.3 4.7 Q-2.1 3.85 -2.35 2.6Z',steel);
+      part('M-2.8 -37.5 Q-2.6 -39 -1 -38 L-.65 -19 H.8 L1.3 -38 Q2.9 -38.9 3.2 -37 L3 -11 H-3Z',ivory,1.05,0,mechanism*3);
+      part('M-.95 -30 Q-.95 -31.3 .05 -31.3 Q1.15 -31.3 1.05 -30 V-15 Q1.05 -13.6 0 -13.6 Q-1 -13.6 -.95 -15Z','#64e5ef',.55,0,mechanism*3);
+      part('M-3.6 -14.6 Q-3.7 -17.25 -1.4 -17.6 Q2.9 -18.1 3.3 -14.2 L4 -3.6 Q4.1 -.6 2.8 1.9 Q2.3 3.35 .9 3.35 H-1.6 Q-3.5 3.45 -3.7 1.45 Q-4 -1 -3.7 -5Z',ivory);
+      part('M2 -12 Q2 -14 3.85 -14.5 Q5.6 -15.1 5.85 -12.9 L6.1 -7.3 Q6.2 -5.45 4.3 -4.7 Q2 -3.7 2 -5.5Z',steel,.9);
+      part('M3 -11.2 Q3 -12.5 3.9 -12.5 Q4.85 -12.45 4.85 -11.25 V-8.8 Q4.8 -7.6 3.9 -7.6 Q3 -7.6 3 -8.8Z','#88eff7',.55);
+      part('M-2 -2 H1.7 M-2 0 H1.5','none',.75);
+    }else if(item==='grenade'){
+      part('M-2.45 -4.6 Q-2.45 -6.4 -.8 -6.4 H2.2 Q3.8 -6.35 3.9 -4.65 L4.55 5.7 Q4.65 7.7 2.55 7.95 Q-.3 8.7 -2.3 7.6 Q-3.3 6.95 -3.15 5.4Z',steel);
+      part('M-5 -16.8 Q-5.3 -19.3 -.5 -19.35 Q4.95 -19.6 5.1 -17 L5.35 -10.2 Q5.5 -6.05 2.35 -5.9 H-2.1 Q-5.1 -6 -5.15 -9.7Z',coral,1.3);
+      part('M-5.3 -18.6 Q0 -20.4 5.3 -18.6 V-15.5 Q0 -17 -5.3 -15.5Z','#f3c9a0');
+      part('M-6.7 -9 Q-5.7 -14 0 -13.1 Q6.8 -14 7.1 -8 V-2 Q5 1 -1 .6 Q-7.5 0 -6.7 -4Z','#a85a52');
+      part('M-4.8 -8.8 Q-4.85 -11.3 -1.3 -11.35 Q3.3 -11.6 3.75 -9.15 L4.4 -4.65 Q4.8 -2.9 2.45 -2.6 Q-.6 -1.85 -3.25 -2.7 Q-4.8 -3.1 -4.75 -4.6Z',coral,1);
+      const shift=Math.sin(mechanism*Math.PI*2)*1.35;
+      part('M-3 -8.8 V-4 M0 -9.5 V-3.6 M2.8 -9 V-4.2','none',.85,shift);
+      part('M-2.6 2.3 Q-2.6 .95 -1.25 .95 H1.6 Q2.9 1 2.85 2.25 Q2.85 3.55 1.6 3.6 H-1.25 Q-2.6 3.6 -2.6 2.3Z','#ffc592',.75);
+    }else if(item==='turret'){
+      part('M-.5 -8.8 C3.1 -9 6.8 -6 7.7 -2.8 C9.4 1.4 8.2 4.1 5.3 6.1 Q1.9 8.8 -.6 8.5 Q-4.2 8.1 -7.2 5.5 C-9.8 3.2 -9.1 -.5 -7 -4 Q-4.5 -8.8 -.5 -8.8Z','#3c5a59',1.25);
+      for(let i=0;i<3;i++){
+        const a=i*Math.PI*2/3+mechanism*.45;
+        part('M-3.2 -7.8 Q-3.6 -9.2 -.9 -9.3 C1.6 -9.5 3.8 -8.6 4.1 -6.5 Q4.7 -4.6 2.8 -3.8 Q.7 -2.75 -.55 -4 Q-1.4 -4.85 .5 -5.85 Q.65 -6.7 -1.4 -6.3 Q-3 -5.9 -3.2 -7.8Z',mint,.95,0,0,a);
+        part('M.3 -7.4 L1.7 -7.6 L2.4 -6.5 L1 -6Z','#f1e4b7',.5,0,0,a);
+      }
+      part('M-3.2 -.4 Q-3.4 -3.3 -.5 -3.65 Q2.75 -3.9 3.35 -1.4 Q4.1 1.65 1.5 3 Q-1.2 4.2 -2.75 2.1 Q-3.4 1 -3.2 -.4Z','#83e7b5',1);
+      part('M-1 -1.3 Q-1 -2.2 .05 -2.2 Q1.2 -2.1 1.15 -1.1 V-.05 Q1.05 1 -.05 .9 Q-1 .9 -1 .1Z','#ebffe3',.5);
+    }else if(item==='parry'){
+      part('M-3 -9 Q.2 -11 3.4 -8.7 L4.2 -.6 L3.6 5 Q.3 7.6 -3.6 5 L-4.1 -.6Z','#534963',1.3);
+      for(const sign of [-1,1]){
+        part(sign<0?'M-1.1 -5.9 Q-1.1 -7.8 -3.3 -7.6 Q-6.7 -7.3 -6.15 -3.9 L-5.55 2.2 Q-5.3 4.8 -2.8 4.7 Q-1 4.6 -1 2.7Z':'M1.1 -5.9 Q1.1 -7.8 3.3 -7.6 Q6.7 -7.3 6.15 -3.9 L5.55 2.2 Q5.3 4.8 2.8 4.7 Q1 4.6 1 2.7Z',violet,1,sign*mechanism*3,0,sign*mechanism*.52);
+      }
+      for(let i=0;i<3;i++)part('M-1.6 0 H1.6 V1.4 H-1.6Z',reserve>(2-i)/3?'#ebd6ff':'#493d59',.45,0,-6+i*3.3);
+    }
+  }
+  return {draw};
+})();
+
+
+
+
+
+
+
+
+/* One overhead vector drawing for game, magnifier and Illustrator boards. */
+const TrialSoldier = (() => {
+  const shapeCache=new Map();
+  const colors={edge:'#283b42',cloth:'#607783',clothDark:'#475d65',glove:'#737369',gloveEdge:'#334346',
+    shell:'#c9bfa5',helmet:'#405d68',stripe:'#b2b4a1',rim:'#414e50',steel:'#708685',steelEdge:'#34464b',rubber:'#344047',amber:'#c99161'};
+  const rotate=(a,t)=>[a[0]*Math.cos(t)-a[1]*Math.sin(t),a[0]*Math.sin(t)+a[1]*Math.cos(t)];
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  // Rounded drawing coordinates recur across limbs and animation frames.
+  const decimals=[];
+  function N(n){
+    const value=Math.round(n*100),index=value+6400;
+    if(index<0||index>12800)return String(value/100);
+    return decimals[index]??(decimals[index]=String(value/100));
+  }
+  const P=p=>N(p[0])+' '+N(p[1]);
+
+  // The sleeve tapers between circular cross-sections. Its straight sides
+  // meet both circles tangentially, including when a link is foreshortened.
+  function armLink(start,end,startRadius,endRadius){
+    const dx=end[0]-start[0],dy=end[1]-start[1],length=Math.hypot(dx,dy);
+    const arc=(radius,large,point)=>' A'+N(radius)+' '+N(radius)+' 0 '+large+' 1 '+P(point);
+    if(length<=Math.abs(startRadius-endRadius)+.005){
+      const center=startRadius>=endRadius?start:end,radius=Math.max(startRadius,endRadius);
+      const left=[center[0]-radius,center[1]],right=[center[0]+radius,center[1]];
+      return 'M'+P(left)+arc(radius,0,right)+arc(radius,0,left)+'Z';
+    }
+    const ux=dx/length,uy=dy/length;
+    const along=(startRadius-endRadius)/length,across=Math.sqrt(1-along*along);
+    const near=[along*ux+across*uy,along*uy-across*ux];
+    const far=[along*ux-across*uy,along*uy+across*ux];
+    const point=(center,radius,normal)=>[center[0]+radius*normal[0],center[1]+radius*normal[1]];
+    const startNear=point(start,startRadius,near);
+    return 'M'+P(startNear)+' L'+P(point(end,endRadius,near))+
+      arc(endRadius,Number(endRadius>startRadius),point(end,endRadius,far))+
+      ' L'+P(point(start,startRadius,far))+arc(startRadius,Number(startRadius>endRadius),startNear)+'Z';
+  }
+
+  // The receiver, ribbed fore-end and stock follow the bank's rifle-01 silhouette.
+  const riflePaths=[
+    ['M-2.7 2 H2.7 L4 9.5 L2.9 11 H-3.1 L-3.8 9.5Z','#b68658',1.45],
+    ['M-1.6 -23.6 H1.6 V-11.4 H-1.6Z','#788f91',1.35],
+    ['M-2.65 -24.8 H2.65 V-21.7 H-2.65Z','#becbc3',1.25],
+    ['M-3.25 -16.3 L-1.8 -17.2 H1.9 L3.25 -16.2 L3.7 -5.2 H-3.7Z','#bf955d',1.45],
+    ['M-2.4 -14.1 H2.4 M-2.6 -11.9 H2.6','none',.85],
+    ['M-3.4 -7.2 L-2 -8.2 H2 L4 -6.6 V2.5 L2.7 4.1 H-2.8 L-4 2.7Z','#697e84',1.45],
+    ['M-1.3 -6.1 H1.3 V.7 H-1.3Z','#88e0d1',.66],
+    ['M-2.8 8.3 H2.8','none',1.05]
+  ];
+  const soleContour=new Float64Array([
+    -3.75,3.46,
+    -3.82,1.01,-4.59,-1.69,-4.60,-4.70,
+    -4.60,-7.76,-3.25,-9.87,-.80,-9.97,
+    1.84,-10.07,4.27,-8.24,4.56,-5.27,
+    4.81,-2.61,3.89,.38,3.78,3.35,
+    3.70,5.87,2.78,7.36,.10,7.40,
+    -2.51,7.44,-3.67,6.04,-3.75,3.46
+  ]);
+  const toeContour=new Float64Array([
+    -3.14,-5.15,
+    -3.26,-6.76,-2.29,-8.33,-.80,-8.51,
+    .74,-8.68,2.47,-7.65,2.98,-6.11,
+    3.16,-5.53,3.05,-5.06,2.60,-5.22,
+    .79,-5.89,-1.11,-5.89,-2.60,-4.94,
+    -2.86,-4.78,-3.11,-4.83,-3.14,-5.15
+  ]);
+  const heelContour=new Float64Array([
+    -2.48,4.59,
+    -2.48,4.25,-2.22,4.17,-1.89,4.33,
+    -.95,4.75,.48,4.84,1.47,4.56,
+    1.81,4.46,2.00,4.59,1.94,4.89,
+    1.74,5.59,.94,6.02,-.12,6.01,
+    -1.44,6.00,-2.45,5.51,-2.48,4.59
+  ]);
+  const discharge={
+    pistol:{reach:23,halfSpan:15},rifle:{reach:31,halfSpan:12},
+    sniper:{reach:49,halfSpan:6}, grenade:{reach:19,halfSpan:13}, turret:{reach:0,halfSpan:0}, parry:{reach:0,halfSpan:0}
+  };
+  function draw(s,emit,weapon=true){
+    const R=s.solvedRig||TrialRig.solve(s),C=s.teamCloth?{...colors,...s.teamCloth}:colors;
+    const muzzle=R.muzzle;
+    const heat=Math.min(1,(s.flash||0)*1.45);
+    const activePorts=heat?'rgb('+Math.round(51+158*heat)+' '+Math.round(80+172*heat)+' '+Math.round(88+167*heat)+')':'#335058';
+    let layerName='body',widthScale=1;
+    function put(d,fill,stroke,width,at=[0,0],rotation=0,scale=1,dynamic=false,layer=layerName){
+      emit({d,fill,stroke,width,x:at[0],y:at[1],rotation,scale,widthScale,dynamic,layer});
+    }
+    function line(a,b,width,color){put('M'+P(a)+' L'+P(b),'none',color,width,[0,0],0,1,true);}
+    function sleeveContour(a,b,start,end){
+      const vx=b[0]-a[0],vy=b[1]-a[1],L=Math.hypot(vx,vy)||1,ux=vx/L,uy=vy/L;
+      const side=(p,r)=>[p[0]-uy*r,p[1]+ux*r];
+      const tip=(p,k)=>[p[0]+ux*k,p[1]+uy*k];
+      return 'M'+P(side(a,start))+' Q'+P(tip(a,-start*1.48))+' '+P(side(a,-start))+
+        ' L'+P(side(b,-end))+' Q'+P(tip(b,end*1.48))+' '+P(side(b,end))+' Z';
+    }
+    function sleeve(a,b,start,end,fill,edge,width){
+      put(sleeveContour(a,b,start,end),fill,edge,width,[0,0],0,1,true);
+    }
+    // Draw the sole and both inserts in the same boot coordinates. Foreshortening
+    // happens around the ankle; the toe rolls inward as the foot leaves the floor.
+    function boot(at,yaw,scale,fold,lift,side,ankle){
+      const passing=lift*(.42+.58*fold);
+      const toeScale=1-.17*fold-.24*passing,heelScale=1-.32*fold;
+      const pivot=rotate([ankle[0]-at[0],ankle[1]-at[1]],-yaw);
+      const dx=side*pivot[0]*(1/scale-1),dy=pivot[1]*(1/scale-heelScale);
+      function contour(points,fill,edge,width){
+        if(emit.foldedContour){
+          emit.foldedContour(points,fill,edge,width,at,yaw,scale,side,dx,dy,passing,toeScale,heelScale);
+          return;
+        }
+        const point=i=>{
+          const x=points[i],y=points[i+1];
+          return N(x+dx+Math.min(0,y)*.12*passing)+' '+N(y*(y<0?toeScale:heelScale)+dy);
+        };
+        let path='M'+point(0);
+        for(let i=2;i<points.length;i+=6)path+=' C'+point(i)+' '+point(i+2)+' '+point(i+4);
+        put(path+'Z',fill,edge,width,at,yaw,scale,true);
+      }
+      widthScale=side;
+      contour(soleContour,C.rubber,'#222e32',1.52);
+      contour(toeContour,'#84928b','none',0);
+      contour(heelContour,'#bd9068','none',0);
+      widthScale=1;
+    }
+    function clothedArm(a,side){
+      const {shoulder,elbow,wrist}=a;
+      // Fill the union in ink, then inset the same union for the cloth.
+      // Both links share one elbow disk, so their end caps leave no seam.
+      const sleeveSkin=margin=>armLink(shoulder,elbow,4.1+margin,3.45+margin)+
+        armLink(elbow,wrist,3.45+margin,2.35+margin);
+      put(sleeveSkin(.60),C.edge,'none',0,[0,0],0,1,true);
+      put(sleeveSkin(-.55),C.cloth,'none',0,[0,0],0,1,true);
+      let outside=rotate([side,0],R.chestYaw);
+      if(a.triggerWeight){
+        // Wrap the cloth inset around the forearm, even with the gun diagonal
+        // across the body. A chest-aligned inset can turn edge-on into a hairline.
+        const dx=wrist[0]-elbow[0],dy=wrist[1]-elbow[1],length=Math.hypot(dx,dy,1);
+        outside=mix(outside,[-dy/length,dx/length],a.triggerWeight);
+      }
+      const panel=(t,edge)=>P([elbow[0]+(wrist[0]-elbow[0])*t+outside[0]*edge,
+        elbow[1]+(wrist[1]-elbow[1])*t+outside[1]*edge]);
+      put('M'+panel(-.03,1.00)+' Q'+panel(.04,2.52)+' '+panel(.21,2.39)+' L'+panel(.68,1.82)+
+        ' Q'+panel(.48,.98)+' '+panel(.26,1.04)+' Q'+panel(.10,1.12)+' '+panel(-.03,1.00)+'Z',
+        '#829598','none',0,[0,0],0,1,true);
+      const cuff=mix(elbow,wrist,.70);
+      sleeve(cuff,wrist,2.72,2.38,'#485d62',C.edge,.85);
+      const held=side>0?1-R.release:R.supportWeight;
+      const cup=side<0?(s.sport?.palmCup??(s.sport?.possessed?s.sport.tucked:0)):0;
+      const turn=cup?R.ball.normal+Math.PI-a.handYaw:0;
+      const yaw=cup?a.handYaw+cup*Math.atan2(Math.sin(turn),Math.cos(turn)):a.handYaw;
+      widthScale=side;
+      // The mitt narrows at the cuff. The tucked thumb joins the grouped
+      // knuckles along one edge. The same palm wraps sideways around the shell.
+      const point=(x,y,bentX,bentY)=>N(x+(bentX-x)*cup)+' '+N(y+(bentY-y)*cup);
+      const hand='M-1.72 2.25'+
+        ' C'+point(-2.10,1.98,-2.06,2.02)+' '+point(-2.16,1.22,-2.07,1.21)+' '+point(-2.48,.65,-1.96,.48)+
+        ' C'+point(-3.17,.02,-1.75,-.82)+' '+point(-3.35-.18*held,-.92,-2.05,-2.03)+' '+point(-2.92-.18*held,-1.87,-2.83,-2.88)+
+        ' C'+point(-2.56,-2.68,-3.50,-3.60)+' '+point(-1.75,-3.71,-4.25,-3.86)+' '+point(-.94,-3.94+.28*held,-4.16,-4.55)+
+        ' C'+point(-.03,-4.22+.28*held,-4.06,-5.20)+' '+point(1.31,-4.29+.28*held,-3.32,-5.66)+' '+point(2.01,-3.65+.28*held,-2.58,-5.47)+
+        ' C'+point(2.86,-2.91,-.64,-4.97)+' '+point(3.02,-1.10,1.65,-3.56)+' '+point(2.78,.26,2.43,-1.56)+
+        ' C'+point(2.58,1.38,2.91,-.28)+' '+point(2.10,2.20,2.30,1.84)+' 1.30 2.46'+
+        ' C.44 2.74 -1.03 2.73 -1.72 2.25Z';
+      put(hand,C.glove,C.gloveEdge,1.12,wrist,yaw,1,true);
+      // The knuckle pad turns with the fingers. Its round ends sit inside
+      // the glove ink even while the left palm opens to release the ball.
+      const pad='M'+point(-1.73,-1.28,-2.48,-4.20)+
+        ' C'+point(-1.42,-2.14,-1.76,-4.32)+' '+point(-.53,-3.05,.08,-3.31)+' '+point(.54,-3.09,.48,-2.44)+
+        ' C'+point(1.15,-3.12,.73,-1.93)+' '+point(1.61,-2.83,.43,-1.57)+' '+point(1.64,-2.44,.02,-1.69)+
+        ' C'+point(1.66,-2.09,-.63,-1.89)+' '+point(1.35,-2.01,-1.46,-2.98)+' '+point(.89,-1.99,-2.12,-3.29)+
+        ' C'+point(-.08,-1.96,-2.68,-3.54)+' '+point(-.94,-1.39,-2.89,-4.04)+' '+point(-1.36,-1.05,-2.48,-4.20)+
+        ' Q'+point(-1.80,-.81,-2.48,-4.20)+' '+point(-1.73,-1.28,-2.48,-4.20)+'Z';
+      put(pad,'#aa9e83','none',0,wrist,yaw,1,true);
+      widthScale=1;
+    }
+    function spar(a,b,side,upper){
+      // These vertices are stored in the link's rest coordinates, then
+      // projected. Their width axis is orthogonal to the real 3-D bone.
+      const d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d),unit=d.map(v=>v/len);
+      const widthAxis=[side*(1-unit[0]**2),-side*unit[0]*unit[1],-side*unit[0]*unit[2]];
+      const m=Math.hypot(...widthAxis)||1,n=widthAxis.map(v=>v/m);
+      const xy=(u,h)=>P([a[0]+u*d[0]+h*n[0],a[1]+u*d[1]+h*n[1]]);
+      const w=upper?2.45:1.82;
+      const outline='M'+xy(.045,-w*.76)+' Q'+xy(.10,-w)+' '+xy(.24,-w)+
+        ' L'+xy(.90,-w*.60)+' Q'+xy(1.02,-w*.56)+' '+xy(1.01,0)+
+        ' Q'+xy(1.02,w*.64)+' '+xy(.89,w*.73)+' L'+xy(.22,w*1.10)+
+        ' Q'+xy(.02,w*1.16)+' '+xy(0,w*.60)+' Q'+xy(-.035,0)+' '+xy(.045,-w*.76)+'Z';
+      put(outline,upper?C.shell:C.steel,C.steelEdge,upper?1.38:1.28,[0,0],0,1,true);
+    }
+    for(const l of R.legs){
+      layerName='body';
+      const {side,foot}=l,at=foot.slice(0,2);
+      const fleshHip=add(l.hip,[-side*3.1,-.35]),knee=add(l.knee,[-side*3.2,.35]);
+      sleeve(fleshHip,knee,4.35,3.8,C.clothDark,C.edge,1.6);
+      sleeve(knee,at,3.65,3.0,'#506068','#34434a',1.45);
+      const bootScale=1-foot[3]*(.07+.08*s.run);
+      boot(at,foot[2],bootScale,s.gesture[side<0?'foldLeft':'foldRight'],foot[3],side,l.ankle);
+      // The cuff wraps the calf under the outer rail. Both ends enter the
+      // same casting, even when the shin points directly at the camera.
+      layerName='frame';
+      const cuff=mix(l.knee,l.end,.65);
+      const strapEnd=mix(knee,at,.65);
+      put(armLink(add(strapEnd,[-side*2.7,.3]),cuff,1.95,1.85),'#88938a','#3e4c4e',1.03,[0,0],0,1,true);
+      spar(l.knee,l.end,side,false);spar(l.top,l.knee,side,true);
+      const {base,pin,gland}=l.strut;
+      // The casing is a solid part. Only the exposed polished rod length
+      // varies as its pin moves with the shin. The brackets share its pins.
+      line(mix(l.knee,l.top,14.75/20.8),base,2.1,'#455555');
+      line(mix(l.knee,l.end,4.5/19.8),pin,2.0,'#455555');
+      line(gland,pin,2.0,'#435353');
+      // The polished shaft starts inside the collar and stops before the
+      // bearing. End caps must not turn it into a bright dot at full compression.
+      const shaft=Math.hypot(pin[0]-gland[0],pin[1]-gland[1]);
+      if(shaft>2.65){
+        const reveal=Math.min(1,(shaft-2.65)/1.20);
+        line(mix(gland,pin,1.72/shaft),mix(gland,pin,1-.93/shaft),1.05*reveal,'#d7e1d3');
+      }
+      put(armLink(base,gland,1.58,1.46),'#738784','#3a4b4c',.94,[0,0],0,1,true);
+      // A low-profile knee guard covers the outside bearing. The shoe clamp
+      // shares the actual end joint rather than a second decorative socket.
+      widthScale=side;
+      put('M-2.46 -.95 Q-2.45 -2.44 -.55 -2.76 Q1.29 -3.1 2.56 -1.96 Q3.47 -.98 2.96 .66 Q2.43 2.39 .47 2.58 Q-1.11 2.63 -2.08 1.64 Q-2.63 .74 -2.46 -.95Z',
+        '#a9a08c','#4d5150',1.08,l.knee,foot[2]);
+      put('M-.98 -1.05 Q.35 -1.77 1.52 -1.37','none','#ded0ad',.78,l.knee,foot[2]);
+      put('M-2.90 -.57 C-2.65 -1.70 -1.89 -2.34 -.71 -2.39 C.61 -2.45 1.24 -1.94 1.31 -.91 C1.38 -.08 .98 .38 .12 .51 C-.78 .64 -2.02 .69 -2.57 .40 C-2.95 .20 -3.01 -.17 -2.90 -.57Z',
+        '#87948e',C.steelEdge,1,l.end,foot[2]);
+      widthScale=1;
+    }
+    layerName='body';
+    put('M-9.96 -2.69 Q-10.00 -3.92 -8.91 -4.37 Q-4.71 -5.98 0 -5.50 Q4.77 -5.90 8.88 -4.05 Q10.01 -3.54 10.01 -2.37 L9.97 4.77 Q9.95 8.17 5.29 8.74 Q.09 9.16 -5.12 8.74 Q-9.91 8.21 -9.93 5.39Z','#4a5b60',C.edge,1.70,R.hip,R.pelvisYaw);
+    put('M-11.65 -.72 Q-11.87 -1.55 -10.96 -2.03 L-9.46 -2.81 Q-8.75 -3.18 -7.91 -2.94 Q.04 -.84 7.94 -2.94 Q8.83 -3.18 9.67 -2.79 L11.01 -2.17 Q11.90 -1.75 11.63 -.71 L10.25 3.84 Q10.01 4.65 9.00 4.94 Q.10 7.47 -9.24 4.95 Q-10.21 4.67 -10.43 3.83Z','#727b70','#35474a',1.50,R.hip,R.pelvisYaw);
+    widthScale=R.breadth;
+    put('M-13.65 -6.5 Q-11 -10.3 -4 -10.7 L4.9 -10.5 Q10 -10.6 13.7 -6.2 L12.4 1.5 Q9.5 6.7 6.3 8.2 Q.8 9.5 -5.6 8.4 Q-10.4 6.6 -12.9 2.4Z',C.cloth,C.edge,2,R.chest,R.chestYaw);
+    widthScale=1;
+    // Flexible shoulder webbing ends at one lumbar drive, which belongs
+    // to the pelvis. It can twist across the jersey during independent aim.
+    layerName='frame';
+    for(const [i,arm] of R.arms.entries()){
+      const side=i*2-1;
+      const a=add(arm.shoulder,rotate([-side*1.12,-.55],arm.plateYaw));
+      const b=add(R.hip,rotate([side*7.45,3.65],R.pelvisYaw));
+      sleeve(a,b,1.7,1.55,'#495657','#35464a',.9);
+    }
+    // One die-cast pelvic yoke spans the two upper bearings. The dark
+    // opening exposes the harness between the two driven hip housings.
+    put('M-11.75 -.9 Q-11.86 -2.82 -9.60 -3.18 Q-7.03 -3.60 -6.68 -.79 L-6.26 1.60 Q-5.78 4.52 -3.18 4.65 H3.18 Q5.78 4.52 6.26 1.60 L6.68 -.79 Q7.03 -3.60 9.60 -3.18 Q11.86 -2.82 11.75 -.9 L11.22 3.42 Q10.89 5.42 8.85 6.65 L6.28 8.22 Q4.50 9.31 2.95 9.31 H-2.95 Q-4.50 9.31 -6.28 8.22 L-8.85 6.65 Q-10.89 5.42 -11.22 3.42Z',
+      '#a4aaa0','#38494b',1.55,R.hip,R.pelvisYaw);
+    for(const side of [-1,1]){
+      const origin=add(R.hip,rotate([side*9.15,1.1],R.pelvisYaw));
+      widthScale=side;
+      put('M-2.57 -2.62 Q-2.43 -4.62 -.35 -4.70 Q1.85 -4.96 2.77 -2.86 Q3.50 -1.02 3.08 1.30 Q2.81 3.70 .90 4.04 Q-1.70 4.36 -2.36 2.20 Q-3.13 -.02 -2.57 -2.62Z','#667b7a','#344549',1.32,origin,R.pelvisYaw);
+      put('M.48 -2.86 Q1.72 -2.42 1.88 -.95','none','#ccbb94',1.02,origin,R.pelvisYaw);
+      widthScale=1;
+    }
+    const pack=add(R.hip,rotate([0,5.7],R.pelvisYaw));
+    put('M-5.2 -.70 Q-5.2 -3.55 -2.86 -3.73 H2.86 Q5.2 -3.55 5.2 -.70 V.86 Q5.08 3.56 2.75 3.60 H-2.75 Q-5.08 3.56 -5.2 .86Z','#566967','#344548',1.22,pack,R.pelvisYaw);
+    put('M-3.35 -.8 H3.35 M-2.85 .85 H2.85','none','#95a599',.78,pack,R.pelvisYaw);
+    const attachedHeal=s.healMount>.001,attachedBoost=s.thrust>.035;
+    // The flask clips to the left belt bearing. The paired outlets sit on the
+    // other side of the lumbar drive; the helmet and both arms pass over them.
+    function mounted(origin,heading,scale){
+      return (d,fill,edge,width,x,y,turn)=>put(d,fill,edge,width,
+        add(origin,rotate([x*scale,y*scale],heading)),heading+turn,scale,true);
+    }
+    if(attachedHeal){
+      const offset=rotate([-10.1,6.45],R.pelvisYaw);
+      const socket=add(R.hip,offset),endYaw=R.pelvisYaw-.25;
+      const progress=s.item==='heal'?s.healMount:1,ease=progress*progress*(3-2*progress);
+      const at=mix(R.grip,socket,ease),heading=R.weaponAngle+ease*Math.atan2(Math.sin(endYaw-R.weaponAngle),Math.cos(endYaw-R.weaponAngle));
+      SuitHardware.vial(mounted(at,heading,1-.11*ease),s.dose,s.healPulse,Math.sin(R.roll));
+    }
+    if(attachedBoost){
+      const at=add(R.hip,rotate([4.3,8.35],R.pelvisYaw));
+      SuitHardware.turbine(mounted(at,R.pelvisYaw,.99),s.thrust,s.move);
+    }
+    if(R.holster){
+      put('M-3.5 -4.7 Q-5.3 -4.7 -5.3 -2.7 V1.1 Q-5.3 2.8 -3.4 2.8 H3.3 Q5.15 2.8 5.15 1.1 V-2.7 Q5.15 -4.7 3.3 -4.7Z',
+        '#516764',C.steelEdge,1.05,R.holster.grip,R.holster.angle);
+    }
+    layerName='body';
+    function equipment(){
+      const {item,grip,weaponAngle:heading,travel:tucked}=R;
+      if(item==='rifle'){
+        for(const [d,fill,width] of riflePaths)put(d,fill,'#283d42',width,grip,heading,1,false,'rifle');
+        if(heat)put('M-1.85 -24.05 H-.55 V-22.45 H-1.85Z M.55 -24.05 H1.85 V-22.45 H.55Z',activePorts,'none',0,grip,heading,1,false,'rifle');
+      }else{
+        const replenish=item==='turret'&&s.actionAge>=.155&&s.actionAge<.26?TrialEquipment.windowWeight(s.actionAge,.155,.26):1;
+        if(replenish<.02)return;
+        const inHand=(path,fill,edge,width,x,y,turn)=>{
+          put(path,fill,edge,width,add(grip,rotate([x,y],heading)),heading+turn,replenish,false,item);
+        };
+        if(item==='heal'&&attachedHeal||item==='boost'&&attachedBoost){
+          if(tucked<.75)SuitHardware.switchPad(inHand,item==='heal'?'#add28c':'#eeaf6a');
+        }else CapacityArt.draw(item,s.action?.[3]||0,inHand,item==='heal'?s.dose:s.reserve);
+      }
+    }
+    for(const [i,a] of R.arms.entries())clothedArm(a,i*2-1);
+    // Both palms support the drawn weapon from below; the shoulder plates and helmet sit above it.
+    if(weapon)equipment();
+    if(R.holster){
+      // The spring keeper belongs to the harness. The muzzle slides behind
+      // its lip while the rear of the grip remains exposed for the draw.
+      put('M-4.55 -2.7 Q-5 -2.7 -5 -.95 Q-5 .6 -4.1 .7 L-1.25 .65 Q-.45 .6 -.42 -.58 Q-.4 -1.8 -1.2 -1.98Z',
+        '#9aa698',C.steelEdge,.8,R.holster.grip,R.holster.angle);
+    }
+    for(const [i,a] of R.arms.entries()){
+      const side=i*2-1;
+      widthScale=side;
+      put('M-3.2 -2.10 Q-3.25 -4.0 -.85 -4.44 Q2.55 -4.97 4.05 -2.78 Q5.18 -.88 4.08 2.10 Q2.63 4.68 .15 4.62 Q-2.36 4.65 -2.76 2.25Z','#697b78','#34474a',1.18,a.shoulder,R.chestYaw);
+      put('M-3.18 -2.83 Q-3.14 -4.19 -2.00 -4.60 L.12 -5.27 Q1.86 -5.69 3.45 -4.08 C4.82 -2.85 5.22 -1.23 4.47 .05 Q3.87 1.19 2.29 2.14 L.68 2.99 Q-.70 3.64 -1.96 2.53 Q-3.04 1.53 -3.12 .14Z',C.shell,C.rim,1.30,a.shoulder,a.plateYaw);
+      put('M3.55 -2.71 Q4.63 -.80 2.89 .54 L1.50 1.46','none','#9c9886',.72,a.shoulder,a.plateYaw);
+      widthScale=1;
+    }
+    // At chest height the carried ball is in front of the shoulder plates.
+    // The helmet can still cross its near edge as the runner leans.
+    Handling.drawHeld(s,R,put);
+    const headYaw=s.twist+R.chestYaw*.34-s.twist*.34;
+    const crown='M-9.23 -.67 C-9.35 -6.45 -6.71 -9.57 -2.04 -10.12 C2.23 -10.72 6.79 -9.46 8.47 -6.10 C9.33 -4.42 9.52 -1.51 9.43 1.73 C9.28 6.88 6.21 9.18 .85 9.47 C-4.56 9.70 -8.56 7.67 -9.13 3.56 Q-9.36 1.56 -9.23 -.67Z';
+    const neck=add(R.head,[-3.5*Math.sin(R.roll),.82]);
+    widthScale=R.breadth;
+    // The lower helmet rim stays with the neck. As the crown rolls
+    // inward its far cheek becomes visible in the overhead projection.
+    put(crown,'#536c73','#2d434b',1.45,neck,headYaw);
+    put(crown,C.helmet,'#293d45',1.85,R.head,headYaw);
+    put('M-7.54 -1.01 C-7.12 -4.43 -5.08 -7.05 -2.17 -8.05 Q-.72 -8.57 .08 -8.10 Q.32 -7.76 -.79 -7.12 C-3.38 -5.90 -5.17 -3.54 -6.58 -.88 Q-7.50 .48 -7.54 -1.01Z','#223d49','none',0,R.head,headYaw);
+    put('M-4.64 -.72 C-4.36 -2.53 -3.01 -4.56 -.94 -5.37 Q-.09 -5.66 .23 -5.20 Q.39 -4.76 -.30 -4.29 C-1.94 -3.16 -2.99 -1.67 -3.83 -.61 Q-4.65 .23 -4.64 -.72Z',C.stripe,'none',0,R.head,headYaw);
+    widthScale=1;
+    return {grip:R.grip,muzzle,restMuzzle:R.muzzle,weaponAngle:R.weaponAngle,elbow:R.arms[0].elbow,hand:R.arms[0].wrist,shoulder:R.arms[0].shoulder};
+  }
+  // Construct moving contours once per displayed pose. The two cameras
+  // reuse the same vector paths at their own resolution.
+  function prepare(pose){
+    const paths=[];
+    const {muzzle,restMuzzle,weaponAngle}=draw(pose,p=>{
+      let form=p.dynamic?null:shapeCache.get(p.d);
+      if(!form){form=new Path2D(p.d);if(!p.dynamic)shapeCache.set(p.d,form);}
+      paths.push({...p,form});
+    });
+    return {paths,muzzle,restMuzzle,weaponAngle,discharge:discharge[pose.item||'rifle']??discharge.parry};
+  }
+  function paintPaths(ctx,paths,frameOnly=false){
+    ctx.lineCap=ctx.lineJoin='round';
+    function paintPath(p){
+      const transformed=p.x!==0||p.y!==0||p.rotation!==0||p.scale!==1||p.widthScale!==1;
+      if(transformed){
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.scale(p.scale*p.widthScale,p.scale);
+      }
+      if(p.fill!=='none'){ctx.fillStyle=p.fill;ctx.fill(p.form);}
+      if(p.width){ctx.lineWidth=p.width;ctx.strokeStyle=p.stroke;ctx.stroke(p.form);}
+      if(transformed)ctx.restore();
+    }
+    if(!frameOnly){paths.forEach(paintPath);return;}
+    ctx.save();ctx.globalAlpha=.13;
+    for(const p of paths)if(p.layer==='body')paintPath(p);
+    ctx.restore();
+    for(const p of paths)if(p.layer==='frame')paintPath(p);
+  }
+  function paint(ctx,pose,frameOnly=false){paintPaths(ctx,prepare(pose).paths,frameOnly);}
+  return {riflePaths,draw,prepare,paintPaths,paint,landmarks:TrialRig.core};
+})();
+
+
+class ChallengerUniforms {
+  // The original uses the renderer's own materials, including its ivory shoulder plates.
+  static presets = new Map([
+    ['original', {label:'Bleu-gris d’origine', colors:null}],
+    ['graphite', {label:'Graphite', colors:{helmet:'#27262f',shell:'#bd884d',cloth:'#51515c',clothDark:'#383642',stripe:'#efa94c'}}],
+    ['ivory', {label:'Ivoire', colors:{helmet:'#e9e5d6',shell:'#c8c0ab',cloth:'#878c7d',clothDark:'#596459',stripe:'#a39171'}}],
+    ['carmine', {label:'Carmin', colors:{helmet:'#b5283b',shell:'#ece2cb',cloth:'#bd474c',clothDark:'#79383e',stripe:'#ffbcaa'}}],
+    ['coral', {label:'Corail', colors:{helmet:'#ffa99b',shell:'#ffc3af',cloth:'#bc5e57',clothDark:'#813e44',stripe:'#fff1d2'}}],
+    ['tangerine', {label:'Mandarine', colors:{helmet:'#dc6919',shell:'#424954',cloth:'#ae6032',clothDark:'#754534',stripe:'#ffe0a6'}}],
+    ['lemon', {label:'Citron', colors:{helmet:'#eeed55',shell:'#52615e',cloth:'#80835d',clothDark:'#565c49',stripe:'#777441'}}],
+    ['lime', {label:'Anis', colors:{helmet:'#9cc747',shell:'#e0ecbc',cloth:'#648547',clothDark:'#475e45',stripe:'#eef6c9'}}],
+    ['jade', {label:'Jade', colors:{helmet:'#258c60',shell:'#9ed9b7',cloth:'#459b73',clothDark:'#32684f',stripe:'#d9f1d0'}}],
+    ['glacier', {label:'Glacier', colors:{helmet:'#86ddeb',shell:'#41647b',cloth:'#438eaa',clothDark:'#365e72',stripe:'#e1fbff'}}],
+    ['cobalt', {label:'Cobalt', colors:{helmet:'#355cd0',shell:'#8eb7ce',cloth:'#587da9',clothDark:'#384c77',stripe:'#dce7ff'}}],
+    ['amethyst', {label:'Améthyste', colors:{helmet:'#a381dd',shell:'#e0d9eb',cloth:'#8166a2',clothDark:'#50415e',stripe:'#f2e6ff'}}],
+    ['plum', {label:'Prune', colors:{helmet:'#773577',shell:'#875875',cloth:'#ad8196',clothDark:'#693c58',stripe:'#ebc6d9'}}],
+    ['fuchsia', {label:'Fuchsia', colors:{helmet:'#f054a6',shell:'#a24d73',cloth:'#bd5e91',clothDark:'#724361',stripe:'#ffe1e8'}}]
+  ]);
+  static storageKey='iron-live.ball-study.uniforms.v1';
+
+  constructor(){
+    this.teams=['original','coral'];
+    try {
+      const saved=JSON.parse(localStorage.getItem(ChallengerUniforms.storageKey));
+      if(Array.isArray(saved)){
+        this.teams=this.teams.map((fallback,i)=>ChallengerUniforms.presets.has(saved[i])?saved[i]:fallback);
+      }
+    } catch { /* Private previews can run without storage. */ }
+  }
+  get(team){
+    return ChallengerUniforms.presets.get(this.teams[team]);
+  }
+  select(team,id){
+    this.teams[team]=id;
+    try { localStorage.setItem(ChallengerUniforms.storageKey,JSON.stringify(this.teams)); }
+    catch { /* The active session still keeps its selection. */ }
+  }
+}
+
+
+
+
+
+
+// A single shell changes owner between the ground, the athlete's drawing and free flight.
+const BallArt = (() => {
+  function local(player,point){
+    const scale=TrialMotion.scale;
+    return Handling.rotate((point.x-player.x)/scale,(point.y-player.y)/scale,-player.motor.yaw);
+  }
+  function world(player,ball){
+    return {...player.world([ball.x,ball.y]),yaw:player.motor.yaw+ball.yaw,lift:ball.lift};
+  }
+  function visible(ball){
+    return {x:ball.x,y:BallFlight.screenY(ball.y,ball.z||0,ball.move,ball.profile),yaw:ball.yaw??-.85,lift:ball.lift??0};
+  }
+  function contact(player,from,pickup){
+    const start=local(player,from);
+    const guide=pickup?[start[0]*.52-8,-27-Math.max(0,start[0])*.48]:
+      start[0]>Math.abs(start[1])?[6,-32]:start[1]>Math.abs(start[0])?[-28,8]:[-21,-19];
+    return {from,start,guide,pickup,age:0};
+  }
+  function intake(player,join,rig){
+    const u=Handling.clamp(join.age*Handling.hz/Handling.joinFrames),t=Handling.ease(u);
+    const {from,start,pickup}=join,end=rig.ball;
+    const ground=local(player,from),follow=Handling.ramp(u,0,.37);
+    const begin=ground.map((v,k)=>Handling.mix(v,start[k],follow));
+    const guide=[join.guide[0],pickup?Math.min(join.guide[1],rig.head[1]-24):join.guide[1]];
+    const at=[end.x,end.y].map((n,k)=>(1-t)**2*begin[k]+2*(1-t)*t*guide[k]+t*t*n);
+    const here=player.world(at);
+    if(pickup)here.y-=3*TrialMotion.scale*Math.sin(Math.PI*u)**2;
+    const delta=angleDelta(player.motor.yaw+end.yaw,from.yaw);
+    return {...here,yaw:from.yaw+delta*t,lift:Handling.mix(from.lift,end.lift,t)};
+  }
+  function orientFlight(ball){
+    const level=Handling.ramp(ball.age,0,.15);
+    const axis=Math.atan2(ball.vy,ball.vx),turn=.5*angleDelta(2*axis,2*ball.start.yaw);
+    const spin=ball.move==='shot'?-4.5:ball.move==='through'?-2.8:-1.9;
+    ball.yaw=ball.start.yaw+turn*level+spin*ball.age;
+    ball.lift=ball.start.lift*(1-level);
+  }
+  function draw(c,ball){
+    c.save();c.translate(ball.x,ball.y);c.scale(TrialMotion.scale,TrialMotion.scale);
+    Handling.drawBall(c,0,0,ball.yaw,ball.lift);c.restore();
+  }
+  return {local,world,visible,contact,intake,orientFlight,draw};
+})();
+
+
+// The native worker receives one immutable snapshot for this actor. All curves and suit drawings above are shared with Stadium.
+const angleDelta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+(()=>{
+ const f=new Float32Array(drawingState),ids=['rifle','grenade','turret','pistol','drone','shield','parry','heal','boost','sniper'];
+ const kinds=['carry','pass','deep','shot','clear'];
+ const bounds={left:-100000,right:100000,top:-100000,bottom:100000};
+ let motor,gear,dash,join,track,lastGesture=0,lastAge=2,lastTime=-1,lastX=0,lastY=0;
+ const athlete={get x(){return motor.x;},get y(){return motor.y;},get motor(){return motor;},world(point){const shift=Handling.rotate(point[0]*TrialMotion.scale,point[1]*TrialMotion.scale,motor.yaw);return {x:this.x+shift[0],y:this.y+shift[1]};}};
+ const colors=new Map([['none',0]]);
+ function rgba(s){if(colors.has(s))return colors.get(s);let value;if(s[0]==='#'){const alpha=s.length===9?parseInt(s.slice(7),16):255;value=(alpha*16777216+parseInt(s.slice(1,7),16))>>>0;}else{const [r,g,b]=s.match(/\d+/g).map(Number);value=(0xff000000+r*65536+g*256+b)>>>0;}colors.set(s,value);return value;}
+ function ink(p){putInk(p.d,rgba(p.fill),rgba(p.stroke),p.width,p.x,p.y,p.rotation,p.scale,p.widthScale,p.dynamic);}
+ if(typeof putFoldedContour==='function')ink.foldedContour=(points,fill,edge,width,at,yaw,scale,side,dx,dy,passing,toe,heel)=>
+   putFoldedContour(points.buffer,rgba(fill),rgba(edge),width,at[0],at[1],yaw,scale,side,dx,dy,passing,toe,heel);
+ globalThis.drawChallenger=function(){
+ const t=f[0],x=f[1]/.045,y=-f[2]/.045,face=Math.atan2(f[5],f[6]),yawAim=Math.atan2(f[7],f[8]),gearId=ids[f[9]|0];
+ if(!motor||t<lastTime||Math.hypot(x-lastX,y-lastY)>110){motor=new TrialMotion.Motor(x,y,face,bounds);gear=new TrialEquipment.Carry(gearId);dash=new CombatDash.Dash();lastTime=t;}
+ const dt=Math.max(.0001,Math.min(.10,t-lastTime)),steps=Math.max(1,Math.ceil(dt*120)),mx=f[3],my=-f[4];
+ for(let i=1;i<=steps;i++){
+ const h=dt/steps;gear.item=gearId;gear.update(f[11]||f[12]||f[14]||f[20]||f[27]<.15?0:Math.min(1,Math.hypot(mx,my)),h);
+ motor.update({x:mx,y:my,aim:!!(f[12]||f[14]||f[20]),aimHeading:yawAim,holdFacing:!!(f[12]||f[14]),facingHeading:face,fire:f[27]<.13,lowered:!!f[14],boost:f[24],constrain:b=>{b.x=x;b.y=y;}},h,bounds);}
+ const pose=motor.pose(Math.exp(-f[27]*29)*.7);
+ Object.assign(pose,{worldYaw:motor.yaw,bodyYaw:motor.yaw,item:gearId,twoHanded:gear.twoHanded,carryPhase:gear.phase,actionAge:f[27],action:CapacityPoses.sample(gearId,f[27]),guard:f[14],braced:f[20],healMount:f[23],healing:!!f[23],thrust:f[24],dose:1,reserve:f[25],flash:Math.max(0,1-f[27]/.075),teamCloth:ChallengerUniforms.presets.get(f[10]?'coral':'original').colors});
+ dash.age=f[11]?f[28]:9;dash.x=mx;dash.y=my;CombatDash.actionPose(pose,dash,f[20],0,1);
+ let gesture=kinds[f[16]|0],age=f[17],held=!!f[15];
+ if(f[16]===0&&age<.19)gesture=f[21]?'pickup':'catch';
+ const fresh=lastGesture!==f[16]||age+.001<lastAge;
+ if(fresh||!track){const course=Math.hypot(motor.vx,motor.vy)>3?Math.atan2(motor.vx,-motor.vy):face;track=PassMotion.track(course,Math.atan2(f[18],f[19]));}
+ const dir=PassMotion.relative(track,motor.yaw);lastGesture=f[16];lastAge=age;
+ pose.sport=Handling.state(gesture,age,held||gesture!=='carry',f[22],dir);
+ pose.sport.held&&=held;pose.sport.possessed&&=held;
+ if(!pose.sport.pass)pose.gesture.shoulder+=1.75*pose.sport.twist;
+ if(pose.run>.1)pose.gesture.armLeft*=1-.28*pose.sport.weight*pose.run;
+ beginInk(motor.yaw,f[26]);const rig=TrialRig.solve(pose);pose.solvedRig=rig;
+ if(held&&f[16]===0&&age<Handling.joinFrames/Handling.hz&&rig.ball){
+  if(fresh||!join)join=BallArt.contact(athlete,{x:f[29]/.045,y:-f[30]/.045,yaw:f[31],lift:0},!!f[21]);
+  join.age=age;const joined=BallArt.intake(athlete,join,rig),local=BallArt.local(athlete,joined);
+  pose.bodyLayerBall={...rig.ball,x:local[0],y:local[1],lift:joined.lift,yaw:joined.yaw-motor.yaw};
+ }else join=null;
+ TrialSoldier.draw(pose,ink,true);
+ const socket=rig.ball?TrialMotion.rotate(rig.ball.x,rig.ball.y,motor.yaw):[0,0];f[32]=socket[0]*.0369;f[33]=-socket[1]*.0369;f[39]=t;lastTime=t;lastX=x;lastY=y;
+ };
+})();

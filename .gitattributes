@@ -1,0 +1,19 @@
+* text=auto eol=lf whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.ps1 text eol=crlf
+assets-bank/**/asset.json -text
+assets-bank/**/variant.json -text
+assets-bank/**/color.json -text
+assets-bank/**/world.json -text
+assets-bank/**/sources.json -text
+assets-bank/shared/audio/*.json -text
+# Retained recorder inputs must keep the bytes used by reconstruction fingerprints.
+assets-bank/tools/audio/offline-simulator/** -text -whitespace
+*.png binary
+*.webp binary
+*.wav binary
+*.flac binary
+*.svg -text
+# Unity writes empty YAML values with trailing spaces; retain asset identity files.
+*.meta -text -whitespace
+
+*.sh text eol=lf

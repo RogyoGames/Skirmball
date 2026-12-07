@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">
+<defs>
+  <linearGradient id="set-passage-opacity"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+  <mask id="set-passage-fade" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="0" y="0" width="1" height="1"><rect width="1" height="1" fill="url(#set-passage-opacity)"/></mask>
+  <linearGradient id="set-moss-fade" gradientUnits="userSpaceOnUse" x1="0" y1="-12.4" x2="0" y2="-26">
+    <stop stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".33"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <linearGradient id="set-wood-fade" gradientUnits="userSpaceOnUse" x1="1" y1="-18" x2="4" y2="-28">
+    <stop stop-color="#fff" stop-opacity="0"/><stop offset=".54" stop-color="#fff" stop-opacity=".46"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <linearGradient id="set-drift-fade" gradientUnits="userSpaceOnUse" x1="0" y1="-32.7" x2="0" y2="-44.5">
+    <stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".47"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <mask id="set-moss-mask" maskUnits="userSpaceOnUse" x="-22" y="-58" width="48" height="48"><rect x="-22" y="-58" width="48" height="48" fill="url(#set-moss-fade)"/></mask>
+  <mask id="set-wood-mask" maskUnits="userSpaceOnUse" x="-22" y="-58" width="48" height="48"><rect x="-22" y="-58" width="48" height="48" fill="url(#set-wood-fade)"/></mask>
+  <mask id="set-drift-mask" maskUnits="userSpaceOnUse" x="-22" y="-58" width="48" height="48"><rect x="-22" y="-58" width="48" height="48" fill="url(#set-drift-fade)"/></mask>
+  <linearGradient id="set-east-light" gradientUnits="userSpaceOnUse" x1="-2.6" y1="0" x2="4.3" y2="0">
+    <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+  </linearGradient>
+  <mask id="set-east-blend" maskUnits="userSpaceOnUse" x="-4" y="-38" width="26" height="16"><rect x="-4" y="-38" width="26" height="16" fill="url(#set-east-light)"/></mask>
+  <pattern id="set-pavers" width="3.2" height="2.4" patternUnits="userSpaceOnUse">
+    <rect width="3.2" height="2.4" fill="#53705b"/><g stroke="#475e50" stroke-width=".08" stroke-linejoin="round"><path d="M.04.12 1.49.03 1.62.82 1.35 1.12 .05 1.08Z" fill="#819176"/><path d="M1.72.08 3.13.02 3.19 1.02 1.62 1.08Z" fill="#798a70"/><path d="M.04 1.23.79 1.17.84 2.32.02 2.39Z" fill="#77866a"/><path d="M.96 1.19 2.49 1.15 2.57 2.27 1.05 2.36 .92 2.07Z" fill="#849277"/><path d="M2.65 1.16 3.19 1.1 3.18 2.37 2.67 2.31Z" fill="#71846c"/></g><path d="m.2.29.65-.05m.4 1.17.64-.03" fill="none" stroke="#aab49a" stroke-width=".06"/>
+  </pattern>
+  <pattern id="set-timber" width="6.4" height="1.65" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)">
+    <rect width="6.4" height="1.65" fill="#725746"/><path d="M0 .05H6.4V.77H0Z" fill="#b68e64"/><path d="M0 .87H6.4v.69H0Z" fill="#c29b70"/><path d="M1.6 0v.8m3.45.04v.8" stroke="#705344" stroke-width=".09"/>
+    <path d="M.1.23h1.26m.5.02 1.2-.04c.9-.04 1.03.24 1.58.23l1.42-.04m-5.8.69c.92-.12 1.6.13 2.28.08l1.9-.06" stroke="#8e6e52" fill="none" stroke-width=".055"/>
+    <g fill="#615450"><circle cx="1.4" cy=".62" r=".055"/><circle cx="1.8" cy=".17" r=".055"/><circle cx="4.85" cy="1.44" r=".055"/></g>
+  </pattern>
+  <pattern id="set-sand" width="3.8" height="2.2" patternUnits="userSpaceOnUse">
+    <rect width="3.8" height="2.2" fill="#bc9267"/><path d="M.3.74q.63-.15 1.1-.08m.8 1.05q.48-.2 1.03-.16" fill="none" stroke="#d3ab7c" stroke-width=".09" stroke-linecap="round"/><g fill="#998065"><ellipse cx="2.82" cy=".61" rx=".09" ry=".05"/><ellipse cx="1.61" cy="1.52" rx=".12" ry=".06"/></g>
+  </pattern>
+  <pattern id="set-frost" width="5.1" height="4.2" patternUnits="userSpaceOnUse">
+    <rect width="5.1" height="4.2" fill="#a5c4c6"/><path d="M-1 1.22C.55.75 1.16.98 2.18.6S4.46-.02 5.55.25M.35 3.56c.74-.31 1.23-.13 1.81-.4" fill="none" stroke="#c5ddda" stroke-width=".2" stroke-linecap="round"/><path d="m2.67 2.41.57-.53.81-.05m-.81.05.03-.32" fill="none" stroke="#85aab1" stroke-width=".065"/>
+  </pattern>
+  <g id="set-leaf">
+    <path d="M0 .06C-.58-.15-1.11-.96-.93-1.67c.04-.23.21-.64.43-.87.02.45.16.67.38.85l-.07-.82c.76.42 1.13 1.04 1.05 1.72C.86-.75.58-.18 0 .06Z" fill="#56845f" stroke="#2d5649" stroke-width=".115" stroke-linejoin="round"/>
+    <path d="M0 0Q.18-.96-.46-2.37C.25-1.95.68-1.2.43-.42Z" fill="#83a86c"/><path d="M-.04.02Q.13-.96-.47-2.28M.02-.57l-.46-.34m.46-.03.3-.51" stroke="#a0b57a" fill="none" stroke-width=".066" stroke-linecap="round"/>
+  </g>
+  <g id="set-rosette">
+    <ellipse cx=".19" cy=".28" rx="1.47" ry="1.06" fill="#283f36" opacity=".37"/>
+    <g transform="scale(.68)"><use href="#set-leaf" transform="rotate(-105)"/><use href="#set-leaf" transform="rotate(164) scale(.93)"/><use href="#set-leaf" transform="rotate(69) scale(1.05)"/><use href="#set-leaf" transform="rotate(-24)"/><use href="#set-leaf" transform="rotate(30) scale(.68)"/><use href="#set-leaf" transform="rotate(-148) scale(.58)"/></g>
+  </g>
+  <g id="set-flower">
+    <g fill="#db9a79" stroke="#865e54" stroke-width=".1"><ellipse cy="-.38" rx=".24" ry=".41"/><ellipse cy="-.38" rx=".24" ry=".41" transform="rotate(72)"/><ellipse cy="-.38" rx=".24" ry=".41" transform="rotate(144)"/><ellipse cy="-.38" rx=".24" ry=".41" transform="rotate(216)"/><ellipse cy="-.38" rx=".24" ry=".41" transform="rotate(288)"/></g><circle r=".21" fill="#f3cc75"/>
+  </g>
+  <g id="set-vine" fill="none">
+    <path d="M0 0C.31-.7-.5-1.62-.14-2.25S.65-3.68.25-4.9" stroke="#435e46" stroke-width=".14" stroke-linecap="round"/>
+    <g fill="#829c68" stroke="#466b51" stroke-width=".075"><path d="M.01-.55q-.69-.06-.88-.72.76.04.88.72Zm-.22-1.12q.75-.29.9-.95-.72.16-.9.95Zm.23-1.01q-.81-.2-.89-.81.68.12.89.81Zm.33-1.06q.67-.3.67-.98-.61.3-.67.98Z"/></g>
+  </g>
+  <g id="set-glass">
+    <path d="M-2.8-1.12H2.8V.58L2.27 1.05h-4.56l-.51-.47Z" fill="#568f85" stroke="#375951" stroke-width=".16"/>
+    <path d="M-2.62-.94H-.98l-1.59 1.5Zm2.02 0H.61L-.98.84h-1.02Zm2.87 0h.33v.77l-.9.86h-.94Z" fill="#a3d4bb" opacity=".7"/>
+    <path d="M-2.7.12h5.39m-3.6-1.12V.95M1-1V.97" fill="none" stroke="#34594f" stroke-width=".17"/><path d="M-2.62-1.03h5.23" stroke="#d7ddba" stroke-width=".12"/>
+  </g>
+  <g id="set-glass-bench">
+    <use href="#set-glass" transform="scale(.49 .73)"/><use href="#set-rosette" transform="translate(-.65 .07) scale(.45)"/><use href="#set-flower" transform="translate(-.65 -.13) scale(.29)"/>
+  </g>
+  <g id="set-barrel">
+    <ellipse cy=".16" rx="1.01" ry=".94" fill="#4a423b"/><circle r=".91" fill="#986e4e" stroke="#684e40" stroke-width=".17"/><circle r=".72" fill="#be9668" stroke="#5d6660" stroke-width=".13"/>
+    <path d="M-.61-.33H.62m-1.35.37H.7m-1.23.38H.59" fill="none" stroke="#926e50" stroke-width=".075"/><circle cx=".29" cy="-.25" r=".1" fill="#5a5144"/>
+  </g>
+  <g id="set-wheel" fill="none">
+    <circle r=".82" stroke="#564945" stroke-width=".22"/><circle r=".79" stroke="#d5aa72" stroke-width=".115"/>
+    <path d="M-.74 0H.74M0-.74V.74m-.53-1.27L.53.53m0-1.06L-.53.53" stroke="#ae855c" stroke-width=".091"/><circle r=".15" fill="#705947" stroke="#dec69a" stroke-width=".07"/>
+  </g>
+  <g id="set-saloon-front">
+    <path d="M-3.8-.99h1.34l.43-.67h.56l.58-.48h1.78l.57.48h.54l.47.67H3.8v1.96h-7.6Z" fill="#ab7454" stroke="#5a4641" stroke-width=".16" stroke-linejoin="round"/>
+    <path d="M-3.72-.88h1.32l.47-.64h.51l.58-.5H.85l.6.5h.53l.46.64h1.3M-3.74.65h7.48" fill="none" stroke="#ebcc90" stroke-width=".16"/>
+    <path d="M-3.53-.48v.95h1.56v-.95Zm5.52 0v.95h1.54v-.95Z" fill="#536866" stroke="#684a41" stroke-width=".12"/><path d="M-2.75-.45v.88m5.51-.88v.88" stroke="#dab985" stroke-width=".1"/>
+    <rect x="-1.85" y="-1.27" width="3.7" height=".93" rx=".11" fill="#4f5c53" stroke="#e2bb82" stroke-width=".12"/>
+    <text x="0" y="-.55" text-anchor="middle" font-family="Georgia,serif" font-size=".71" font-weight="bold" letter-spacing=".06" fill="#fff0bd">SALOON</text>
+    <path d="M-1.33-.04q.49-.31 1.27.03v.71h-1.27Zm1.38.02q.62-.31 1.27-.03v.75H.05Z" fill="#d2a872" stroke="#865e4a" stroke-width=".1"/>
+  </g>
+  <g id="set-snowbank">
+    <path d="M-2.27.28q.27-.64.93-.74.3-.78 1.13-.73.75-.55 1.39-.03.89-.05 1.16.68.67.12.79.64-.81.59-2.45.59-1.73.21-2.95-.41Z" fill="#aeced0" stroke="#82a8b1" stroke-width=".11"/>
+    <path d="M-2 .2q.28-.44.89-.47.27-.66.94-.61.73-.53 1.3-.03.76-.05.95.52.43.06.62.31-.93-.03-1.86.22-1.65.34-2.84.06Z" fill="#e1ebe0"/>
+  </g>
+  <g id="set-pine">
+    <path d="M.24 1.26-.9.44l.22-.33-.81-.2.5-.54-.69-.28.67-.48-.38-.65.83.18.32-.86.39.67.63-.49.09.73.7.07-.31.56.76.43-.59.31.38.62-.8-.02.1.54Z" fill="#486e64" stroke="#37594f" stroke-width=".12" stroke-linejoin="round"/>
+    <g fill="#73998a" stroke="#3b665b" stroke-width=".054" stroke-linejoin="round"><path d="m.08.05-.96-.35.43-.02-.55-.35.57.14-.23-.41.58.44Z"/><path d="m.14-.04.82.19-.27-.21.48-.04-.42-.19.09-.13-.55.11Z"/><path d="m.07.06-.53.81.34-.18-.08.33.27-.42.16.04-.03-.42Z"/></g>
+    <path d="m-.81-.69.59-.12.45-.62.18.39.37-.11-.17.34.38.19-.56.23.1.24-.37-.08-.25.31-.09-.48-.42.06.21-.24Z" fill="#d0dfd4"/>
+    <g stroke="#c3d6c6" stroke-width=".065" fill="none" stroke-linecap="round"><path d="m.17.14.66.52m-.38-.38.34.05m-.5.47-.19.31m-.26-.81-.59.27m.26-.11-.09.19"/></g>
+  </g>
+  <g id="set-skis">
+    <g fill="#b46d50" stroke="#694e46" stroke-width=".065"><path d="M-.28.92-.19-.75q.07-.66.23-.62.13.06.06.52L-.10.95Z"/><path d="M.13 1.01.18-.79q.03-.6.19-.6.16.03.1.56L.34 1.02Z"/></g>
+    <path d="m-.19.29.2.03m.2 0 .19.01m-.52-.45.17.02m.16-.05.24.01" stroke="#5d6968" stroke-width=".12"/>
+  </g>
+  <g id="set-hall-rib" fill="none">
+    <path d="M0 0v-3.25L.74-4.37H2.3" stroke="#4f6b72" stroke-width=".42" stroke-linejoin="round"/>
+    <path d="M-.06-.12v-3.16l.67-.98h1.64" stroke="#c6d6c9" stroke-width=".13"/>
+    <path d="M0-2.15 1.37-4.27" stroke="#789097" stroke-width=".18"/>
+  </g>
+  <g id="set-service-floor" mask="url(#set-moss-mask)">
+    <path d="M-5-12h25v-25H-5Z" fill="url(#set-pavers)"/>
+    <path d="M1.9-32.3q2.2-1.6 3.8-.2l-1.4 3.7-2.8.8Zm9.7-2.6q1.6 1.8 4 1.6v-2Z" fill="#728968"/>
+    <path d="m2.8-33 8.6 6.6h2.3l-9-7.9Zm3.2-.8 8.4 6.5h.85l-8.2-7.1Z" fill="#c6d6a5" opacity=".29"/>
+  </g>
+  <g id="set-service-details">
+    <use href="#set-vine" transform="translate(-1.85 -12.9) rotate(-8) scale(.33)"/>
+    <use href="#set-vine" transform="translate(2.12 -15.1) rotate(10) scale(.48)"/>
+    <use href="#set-rosette" transform="translate(-.48 -18.64) scale(.42)"/>
+    <use href="#set-vine" transform="translate(5.35 -18.2) rotate(53) scale(.7)"/>
+    <use href="#set-rosette" transform="translate(8.65 -21.1) rotate(38) scale(.58)"/>
+    <use href="#set-glass" transform="translate(10.96 -24.85) rotate(-67) scale(.58 .49)"/>
+    <g fill="none" stroke="#718f78" stroke-width=".27"><path d="M2.4-28.4v-4.9l1.48-1.36h9.07l2.2 1.68v4.48"/><path d="M2.89-28.32h1.7m8.7.23h1.54"/></g>
+    <use href="#set-glass" transform="translate(2.62 -31.22) rotate(-90) scale(.78 .6)"/>
+    <use href="#set-glass-bench" transform="translate(4.6 -34.3)"/><use href="#set-glass-bench" transform="translate(7.6 -34.3)"/>
+    <use href="#set-rosette" transform="translate(13.45 -33.3) scale(.94)"/><use href="#set-rosette" transform="translate(14.03 -28.35) rotate(54) scale(.86)"/>
+    <use href="#set-vine" transform="translate(12.81 -33.8) rotate(-77) scale(.82)"/>
+    <use href="#set-flower" transform="translate(13.6 -33.05) scale(.52)"/>
+  </g>
+  <g id="set-fork-floor">
+    <path d="M-15-13H.5v-15H-15Z" fill="url(#set-pavers)" mask="url(#set-moss-mask)"/>
+    <path d="M.6-16h18v-25H.6Z" fill="url(#set-sand)" mask="url(#set-wood-mask)"/>
+    <path d="M7.5-23.4 8.6-24.7h7.5v-15H.25v14.8h7.1Z" fill="url(#set-timber)" mask="url(#set-wood-mask)"/>
+  </g>
+  <g id="set-fork-details">
+    <use href="#set-vine" transform="translate(-.58 -12.9) scale(.26)"/>
+    <use href="#set-vine" transform="translate(-1.85 -18.7) rotate(-56) scale(.4)"/>
+    <use href="#set-rosette" transform="translate(-5.96 -21.8) scale(.34)"/>
+    <use href="#set-glass" transform="translate(-11.92 -23.8) rotate(-90) scale(.51 .36)"/>
+    <use href="#set-glass-bench" transform="translate(-8.1 -26.3)"/><use href="#set-rosette" transform="translate(-6.48 -25.7) scale(.62)"/>
+    <path d="m4.2-18.55.65-.39m-.12.87.76-.42m.43-.02.62-.39" stroke="#c6a581" stroke-width=".18" stroke-linecap="round"/>
+    <use href="#set-wheel" transform="translate(6.6 -21.87) scale(.34)"/>
+    <path d="M6.73-25.39l1.53.24m-1.82.25 1.75.23" stroke="#aa805a" stroke-width=".25"/>
+    <use href="#set-saloon-front" transform="translate(8.2 -37.82) scale(1.05 .72)"/>
+    <use href="#set-barrel" transform="translate(13.7 -34.2)"/><use href="#set-wheel" transform="translate(3.38 -32.45) scale(.74)"/>
+    <path d="M1.1-29.1v-3.75m13.9 5.4 1-1.98" fill="none" stroke="#845f45" stroke-width=".31"/>
+  </g>
+  <linearGradient id="set-gallery-green" gradientUnits="userSpaceOnUse" x1="-11" x2="-5" y1="0" y2="0">
+    <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+  </linearGradient>
+  <mask id="set-gallery-green-mask" maskUnits="userSpaceOnUse" x="-20" y="-36" width="23" height="25">
+    <rect x="-20" y="-36" width="23" height="25" fill="url(#set-gallery-green)"/><rect x="-20" y="-36" width="23" height="7.5" fill="white"/>
+  </mask>
+  <linearGradient id="set-bend-sand" gradientUnits="userSpaceOnUse" x1="-21" x2="-27" y1="0" y2="0">
+    <stop stop-color="white" stop-opacity="0"/><stop offset=".52" stop-color="white" stop-opacity=".47"/><stop offset="1" stop-color="white"/>
+  </linearGradient>
+  <mask id="set-bend-sand-mask" maskUnits="userSpaceOnUse" x="-32" y="-29" width="12" height="14">
+    <rect x="-32" y="-29" width="12" height="14" fill="url(#set-bend-sand)"/>
+  </mask>
+  <g id="set-maze-floor">
+    <g mask="url(#set-gallery-green-mask)"><path d="M-19-12H2v-22.9h-21Z" fill="url(#set-pavers)" mask="url(#set-moss-mask)"/></g>
+    <path d="M-32-29h12v14h-12Z" fill="url(#set-sand)" mask="url(#set-bend-sand-mask)"/>
+    <g mask="url(#set-east-blend)"><path d="M-3.1-23.84h24.4v-13.4H-3.1Z" fill="url(#set-sand)" mask="url(#set-wood-mask)"/></g>
+    <path d="M7.39-27.5l4.8-.28v2.55h8.5v-7.5h-10.6v3.8l-2.7.34Z" fill="url(#set-timber)"/>
+    <path d="M-17-32.7H9v-22h-26Z" fill="url(#set-frost)" mask="url(#set-drift-mask)"/>
+    <path d="M-11.86-46.1q1.4-2.1 3.6-1.82t4.38-1.15q2.02-1.36 4.2-.26-.73 1.44-3.42 2.67t-5.3 1.16q-1.66-.13-3.46.38Z" fill="#82b1bc" opacity=".83"/>
+    <path d="m-9.6-46.2 1.72-.65 1.8.04 1.93-1.2m-1.93 1.2.49-.89" fill="none" stroke="#d4e6df" stroke-width=".1"/>
+    <path d="M1.05-25.7q1.1.28 2.05.2t2.38-.12m-5.72-6.57q1.03.1 1.56-.25" fill="none" stroke="#e1c096" opacity=".8" stroke-width=".14"/>
+  </g>
+  <g id="set-maze-details">
+    <!-- The shared steel chamber ends at eleven metres. Shoots first settle beside its light conduit. -->
+    <use href="#set-vine" transform="translate(-.59 -12.4) scale(.28)"/>
+    <use href="#set-vine" transform="translate(-1.44 -14.1) rotate(-36) scale(.36)"/>
+    <use href="#set-rosette" transform="translate(-2.16 -18.22) scale(.32)"/>
+    <use href="#set-vine" transform="translate(-4.1 -19.62) rotate(-87) scale(.48)"/>
+    <use href="#set-rosette" transform="translate(-7.74 -20.88) scale(.28)"/>
+    <g transform="translate(-29 -22.4) rotate(-4)" fill="url(#set-timber)" stroke="#785e47" stroke-width=".08">
+      <rect x="-1.22" y="1.57" width="2.29" height=".34" rx=".04"/><rect x="-1.17" y=".52" width="2.36" height=".32" rx=".05"/>
+      <rect x="-1.24" y="-.53" width="2.34" height=".36" rx=".03"/><rect x="-1.1" y="-1.59" width="2.26" height=".33" rx=".04"/>
+    </g>
+    <use href="#set-wheel" transform="translate(-27.49 -18.72) rotate(-16) scale(.53)"/>
+    <path d="m-26.36-25.36 1.24-.08.77.13m-.89-1.22 1.42-.04m-3.21 1.47.54-.09" fill="none" stroke="#ddba89" stroke-width=".14" stroke-linecap="round"/>
+    <use href="#set-vine" transform="translate(-2.1 -25.52) rotate(-95) scale(.64)"/>
+    <use href="#set-vine" transform="translate(-7.17 -27.1) rotate(7) scale(.65)"/>
+    <use href="#set-rosette" transform="translate(-7.02 -31.08) scale(.32)"/>
+    <use href="#set-glass" transform="translate(-15.14 -31.92) rotate(-90) scale(.56 .34)"/>
+    <use href="#set-glass" transform="translate(-12.77 -34.03) scale(.69 .26)"/>
+    <path d="M-15.31-33.2v2.15l.72.72h1.12" fill="none" stroke="#5a7b71" stroke-width=".17"/>
+    <use href="#set-vine" transform="translate(-12.86 -33.91) rotate(-83) scale(.5)"/>
+    <use href="#set-rosette" transform="translate(-11.25 -33.46) scale(.61)"/><use href="#set-flower" transform="translate(-11.3 -33.54) scale(.29)"/>
+    <use href="#set-rosette" transform="translate(-14.59 -30.37) rotate(69) scale(.48)"/>
+    <path d="M-.62-24.87q1.59-.07 2.93-.64m-.63.79 1.51-.15m2.8-.55 1.11.08" fill="none" stroke="#d8b27f" stroke-width=".15" stroke-linecap="round"/>
+    <use href="#set-wheel" transform="translate(6.74 -24.55) scale(.34)"/>
+    <path d="m9.3-28.6.13 1.11m.4-1.15.13 1.18m.47-1.23.1 1.35" stroke="#a57f59" stroke-width=".19"/>
+    <use href="#set-saloon-front" transform="translate(14.59 -30.83) scale(.88 .61)"/>
+    <use href="#set-barrel" transform="translate(18 -30.3) scale(.82)"/><use href="#set-wheel" transform="translate(18.86 -27.25) scale(.47)"/>
+    <path d="M11.24-26.49h6.83m-6.05.22h4.17" stroke="#dfbc8b" stroke-width=".14"/>
+    <use href="#set-snowbank" transform="translate(4.86 -35.45) scale(.29)"/><use href="#set-snowbank" transform="translate(.2 -34.94) rotate(80) scale(.28)"/>
+    <use href="#set-snowbank" transform="translate(-2.44 -37.45) rotate(90) scale(.38)"/><use href="#set-snowbank" transform="translate(-4.42 -39.99) scale(.47)"/>
+    <use href="#set-pine" transform="translate(-7.02 -41.7) scale(.38)"/>
+    <g stroke="#67858b" fill="none" stroke-width=".18"><path d="M-12.72-49.7v-1.1l1.21-1.36h10.07l1.39 1.34v1.62"/><path d="M-12.67-45.26v.78l1.45 1.51h1.78"/></g>
+    <use href="#set-hall-rib" transform="translate(-13.03 -47.7)"/><use href="#set-hall-rib" transform="translate(.36 -47.7) scale(-1 1)"/>
+    <use href="#set-snowbank" transform="translate(-9.45 -51.62) scale(.69)"/><use href="#set-snowbank" transform="translate(-5.88 -51.69) scale(.69)"/>
+    <use href="#set-snowbank" transform="translate(-10.56 -43.58) rotate(11) scale(.72)"/><use href="#set-pine" transform="translate(-.82 -45.76) scale(1.04)"/>
+    <use href="#ax-strip" transform="translate(-12.62 -47.67) rotate(90)"/><use href="#ax-strip" transform="translate(.28 -47.67) rotate(90)"/>
+    <use href="#set-skis" transform="translate(-8.98 -51.44) rotate(72)"/><use href="#set-skis" transform="translate(-5.66 -51.49) rotate(80) scale(.87)"/>
+  </g>
+</defs>
+</svg>

@@ -1,0 +1,24 @@
+main{grid-template-columns:minmax(0,1fr) minmax(315px,370px)}
+.stage{display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:12px;background:#233940;position:relative}
+.mapbar,.mapbar>div,#tools,.presets,#contour-tools,#stroke-tools{display:flex;gap:6px;flex-wrap:wrap}
+.mapbar{justify-content:space-between;margin-bottom:6px}
+button{color:#f5e9d5;font:600 14px "Segoe UI",sans-serif;border:1px solid #637974;background:#294348;border-radius:4px;padding:8px 10px;cursor:pointer}
+button[aria-pressed=true]{color:#193236;background:#edc58b;border-color:#edc58b}button:disabled{opacity:.42;cursor:default}
+#map{display:block;background:#203139;width:100%;height:auto;max-height:calc(100dvh - 200px);aspect-ratio:970/660;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #465b61;}
+#map #trace-drawing{pointer-events:none}
+#overlay .trace-edge{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:crosshair}
+#overlay [data-id]{cursor:grab}
+@media(pointer:coarse){#overlay .trace-edge{stroke-width:24}}
+#message{font-size:14px;min-height:1.5em;margin:8px 0 0;color:#d4e4d5}
+#message[data-error=true]{color:#ffd096}
+#hint{min-height:2.8em;font-size:14px;line-height:1.45;color:#d9e3da;margin:15px 0 10px}
+#tools button{flex:1}
+#angle-label{display:flex;justify-content:space-between}
+#angle{width:100%}
+.compare{display:flex;align-items:center;font-size:13px;gap:7px}.presets{margin-top:16px}
+#overlay text{font:600 14px "Segoe UI",sans-serif;paint-order:stroke;stroke:#182f33;stroke-width:3;fill:#f7ecd5;pointer-events:none}
+@media(max-width:750px){main{display:block}.stage{padding:7px 10px}#map{max-height:46dvh}.mapbar button{font-size:12px;padding:5px 8px}.panel{padding:14px}.panel dl{margin:12px 0}#hint{min-height:0;margin:10px 0}}
+
+#data-panel{border-top:1px solid #526665;margin-top:16px;padding-top:12px;font-size:14px}#data-panel summary{cursor:pointer;color:#ecd1ab}
+#data-panel label{display:block;margin:10px 0 4px}#plan-data{display:block;resize:vertical;width:100%;margin-bottom:8px;padding:8px;background:#172b30;color:#dce7dc;border:1px solid #647c78;border-radius:4px;font:12px/1.5 Consolas,monospace}
+#data-error{display:block;color:#ffcf91;margin-top:6px}

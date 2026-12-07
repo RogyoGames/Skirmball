@@ -1,0 +1,44 @@
+/* 2D-specific content inside the retained production chrome. */
+.sprite-playback { position:absolute; z-index:4; left:8px; right:8px; bottom:27px; padding:6px; border:1px solid #4b555b; border-radius:4px; background:#292e32; color:#d7dddf; font-size:11px; }
+.sprite-playback[hidden] { display:none; }
+.review-workspace .has-animation .canvas-frame { height:calc(100% - 106px);top:calc(50% - 53px); }
+.animation-choices,.animation-transport { display:flex; gap:5px; align-items:center; min-width:0; }
+.animation-choices { margin-bottom:5px; }
+.animation-choices select { flex:1; min-width:0; width:0; }
+.sprite-playback select { background:#343b40; color:#d7dddf; border:1px solid #566168; border-radius:3px; min-height:26px; font:inherit; }
+.sprite-playback select[hidden] { display:none; }
+.animation-transport input[type=range] { flex:1; min-width:20px; width:0; accent-color:#a4d4b8; padding:0; }
+.animation-position { min-width:42px; text-align:center; font-variant-numeric:tabular-nums; }
+.animation-summary { margin-top:4px; color:#b5c2c8; }
+.animation-inspection { padding:6px 10px; font-size:11px; }
+.animation-inspection label { display:flex; align-items:center; gap:5px; margin:6px 0; }
+.animation-inspection input { width:13px; min-height:0; accent-color:#a4d4b8; }
+.animation-information details { overflow-wrap:anywhere; line-height:1.7; }
+.animation-information summary { cursor:pointer; }
+.review-workspace .has-animation .draft-tools { bottom:132px; }
+@container(max-width:460px) { .sprite-playback { left:4px;right:4px;padding:4px; } .animation-transport {gap:3px;} }
+.review-workspace .sprite-canvas { cursor:grab; touch-action:none; }
+.review-workspace .sprite-canvas:active { cursor:grabbing; }
+.review-workspace .sprite-canvas.drawing-tool { cursor:crosshair; }
+.sprite-information { padding:6px 10px; font-size:11px; color:#a7b4ba; }
+.sprite-information p { display:flex; justify-content:space-between; flex-wrap:wrap; gap:5px; margin:8px 0; }
+.sprite-information strong { color:#d7dddf; font-weight:500; overflow-wrap:anywhere; }
+.draft-view-count { margin:8px 10px; color:#a7b4ba; font-size:11px; }
+.review-workspace .source-heading .review-icon { margin-left:auto; }
+.asset-selector .thumbnail-picture img { object-fit:contain; }
+.asset-selector .thumbnail-picture.has-image>svg { opacity:0; }
+.audio-workspace .audio-browse { grid-row:2; }
+.audio-workspace .audio-browse:has(.asset-browse-filters:empty) { display:none; }
+.audio-workspace .benches { grid-row:3; }
+.bench-loop { float:right; display:inline-flex; align-items:center; gap:5px; }
+.bench-loop input { min-height:0; width:13px; height:13px; accent-color:#a4d4b8; margin:0; }
+.world-selected-name { color:#a7b4ba; font-size:11px; overflow-wrap:anywhere; }
+@media(max-width:600px) {
+    .review-workspace .header-selectors.source-options { z-index:24; }
+}
+/* The retained download action opens bounded choices without widening the toolbar. */
+.sprite-download-menu { position:fixed; z-index:1000; width:210px; padding:4px; background:#252c30; border:1px solid #4a585f; border-radius:3px; box-shadow:0 8px 24px #0006; }
+.sprite-download-menu[hidden] { display:none; }
+.sprite-download-menu button { display:block; width:100%; border:0; border-radius:2px; padding:10px; text-align:left; color:#e2e8eb; background:transparent; font:inherit; cursor:pointer; }
+.sprite-download-menu button:hover,.sprite-download-menu button:focus-visible { background:#3d5347; outline:1px solid #789987; }
+.sprite-download-menu button:disabled { opacity:.45; cursor:default; }

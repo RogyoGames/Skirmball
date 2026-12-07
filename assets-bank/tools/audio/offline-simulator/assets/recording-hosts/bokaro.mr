@@ -1,0 +1,7 @@
+import "engine_sim.mr"
+import "../engines/chevrolet/engine_03_for_e1.mr"
+public node main {
+    set_engine(engine_03_for_e1())
+    set_vehicle(vehicle())
+    set_transmission(transmission().add_gear(1.0))
+}

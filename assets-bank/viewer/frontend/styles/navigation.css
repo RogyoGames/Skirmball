@@ -1,0 +1,86 @@
+:root { --application-bar-height:44px; }
+.application-bar {
+    grid-row:1;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    height:var(--application-bar-height);
+    min-height:var(--application-bar-height);
+    min-width:0;
+    padding:0 12px;
+    border-bottom:1px solid #384247;
+    background:#252a2d;
+    color:#d7dddf;
+    font:12px/1.4 "Segoe UI",system-ui,sans-serif;
+}
+.application-bar .catalog-brand {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    flex:none;
+    min-height:28px;
+    margin:0;
+    padding:4px 9px;
+    border:1px solid #4b565c;
+    border-radius:6px;
+    background:#16191b;
+    color:#d7dddf;
+    font:600 12px/18px "Segoe UI",system-ui,sans-serif;
+    letter-spacing:0;
+    white-space:nowrap;
+    cursor:default;
+}
+.application-bar .catalog-brand svg { display:block; width:16px; height:16px; color:#a4d4b8; }
+.application-bar .catalog-media {
+    display:flex;
+    flex:none;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:2px;
+    height:100%;
+    min-width:0;
+    margin:0 auto 0 0;
+}
+.application-bar .catalog-media>button {
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:none;
+    width:auto;
+    height:100%;
+    min-width:0;
+    min-height:0;
+    margin:0;
+    padding:0 14px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    color:#98a4aa;
+    font:400 12px/1.4 "Segoe UI",system-ui,sans-serif;
+    white-space:nowrap;
+}
+.application-bar .catalog-media>button:hover { background:#ffffff0d; }
+.application-bar .catalog-media>[aria-current=page] { color:#d9f7e4; background:#a4d4b80a; }
+.application-bar .catalog-media>[aria-current=page]::after {
+    content:"";
+    position:absolute;
+    height:2px;
+    bottom:0;
+    left:12px;
+    right:12px;
+    background:#a4d4b8;
+}
+@media(max-width:1000px) {
+.application-bar .catalog-brand { display:none; }
+.application-bar .catalog-media { flex:1 1 auto; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain; }
+.application-bar .catalog-media::-webkit-scrollbar { display:none; }
+.application-bar .catalog-media>button { padding-inline:9px; }
+}
+@media(max-width:640px) {
+.application-bar { gap:5px; padding-inline:6px; }
+}
+
+.level-workspace{display:flex;flex-direction:column;height:100dvh;min-height:0}.level-surface{display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;color-scheme:dark;}.level-workspace .application-bar{flex:none}
+
+[hidden]{display:none!important}

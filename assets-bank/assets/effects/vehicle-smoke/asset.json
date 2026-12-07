@@ -1,0 +1,1 @@
+{"schema":1,"id":"effects/vehicle-smoke","name":"Vehicle tire and exhaust smoke","kind":"sprite","pixelsPerUnit":96,"palette":{},"frames":[{"id":"puff-01","image":"drawings.svg","element":"puff-01","pivot":[0.5,0.5]},{"id":"puff-02","image":"drawings.svg","element":"puff-02","pivot":[0.5,0.5]},{"id":"puff-03","image":"drawings.svg","element":"puff-03","pivot":[0.5,0.5]}]}

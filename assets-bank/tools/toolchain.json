@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "python": "3.10",
+  "unity": "6000.3.25f1",
+  "urp": "17.3.0",
+  "inputSystem": "1.17.0",
+  "unityExecutable": "C:/Users/user/Unity/Editors/6000.3.25f1/Editor/Unity.exe",
+  "engineRecorder": {
+    "cmake": {
+      "executable": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+      "version": "3.31.6-msvc6"
+    },
+    "generator": "Visual Studio 17 2022",
+    "platform": "x64",
+    "toolset": "14.44.35207",
+    "compilerVersion": "19.44.35228.0",
+    "windowsSdk": "10.0.26100.0",
+    "steadyRuntime": "MultiThreadedDLL",
+    "eventRuntime": "MultiThreaded",
+    "configuration": "Release",
+    "compilerExecutable": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+  }
+}

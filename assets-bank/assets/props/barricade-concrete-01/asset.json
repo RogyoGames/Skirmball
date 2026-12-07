@@ -1,0 +1,1 @@
+{"schema":1,"id":"props/barricade-concrete-01","name":"Barricade béton 01","kind":"sprite","pixelsPerUnit":160,"frames":[{"id":"intact","image":"drawings.svg","element":"intact","pivot":[0.5,0.5]}],"palette":{"concrete":"#c2c3ad","outline":"#696c60"}}

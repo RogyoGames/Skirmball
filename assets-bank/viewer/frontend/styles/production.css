@@ -1,0 +1,60 @@
+.startup-state { min-height:100dvh; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:12px; color:#98a4aa; }
+.startup-state strong { color:#d7dddf; font-size:14px; font-weight:600; }
+dialog h2 { font-size:14px; font-weight:600; }
+.review-workspace .view-counter:empty { display:none; }
+.workspace-empty { position:absolute; inset:0; display:grid; place-content:center; color:#98a4aa; }
+.review-workspace .view-navigation { margin-left:0; }
+.asset-selector { width:min(1180px,calc(100vw - 48px)); max-width:none; max-height:calc(100dvh - 48px); padding:0; overflow:hidden; color:#d7dddf; background:#1c2124; font:12px/1.4 "Segoe UI",system-ui,sans-serif; }
+.asset-selector[open] { display:flex; flex-direction:column; }
+.asset-selector::backdrop { background:#070a0dc9; }
+.asset-selector>header { display:flex; align-items:center; gap:16px; flex:none; padding:14px 18px; background:#252a2d; border-bottom:1px solid #384247; }
+.asset-selector h2 { margin:0; white-space:nowrap; }
+.selector-target { color:#98a4aa; font-size:12px; font-weight:400; }
+.asset-selector input { margin-left:auto; width:clamp(100px,25vw,280px); min-width:0; height:32px; padding:5px 9px; border:1px solid #4b565c; background:#1c2124; color:inherit; border-radius:3px; font:inherit; }
+.asset-selector .selector-close { width:32px; height:32px; min-height:32px; padding:5px; flex:none; }
+.selector-rows { overflow-y:auto; overscroll-behavior:contain; padding:8px 18px 16px; min-height:0; }
+.asset-selector .shelf-row { grid-template-columns:88px minmax(0,1fr); padding:9px 0; gap:12px; }
+.asset-selector .shelf-row-heading h3 { font-size:12px; }
+.asset-selector .shelf-thumbnail { position:relative; display:flex; flex-direction:column; align-items:stretch; flex:0 0 132px; gap:5px; padding:4px; border:1px solid #384247; border-radius:3px; background:#252b2e; min-width:0; overflow:hidden; text-align:left; }
+.asset-selector .thumbnail-picture { height:66px; }
+.asset-selector .thumbnail-name { font-size:11px; }
+.asset-selector [aria-label="Version"] .thumbnail-name { white-space:normal; overflow-wrap:anywhere; }
+.asset-selector .catalog-type { flex:none; padding:6px 14px; border:1px solid #384247; border-radius:3px; }
+.asset-selector .shelf-scroll-actions button { width:24px; min-height:24px; padding:3px; }
+.asset-selector .proposal-version { color:var(--proposal-color); }
+.asset-selector .proposal-version[aria-pressed=true] { border-color:#a96573; background:#382a31; color:var(--proposal-color); }
+.asset-selector svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.asset-selector .catalog-empty { align-self:center; color:#98a4aa; padding:12px; }
+.asset-browse-filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; }
+.asset-browse-filters select, .asset-browse-filters button { min-width:0; max-width:100%; height:28px; padding:3px 7px; border:1px solid #465057; border-radius:3px; background:#202629; color:#d7dddf; font:12px/1.4 "Segoe UI",system-ui,sans-serif; }
+.asset-browse-filters select { flex:0 1 auto; text-overflow:ellipsis; }
+.selector-filters { padding:10px 18px 0; }
+.source-menu .asset-browse-filters { padding:6px 0; }
+.source-menu .asset-browse-filters select { flex:1 1 110px; }
+.review-workspace .source-menu:has(.asset-browse-filters) { grid-template-rows:30px 30px auto minmax(0,1fr); }
+.audio-browse { padding:8px 12px; }
+.audio-workspace { grid-template-rows:var(--application-bar-height) auto minmax(0,1fr); }
+.asset-browse-more { margin:6px 0; padding:5px 10px; font:inherit; }
+.editor-browse { margin:8px 0; }
+.editor-browse .asset-browse-filters select { width:100%; }
+.editor-pieces .catalog-empty { color:#98a4aa; }
+@media(max-width:1000px) {
+.review-workspace .add-view span { display:none; }
+.review-workspace .add-view { width:30px; flex:none; }
+}
+@media(max-width:600px) {
+.editor-browse .asset-browse-filters { flex-wrap:nowrap; overflow-x:auto; padding-bottom:3px; }
+.editor-browse .asset-browse-filters select { width:auto; max-width:220px; flex:none; }
+.asset-selector { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+.asset-selector>header { padding:10px; gap:8px; flex-wrap:wrap; }
+.asset-selector h2 { font-size:13px; flex:1; }
+.asset-selector input { order:3; width:100%; margin:0; }
+.selector-rows { padding:4px 10px 10px; }
+.selector-filters { padding:8px 10px 0; }
+.asset-browse-filters select { flex:1 1 110px; }
+.review-workspace .source-menu:has(.asset-browse-filters) { grid-template-rows:38px 38px auto minmax(0,1fr); }
+.asset-selector .shelf-row { grid-template-columns:65px minmax(0,1fr); gap:6px; padding:6px 0; }
+.asset-selector .shelf-row-heading h3 { font-size:11px; }
+.asset-selector .shelf-thumbnail { flex-basis:112px; }
+.asset-selector .thumbnail-picture { height:54px; }
+}

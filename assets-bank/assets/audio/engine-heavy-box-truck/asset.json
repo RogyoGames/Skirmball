@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "audio/engine-heavy-box-truck",
+  "name": "Dockson",
+  "kind": "audio",
+  "engine": {
+    "kind": "engine",
+    "preset": "Dockson",
+    "idleRpm": 600,
+    "rpmAnchors": [
+      600,
+      700,
+      800,
+      950,
+      1100,
+      1250,
+      1400,
+      1600,
+      1800,
+      2000,
+      2200,
+      2400,
+      2600
+    ],
+    "recording": {
+      "protocol": "assets-bank/shared/audio/engine-recording.json",
+      "script": "recording-hosts/dockson.mr",
+      "startPedal": 0.02,
+      "liftRpm": 1600,
+      "referencePcmSha256": "de2ef9599f9606f8b5145ca81a24f86217247c9692f119d40a6b283d2221d24e",
+      "reverseExhaustFor": [
+        "light-800",
+        "loaded-1600",
+        "loaded-2000",
+        "loaded-600",
+        "loaded-950"
+      ]
+    }
+  }
+}

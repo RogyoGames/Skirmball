@@ -1,0 +1,941 @@
+{
+  "schema": 1,
+  "id": "effects/ils-challenger-field",
+  "name": "Challenger · Effets de terrain",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "blast-0",
+      "image": "effects.draw.json.gz",
+      "element": "blast-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-1",
+      "image": "effects.draw.json.gz",
+      "element": "blast-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-2",
+      "image": "effects.draw.json.gz",
+      "element": "blast-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-3",
+      "image": "effects.draw.json.gz",
+      "element": "blast-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-4",
+      "image": "effects.draw.json.gz",
+      "element": "blast-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-5",
+      "image": "effects.draw.json.gz",
+      "element": "blast-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-6",
+      "image": "effects.draw.json.gz",
+      "element": "blast-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-7",
+      "image": "effects.draw.json.gz",
+      "element": "blast-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-8",
+      "image": "effects.draw.json.gz",
+      "element": "blast-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-9",
+      "image": "effects.draw.json.gz",
+      "element": "blast-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-10",
+      "image": "effects.draw.json.gz",
+      "element": "blast-10",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-11",
+      "image": "effects.draw.json.gz",
+      "element": "blast-11",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-12",
+      "image": "effects.draw.json.gz",
+      "element": "blast-12",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-13",
+      "image": "effects.draw.json.gz",
+      "element": "blast-13",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-14",
+      "image": "effects.draw.json.gz",
+      "element": "blast-14",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-15",
+      "image": "effects.draw.json.gz",
+      "element": "blast-15",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-16",
+      "image": "effects.draw.json.gz",
+      "element": "blast-16",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-17",
+      "image": "effects.draw.json.gz",
+      "element": "blast-17",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-18",
+      "image": "effects.draw.json.gz",
+      "element": "blast-18",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-19",
+      "image": "effects.draw.json.gz",
+      "element": "blast-19",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-20",
+      "image": "effects.draw.json.gz",
+      "element": "blast-20",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-21",
+      "image": "effects.draw.json.gz",
+      "element": "blast-21",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-22",
+      "image": "effects.draw.json.gz",
+      "element": "blast-22",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-23",
+      "image": "effects.draw.json.gz",
+      "element": "blast-23",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-24",
+      "image": "effects.draw.json.gz",
+      "element": "blast-24",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-25",
+      "image": "effects.draw.json.gz",
+      "element": "blast-25",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-26",
+      "image": "effects.draw.json.gz",
+      "element": "blast-26",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-27",
+      "image": "effects.draw.json.gz",
+      "element": "blast-27",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-28",
+      "image": "effects.draw.json.gz",
+      "element": "blast-28",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-29",
+      "image": "effects.draw.json.gz",
+      "element": "blast-29",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-30",
+      "image": "effects.draw.json.gz",
+      "element": "blast-30",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-31",
+      "image": "effects.draw.json.gz",
+      "element": "blast-31",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-32",
+      "image": "effects.draw.json.gz",
+      "element": "blast-32",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-33",
+      "image": "effects.draw.json.gz",
+      "element": "blast-33",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-34",
+      "image": "effects.draw.json.gz",
+      "element": "blast-34",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-35",
+      "image": "effects.draw.json.gz",
+      "element": "blast-35",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-36",
+      "image": "effects.draw.json.gz",
+      "element": "blast-36",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-37",
+      "image": "effects.draw.json.gz",
+      "element": "blast-37",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-38",
+      "image": "effects.draw.json.gz",
+      "element": "blast-38",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-39",
+      "image": "effects.draw.json.gz",
+      "element": "blast-39",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-40",
+      "image": "effects.draw.json.gz",
+      "element": "blast-40",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blast-41",
+      "image": "effects.draw.json.gz",
+      "element": "blast-41",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-0",
+      "image": "drawing.svg",
+      "element": "turret-base-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-0",
+      "image": "drawing.svg",
+      "element": "turret-head-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-1",
+      "image": "drawing.svg",
+      "element": "turret-base-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-1",
+      "image": "drawing.svg",
+      "element": "turret-head-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-2",
+      "image": "drawing.svg",
+      "element": "turret-base-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-2",
+      "image": "drawing.svg",
+      "element": "turret-head-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-3",
+      "image": "drawing.svg",
+      "element": "turret-base-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-3",
+      "image": "drawing.svg",
+      "element": "turret-head-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-4",
+      "image": "drawing.svg",
+      "element": "turret-base-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-4",
+      "image": "drawing.svg",
+      "element": "turret-head-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-5",
+      "image": "drawing.svg",
+      "element": "turret-base-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-5",
+      "image": "drawing.svg",
+      "element": "turret-head-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-6",
+      "image": "drawing.svg",
+      "element": "turret-base-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-6",
+      "image": "drawing.svg",
+      "element": "turret-head-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-7",
+      "image": "drawing.svg",
+      "element": "turret-base-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-7",
+      "image": "drawing.svg",
+      "element": "turret-head-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-8",
+      "image": "drawing.svg",
+      "element": "turret-base-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-8",
+      "image": "drawing.svg",
+      "element": "turret-head-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-9",
+      "image": "drawing.svg",
+      "element": "turret-base-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-9",
+      "image": "drawing.svg",
+      "element": "turret-head-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-10",
+      "image": "drawing.svg",
+      "element": "turret-base-10",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-10",
+      "image": "drawing.svg",
+      "element": "turret-head-10",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-11",
+      "image": "drawing.svg",
+      "element": "turret-base-11",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-11",
+      "image": "drawing.svg",
+      "element": "turret-head-11",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-12",
+      "image": "drawing.svg",
+      "element": "turret-base-12",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-12",
+      "image": "drawing.svg",
+      "element": "turret-head-12",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-13",
+      "image": "drawing.svg",
+      "element": "turret-base-13",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-13",
+      "image": "drawing.svg",
+      "element": "turret-head-13",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-14",
+      "image": "drawing.svg",
+      "element": "turret-base-14",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-14",
+      "image": "drawing.svg",
+      "element": "turret-head-14",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-base-15",
+      "image": "drawing.svg",
+      "element": "turret-base-15",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-head-15",
+      "image": "drawing.svg",
+      "element": "turret-head-15",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "drone-base-0",
+      "image": "drawing.svg",
+      "element": "drone-base-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "drone-head-0",
+      "image": "drawing.svg",
+      "element": "drone-head-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "blast",
+      "name": "blast",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "blast-0",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-1",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-2",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-3",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-4",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-5",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-6",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-7",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-8",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-9",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-10",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-11",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-12",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-13",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-14",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-15",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-16",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-17",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-18",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-19",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-20",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-21",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-22",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-23",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-24",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-25",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-26",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-27",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-28",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-29",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-30",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-31",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-32",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-33",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-34",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-35",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-36",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-37",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-38",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-39",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-40",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "blast-41",
+          "duration": 0.016666666666666666
+        }
+      ]
+    },
+    {
+      "id": "turret-open",
+      "name": "turret-open",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "turret-base-0",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-1",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-2",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-3",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-4",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-5",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-6",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-7",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-8",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-9",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-10",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-11",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-12",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-13",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-14",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "turret-base-15",
+          "duration": 0.03333333333333333
+        }
+      ]
+    }
+  ]
+}

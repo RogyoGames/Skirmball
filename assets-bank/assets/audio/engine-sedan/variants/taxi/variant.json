@@ -1,0 +1,33 @@
+{
+  "name": "Sedan · Taxi",
+  "engine": {
+    "preset": "Sedan_Taxi",
+    "rpmAnchors": [
+      750,
+      1000,
+      1250,
+      1500,
+      1800,
+      2150,
+      2500,
+      2900,
+      3300,
+      3700,
+      4200,
+      4700,
+      5200
+    ],
+    "recording": {
+      "protocol": "assets-bank/shared/audio/engine-recording.json",
+      "script": "engines/atg-video-1/07_audi_i5.mr",
+      "startPedal": 0.05,
+      "liftRpm": 2900,
+      "referencePcmSha256": "34d4ca560f9855d239eef0376629cf02f8e9821ca8e6f9bab02dd96010391719",
+      "reverseExhaustFor": [
+        "light-1250",
+        "light-3700",
+        "light-5200"
+      ]
+    }
+  }
+}

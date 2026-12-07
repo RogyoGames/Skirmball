@@ -1,0 +1,1 @@
+{"schema":1,"id":"characters/ils-diffuseur-fx-128-1","name":"ILS \u00b7 diffuseur fx 128 1","kind":"sprite","pixelsPerUnit":128,"frames":[{"id":"plasma-000","image":"poses.draw.json.gz","element":"plasma-000","rect":[5,5,94,94],"pivot":[0.5,0.5]}],"animations":[{"id":"plasma","name":"plasma","mode":"hold","steps":[{"frame":"plasma-000"}]}]}

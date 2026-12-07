@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "audio/community-feedback",
+  "name": "Community actions",
+  "kind": "audio",
+  "sounds": [
+    {
+      "id": "pistol",
+      "file": "pistol.wav"
+    },
+    {
+      "id": "rifle",
+      "file": "rifle.wav"
+    },
+    {
+      "id": "hit",
+      "file": "hit.wav"
+    },
+    {
+      "id": "down",
+      "file": "down.wav"
+    },
+    {
+      "id": "interaction",
+      "file": "interaction.wav"
+    },
+    {
+      "id": "delivery",
+      "file": "delivery.wav"
+    },
+    {
+      "id": "rescue",
+      "file": "rescue.wav"
+    },
+    {
+      "id": "door",
+      "file": "door.wav"
+    },
+    {
+      "id": "alarm",
+      "file": "alarm.wav"
+    },
+    {
+      "id": "victory",
+      "file": "victory.wav"
+    },
+    {
+      "id": "defeat",
+      "file": "defeat.wav"
+    }
+  ]
+}

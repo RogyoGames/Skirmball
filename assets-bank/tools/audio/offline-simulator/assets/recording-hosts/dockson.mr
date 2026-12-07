@@ -1,0 +1,7 @@
+import "engine_sim.mr"
+import "../engines/chevrolet/chev_truck_454.mr"
+public node main {
+    set_engine(chev_truck_454())
+    set_vehicle(vehicle())
+    set_transmission(transmission().add_gear(1.0))
+}

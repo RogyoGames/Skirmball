@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "id": "effects/robot-shot",
+  "name": "Robot muzzle flashes",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "fast-01",
+      "image": "flashes.svg",
+      "element": "fast-01",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "fast-02",
+      "image": "flashes.svg",
+      "element": "fast-02",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "fast-03",
+      "image": "flashes.svg",
+      "element": "fast-03",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "fast-04",
+      "image": "flashes.svg",
+      "element": "fast-04",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "fast-05",
+      "image": "flashes.svg",
+      "element": "fast-05",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "heavy-01",
+      "image": "flashes.svg",
+      "element": "heavy-01",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "heavy-02",
+      "image": "flashes.svg",
+      "element": "heavy-02",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "heavy-03",
+      "image": "flashes.svg",
+      "element": "heavy-03",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "heavy-04",
+      "image": "flashes.svg",
+      "element": "heavy-04",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    },
+    {
+      "id": "heavy-05",
+      "image": "flashes.svg",
+      "element": "heavy-05",
+      "pivot": [
+        0.5,
+        0.828125
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "fast",
+      "name": "Fast muzzle flash",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "fast-01",
+          "duration": 0.009
+        },
+        {
+          "frame": "fast-02",
+          "duration": 0.025
+        },
+        {
+          "frame": "fast-03",
+          "duration": 0.023
+        },
+        {
+          "frame": "fast-04",
+          "duration": 0.03
+        },
+        {
+          "frame": "fast-05",
+          "duration": 0.023
+        }
+      ]
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy muzzle flash",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "heavy-01",
+          "duration": 0.012
+        },
+        {
+          "frame": "heavy-02",
+          "duration": 0.029
+        },
+        {
+          "frame": "heavy-03",
+          "duration": 0.035
+        },
+        {
+          "frame": "heavy-04",
+          "duration": 0.038
+        },
+        {
+          "frame": "heavy-05",
+          "duration": 0.042
+        }
+      ]
+    }
+  ]
+}

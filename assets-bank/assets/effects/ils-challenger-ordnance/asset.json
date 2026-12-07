@@ -1,0 +1,1107 @@
+{
+  "schema": 1,
+  "id": "effects/ils-challenger-ordnance",
+  "name": "Challenger Â· Projectiles et impacts",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "rifle-0",
+      "image": "effects.draw.json.gz",
+      "element": "rifle-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "rifle-1",
+      "image": "effects.draw.json.gz",
+      "element": "rifle-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "rifle-2",
+      "image": "effects.draw.json.gz",
+      "element": "rifle-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "rifle-3",
+      "image": "effects.draw.json.gz",
+      "element": "rifle-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "rifle-4",
+      "image": "effects.draw.json.gz",
+      "element": "rifle-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "rifle-5",
+      "image": "effects.draw.json.gz",
+      "element": "rifle-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "rifle-6",
+      "image": "effects.draw.json.gz",
+      "element": "rifle-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "rifle-7",
+      "image": "effects.draw.json.gz",
+      "element": "rifle-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pistol-0",
+      "image": "effects.draw.json.gz",
+      "element": "pistol-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sniper-0",
+      "image": "effects.draw.json.gz",
+      "element": "sniper-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sniper-1",
+      "image": "effects.draw.json.gz",
+      "element": "sniper-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sniper-2",
+      "image": "effects.draw.json.gz",
+      "element": "sniper-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sniper-3",
+      "image": "effects.draw.json.gz",
+      "element": "sniper-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sniper-4",
+      "image": "effects.draw.json.gz",
+      "element": "sniper-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sniper-5",
+      "image": "effects.draw.json.gz",
+      "element": "sniper-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sniper-6",
+      "image": "effects.draw.json.gz",
+      "element": "sniper-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sniper-7",
+      "image": "effects.draw.json.gz",
+      "element": "sniper-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "turret-0",
+      "image": "effects.draw.json.gz",
+      "element": "turret-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "drone-0",
+      "image": "effects.draw.json.gz",
+      "element": "drone-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "reflection-0",
+      "image": "effects.draw.json.gz",
+      "element": "reflection-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-0",
+      "image": "effects.draw.json.gz",
+      "element": "normal-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-1",
+      "image": "effects.draw.json.gz",
+      "element": "normal-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-2",
+      "image": "effects.draw.json.gz",
+      "element": "normal-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-3",
+      "image": "effects.draw.json.gz",
+      "element": "normal-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-4",
+      "image": "effects.draw.json.gz",
+      "element": "normal-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-5",
+      "image": "effects.draw.json.gz",
+      "element": "normal-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-6",
+      "image": "effects.draw.json.gz",
+      "element": "normal-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-7",
+      "image": "effects.draw.json.gz",
+      "element": "normal-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-8",
+      "image": "effects.draw.json.gz",
+      "element": "normal-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "normal-9",
+      "image": "effects.draw.json.gz",
+      "element": "normal-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-0",
+      "image": "effects.draw.json.gz",
+      "element": "critical-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-1",
+      "image": "effects.draw.json.gz",
+      "element": "critical-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-2",
+      "image": "effects.draw.json.gz",
+      "element": "critical-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-3",
+      "image": "effects.draw.json.gz",
+      "element": "critical-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-4",
+      "image": "effects.draw.json.gz",
+      "element": "critical-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-5",
+      "image": "effects.draw.json.gz",
+      "element": "critical-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-6",
+      "image": "effects.draw.json.gz",
+      "element": "critical-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-7",
+      "image": "effects.draw.json.gz",
+      "element": "critical-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-8",
+      "image": "effects.draw.json.gz",
+      "element": "critical-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "critical-9",
+      "image": "effects.draw.json.gz",
+      "element": "critical-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-0",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-1",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-2",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-3",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-4",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-5",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-6",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-7",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-8",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blocked-9",
+      "image": "effects.draw.json.gz",
+      "element": "blocked-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "grenade",
+      "image": "drawing.svg",
+      "element": "grenade",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "deflector-tip",
+      "image": "drawing.svg",
+      "element": "deflector-tip",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "shield-plate",
+      "image": "drawing.svg",
+      "element": "shield-plate",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "hostile-red",
+      "image": "hostile-red.svg",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "hostile-violet",
+      "image": "hostile-violet.svg",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "muzzle-light",
+      "image": "muzzle-light.svg",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pressure-front",
+      "image": "pressure-front.svg",
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "id": "label-normal-0",
+      "image": "damage-labels.svg",
+      "element": "label-normal-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-0",
+      "image": "damage-labels.svg",
+      "element": "label-critical-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-0",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-1",
+      "image": "damage-labels.svg",
+      "element": "label-normal-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-1",
+      "image": "damage-labels.svg",
+      "element": "label-critical-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-1",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-2",
+      "image": "damage-labels.svg",
+      "element": "label-normal-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-2",
+      "image": "damage-labels.svg",
+      "element": "label-critical-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-2",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-3",
+      "image": "damage-labels.svg",
+      "element": "label-normal-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-3",
+      "image": "damage-labels.svg",
+      "element": "label-critical-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-3",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-4",
+      "image": "damage-labels.svg",
+      "element": "label-normal-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-4",
+      "image": "damage-labels.svg",
+      "element": "label-critical-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-4",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-5",
+      "image": "damage-labels.svg",
+      "element": "label-normal-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-5",
+      "image": "damage-labels.svg",
+      "element": "label-critical-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-5",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-6",
+      "image": "damage-labels.svg",
+      "element": "label-normal-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-6",
+      "image": "damage-labels.svg",
+      "element": "label-critical-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-6",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-7",
+      "image": "damage-labels.svg",
+      "element": "label-normal-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-7",
+      "image": "damage-labels.svg",
+      "element": "label-critical-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-7",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-8",
+      "image": "damage-labels.svg",
+      "element": "label-normal-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-8",
+      "image": "damage-labels.svg",
+      "element": "label-critical-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-8",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-normal-9",
+      "image": "damage-labels.svg",
+      "element": "label-normal-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-critical-9",
+      "image": "damage-labels.svg",
+      "element": "label-critical-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-blocked-9",
+      "image": "damage-labels.svg",
+      "element": "label-blocked-9",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-plate-small",
+      "image": "damage-labels.svg",
+      "element": "label-plate-small",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "label-plate-large",
+      "image": "damage-labels.svg",
+      "element": "label-plate-large",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "warm-port",
+      "image": "optics.svg",
+      "element": "warm-port",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "plasma-port",
+      "image": "optics.svg",
+      "element": "plasma-port",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "flight-shadow",
+      "image": "optics.svg",
+      "element": "flight-shadow",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "diffuser-field",
+      "image": "optics.svg",
+      "element": "diffuser-field",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "rifle",
+      "name": "rifle",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "rifle-0",
+          "duration": 0.014
+        },
+        {
+          "frame": "rifle-1",
+          "duration": 0.014
+        },
+        {
+          "frame": "rifle-2",
+          "duration": 0.014
+        },
+        {
+          "frame": "rifle-3",
+          "duration": 0.014
+        },
+        {
+          "frame": "rifle-4",
+          "duration": 0.014
+        },
+        {
+          "frame": "rifle-5",
+          "duration": 0.014
+        },
+        {
+          "frame": "rifle-6",
+          "duration": 0.014
+        },
+        {
+          "frame": "rifle-7",
+          "duration": 0.014
+        }
+      ]
+    },
+    {
+      "id": "pistol",
+      "name": "pistol",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "pistol-0",
+          "duration": 0.014
+        }
+      ]
+    },
+    {
+      "id": "sniper",
+      "name": "sniper",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "sniper-0",
+          "duration": 0.014
+        },
+        {
+          "frame": "sniper-1",
+          "duration": 0.014
+        },
+        {
+          "frame": "sniper-2",
+          "duration": 0.014
+        },
+        {
+          "frame": "sniper-3",
+          "duration": 0.014
+        },
+        {
+          "frame": "sniper-4",
+          "duration": 0.014
+        },
+        {
+          "frame": "sniper-5",
+          "duration": 0.014
+        },
+        {
+          "frame": "sniper-6",
+          "duration": 0.014
+        },
+        {
+          "frame": "sniper-7",
+          "duration": 0.014
+        }
+      ]
+    },
+    {
+      "id": "turret",
+      "name": "turret",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "turret-0",
+          "duration": 0.014
+        }
+      ]
+    },
+    {
+      "id": "drone",
+      "name": "drone",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "drone-0",
+          "duration": 0.014
+        }
+      ]
+    },
+    {
+      "id": "reflection",
+      "name": "reflection",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "reflection-0",
+          "duration": 0.014
+        }
+      ]
+    },
+    {
+      "id": "normal",
+      "name": "normal",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "normal-0",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-1",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-2",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-3",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-4",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-5",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-6",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-7",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-8",
+          "duration": 0.016
+        },
+        {
+          "frame": "normal-9",
+          "duration": 0.016
+        }
+      ]
+    },
+    {
+      "id": "critical",
+      "name": "critical",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "critical-0",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-1",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-2",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-3",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-4",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-5",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-6",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-7",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-8",
+          "duration": 0.018
+        },
+        {
+          "frame": "critical-9",
+          "duration": 0.018
+        }
+      ]
+    },
+    {
+      "id": "blocked",
+      "name": "blocked",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "blocked-0",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-1",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-2",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-3",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-4",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-5",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-6",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-7",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-8",
+          "duration": 0.014000000000000002
+        },
+        {
+          "frame": "blocked-9",
+          "duration": 0.014000000000000002
+        }
+      ]
+    }
+  ]
+}

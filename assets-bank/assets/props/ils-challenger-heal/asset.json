@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "props/ils-challenger-heal",
+  "name": "Kit de soin continu",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "top",
+      "image": "drawing.svg",
+      "element": "top",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "action-1",
+      "image": "drawing.svg",
+      "element": "action-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "action-2",
+      "image": "drawing.svg",
+      "element": "action-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "action-3",
+      "image": "drawing.svg",
+      "element": "action-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "action-4",
+      "image": "drawing.svg",
+      "element": "action-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "action-5",
+      "image": "drawing.svg",
+      "element": "action-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "action-6",
+      "image": "drawing.svg",
+      "element": "action-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "action-7",
+      "image": "drawing.svg",
+      "element": "action-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "action-8",
+      "image": "drawing.svg",
+      "element": "action-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "mechanism",
+      "name": "mechanism",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "top",
+          "duration": 0.035
+        },
+        {
+          "frame": "action-1",
+          "duration": 0.035
+        },
+        {
+          "frame": "action-2",
+          "duration": 0.035
+        },
+        {
+          "frame": "action-3",
+          "duration": 0.035
+        },
+        {
+          "frame": "action-4",
+          "duration": 0.035
+        },
+        {
+          "frame": "action-5",
+          "duration": 0.035
+        },
+        {
+          "frame": "action-6",
+          "duration": 0.035
+        },
+        {
+          "frame": "action-7",
+          "duration": 0.035
+        },
+        {
+          "frame": "action-8",
+          "duration": 0.035
+        }
+      ]
+    }
+  ],
+  "attachment": {
+    "type": "weapon-one-hand",
+    "frame": "top",
+    "points": {
+      "muzzle": [
+        0.5,
+        0.42045454545454547
+      ]
+    }
+  }
+}

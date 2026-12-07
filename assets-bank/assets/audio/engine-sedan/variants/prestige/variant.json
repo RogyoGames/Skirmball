@@ -1,0 +1,38 @@
+{
+  "name": "Sedan · Prestige",
+  "engine": {
+    "preset": "Sedan_Prestige",
+    "rpmAnchors": [
+      700,
+      1000,
+      1300,
+      1600,
+      1950,
+      2300,
+      2700,
+      3100,
+      3550,
+      4000,
+      4500,
+      5000,
+      5600
+    ],
+    "recording": {
+      "protocol": "assets-bank/shared/audio/engine-recording.json",
+      "script": "engines/atg-video-2/07_gm_ls.mr",
+      "startPedal": 0,
+      "liftRpm": 3100,
+      "referencePcmSha256": "f23caf6154c93261e1a3e8a77798596687b1291942331d0b0191339432737fc0",
+      "reverseExhaustFor": [
+        "light-1950",
+        "light-2300",
+        "light-5600",
+        "light-700",
+        "loaded-4000",
+        "loaded-5000",
+        "overrun-2700",
+        "start"
+      ]
+    }
+  }
+}

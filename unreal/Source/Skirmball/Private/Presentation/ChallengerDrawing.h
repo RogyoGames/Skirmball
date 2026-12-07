@@ -1,0 +1,35 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Async/Future.h"
+
+class UTexture2D;
+
+// One renderer per viewport. The match referee never constructs a drawing worker.
+class FChallengerDrawing
+{
+public:
+    FChallengerDrawing();
+    ~FChallengerDrawing();
+    bool Draw(int Seat, const float (&Channels)[32], UTexture2D& Target, FVector2D& BallSocket);
+    static constexpr int Side = 212;
+    static constexpr float PixelsPerMeter = 64.f;
+
+private:
+    struct FUpload;
+    struct FInstance
+    {
+        void* Worker = nullptr;
+        bool bHasFrame = false;
+        bool bLoadingStarted = false;
+        TFuture<void*> Loading;
+        TSharedPtr<FUpload, ESPMode::ThreadSafe> Uploads[3];
+    };
+    void* Library = nullptr;
+    void* Skia = nullptr;
+    void* (*Create)(const char*, int, float) = nullptr;
+    int (*Exchange)(void*, const float*, const float*, float, float*, const void**) = nullptr;
+    void (*Destroy)(void*) = nullptr;
+    TArray<uint8> Program;
+    FInstance Instances[8];
+};

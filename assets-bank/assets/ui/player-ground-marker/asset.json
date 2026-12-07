@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "ui/player-ground-marker",
+  "name": "Player ground disc",
+  "kind": "sprite",
+  "pixelsPerUnit": 133.33333333333334,
+  "frames": [
+    { "id": "disc", "image": "disc.svg", "pivot": [0.5, 0.5] }
+  ]
+}

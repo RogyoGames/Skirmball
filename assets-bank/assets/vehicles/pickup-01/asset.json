@@ -1,0 +1,1539 @@
+{
+  "schema": 1,
+  "id": "vehicles/pickup-01",
+  "name": "Pickup 01",
+  "kind": "sprite",
+  "pixelsPerUnit": 160,
+  "palette": {
+    "body": "#E2A664",
+    "body-outline": "#9B6835",
+    "roof": "#35352A",
+    "glass": "#82B1AE",
+    "glass-outline": "#3D605F",
+    "bed": "#B2B2A8",
+    "bed-rim": "#7C7C6B",
+    "interior": "#1E1E1E",
+    "tires": "#353A36"
+  },
+  "frames": [
+    {
+      "id": "closed",
+      "image": "drawings.svg",
+      "element": "closed",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "bed-open",
+      "image": "drawings.svg",
+      "element": "bed-open",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-open",
+      "image": "drawings.svg",
+      "element": "doors-open",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "all-open",
+      "image": "drawings.svg",
+      "element": "all-open",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-open",
+      "image": "drawings.svg",
+      "element": "left-door-open",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-open",
+      "image": "drawings.svg",
+      "element": "right-door-open",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-01",
+      "image": "drawings.svg",
+      "element": "doors-01",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-02",
+      "image": "drawings.svg",
+      "element": "doors-02",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-03",
+      "image": "drawings.svg",
+      "element": "doors-03",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-04",
+      "image": "drawings.svg",
+      "element": "doors-04",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-05",
+      "image": "drawings.svg",
+      "element": "doors-05",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-06",
+      "image": "drawings.svg",
+      "element": "doors-06",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-07",
+      "image": "drawings.svg",
+      "element": "doors-07",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-08",
+      "image": "drawings.svg",
+      "element": "doors-08",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-09",
+      "image": "drawings.svg",
+      "element": "doors-09",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "doors-10",
+      "image": "drawings.svg",
+      "element": "doors-10",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-01",
+      "image": "drawings.svg",
+      "element": "left-door-01",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-02",
+      "image": "drawings.svg",
+      "element": "left-door-02",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-03",
+      "image": "drawings.svg",
+      "element": "left-door-03",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-04",
+      "image": "drawings.svg",
+      "element": "left-door-04",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-05",
+      "image": "drawings.svg",
+      "element": "left-door-05",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-06",
+      "image": "drawings.svg",
+      "element": "left-door-06",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-07",
+      "image": "drawings.svg",
+      "element": "left-door-07",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-08",
+      "image": "drawings.svg",
+      "element": "left-door-08",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-09",
+      "image": "drawings.svg",
+      "element": "left-door-09",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "left-door-10",
+      "image": "drawings.svg",
+      "element": "left-door-10",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-01",
+      "image": "drawings.svg",
+      "element": "right-door-01",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-02",
+      "image": "drawings.svg",
+      "element": "right-door-02",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-03",
+      "image": "drawings.svg",
+      "element": "right-door-03",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-04",
+      "image": "drawings.svg",
+      "element": "right-door-04",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-05",
+      "image": "drawings.svg",
+      "element": "right-door-05",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-06",
+      "image": "drawings.svg",
+      "element": "right-door-06",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-07",
+      "image": "drawings.svg",
+      "element": "right-door-07",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-08",
+      "image": "drawings.svg",
+      "element": "right-door-08",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-09",
+      "image": "drawings.svg",
+      "element": "right-door-09",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "right-door-10",
+      "image": "drawings.svg",
+      "element": "right-door-10",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-00",
+      "image": "drawings.svg",
+      "element": "steer-00",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-01",
+      "image": "drawings.svg",
+      "element": "steer-01",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-02",
+      "image": "drawings.svg",
+      "element": "steer-02",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-03",
+      "image": "drawings.svg",
+      "element": "steer-03",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-04",
+      "image": "drawings.svg",
+      "element": "steer-04",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-05",
+      "image": "drawings.svg",
+      "element": "steer-05",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-06",
+      "image": "drawings.svg",
+      "element": "steer-06",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-07",
+      "image": "drawings.svg",
+      "element": "steer-07",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-08",
+      "image": "drawings.svg",
+      "element": "steer-08",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-09",
+      "image": "drawings.svg",
+      "element": "steer-09",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-10",
+      "image": "drawings.svg",
+      "element": "steer-10",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-11",
+      "image": "drawings.svg",
+      "element": "steer-11",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-13",
+      "image": "drawings.svg",
+      "element": "steer-13",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-14",
+      "image": "drawings.svg",
+      "element": "steer-14",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-15",
+      "image": "drawings.svg",
+      "element": "steer-15",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-16",
+      "image": "drawings.svg",
+      "element": "steer-16",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-17",
+      "image": "drawings.svg",
+      "element": "steer-17",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-18",
+      "image": "drawings.svg",
+      "element": "steer-18",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-19",
+      "image": "drawings.svg",
+      "element": "steer-19",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-20",
+      "image": "drawings.svg",
+      "element": "steer-20",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-21",
+      "image": "drawings.svg",
+      "element": "steer-21",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-22",
+      "image": "drawings.svg",
+      "element": "steer-22",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-23",
+      "image": "drawings.svg",
+      "element": "steer-23",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "steer-24",
+      "image": "drawings.svg",
+      "element": "steer-24",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-wheel-front-0",
+      "image": "drawings.svg",
+      "element": "runtime-wheel-front-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-wheel-front-1",
+      "image": "drawings.svg",
+      "element": "runtime-wheel-front-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-fixed-2",
+      "image": "drawings.svg",
+      "element": "runtime-fixed-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-part-right-door",
+      "image": "drawings.svg",
+      "element": "runtime-part-right-door",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-fixed-4",
+      "image": "drawings.svg",
+      "element": "runtime-fixed-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-part-left-door",
+      "image": "drawings.svg",
+      "element": "runtime-part-left-door",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-part-tailgate",
+      "image": "drawings.svg",
+      "element": "runtime-part-tailgate",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lamp-front",
+      "image": "drawings.svg",
+      "element": "lamp-front",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lamp-brake",
+      "image": "drawings.svg",
+      "element": "lamp-brake",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lamp-reverse",
+      "image": "drawings.svg",
+      "element": "lamp-reverse",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-rear-wheels",
+      "image": "drawings.svg",
+      "element": "runtime-rear-wheels",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "runtime-body-lights",
+      "image": "drawings.svg",
+      "element": "runtime-body-lights",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lamp-halo",
+      "image": "drawings.svg",
+      "element": "lamp-halo",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "pose-closed",
+      "name": "Fermé",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "closed"
+        }
+      ]
+    },
+    {
+      "id": "pose-bed-open",
+      "name": "Hayon ouvert",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "bed-open"
+        }
+      ]
+    },
+    {
+      "id": "pose-doors-open",
+      "name": "Portières ouvertes",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "doors-open"
+        }
+      ]
+    },
+    {
+      "id": "pose-all-open",
+      "name": "Portières et hayon ouverts",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "all-open"
+        }
+      ]
+    },
+    {
+      "id": "pose-left-door-open",
+      "name": "Portière gauche ouverte",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "left-door-open"
+        }
+      ]
+    },
+    {
+      "id": "pose-right-door-open",
+      "name": "Portière droite ouverte",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "right-door-open"
+        }
+      ]
+    },
+    {
+      "id": "open-doors",
+      "name": "Ouvrir les portières",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "closed",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-open",
+          "duration": 0.041666666666666664
+        }
+      ]
+    },
+    {
+      "id": "close-doors",
+      "name": "Fermer les portières",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "doors-open",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "doors-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "closed",
+          "duration": 0.041666666666666664
+        }
+      ]
+    },
+    {
+      "id": "open-left-door",
+      "name": "Ouvrir la portière gauche",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "closed",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-open",
+          "duration": 0.041666666666666664
+        }
+      ]
+    },
+    {
+      "id": "close-left-door",
+      "name": "Fermer la portière gauche",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "left-door-open",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "left-door-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "closed",
+          "duration": 0.041666666666666664
+        }
+      ]
+    },
+    {
+      "id": "open-right-door",
+      "name": "Ouvrir la portière droite",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "closed",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-open",
+          "duration": 0.041666666666666664
+        }
+      ]
+    },
+    {
+      "id": "close-right-door",
+      "name": "Fermer la portière droite",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "right-door-open",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "right-door-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "closed",
+          "duration": 0.041666666666666664
+        }
+      ]
+    },
+    {
+      "id": "pose-left",
+      "name": "Braquage gauche",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "steer-00"
+        }
+      ]
+    },
+    {
+      "id": "pose-right",
+      "name": "Braquage droite",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "steer-24"
+        }
+      ]
+    },
+    {
+      "id": "steering",
+      "name": "Braquage des roues avant",
+      "mode": "loop",
+      "steps": [
+        {
+          "frame": "closed",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-13",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-14",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-15",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-16",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-17",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-18",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-19",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-20",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-21",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-22",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-23",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-24",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-23",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-22",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-21",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-20",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-19",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-18",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-17",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-16",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-15",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-14",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-13",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "closed",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-11",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-00",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "steer-11",
+          "duration": 0.041666666666666664
+        }
+      ]
+    }
+  ],
+  "assembly": {
+    "parts": [
+      {
+        "id": "wheel-rear",
+        "frame": "runtime-rear-wheels",
+        "order": 0
+      },
+      {
+        "id": "wheel-front-0",
+        "frame": "runtime-wheel-front-0",
+        "order": 1
+      },
+      {
+        "id": "wheel-front-1",
+        "frame": "runtime-wheel-front-1",
+        "order": 2
+      },
+      {
+        "id": "body-lights",
+        "frame": "runtime-body-lights",
+        "order": 5
+      },
+      {
+        "id": "fixed-2",
+        "frame": "runtime-fixed-2",
+        "order": 7
+      },
+      {
+        "id": "part-right-door",
+        "frame": "runtime-part-right-door",
+        "order": 8
+      },
+      {
+        "id": "fixed-4",
+        "frame": "runtime-fixed-4",
+        "order": 9
+      },
+      {
+        "id": "part-left-door",
+        "frame": "runtime-part-left-door",
+        "order": 10
+      },
+      {
+        "id": "part-tailgate",
+        "frame": "runtime-part-tailgate",
+        "order": 11
+      }
+    ],
+    "channels": [
+      {
+        "id": "door-left",
+        "part": "part-left-door",
+        "kind": "rotation",
+        "pivot": [
+          0.301004104625,
+          0.290669256
+        ],
+        "minimum": 0,
+        "maximum": 66.088086,
+        "rest": 0,
+        "seconds": 0.32
+      },
+      {
+        "id": "door-right",
+        "part": "part-right-door",
+        "kind": "rotation",
+        "pivot": [
+          0.698996048,
+          0.290669256
+        ],
+        "minimum": -66.088086,
+        "maximum": 0,
+        "rest": 0,
+        "seconds": 0.32
+      },
+      {
+        "id": "steering-left",
+        "part": "wheel-front-0",
+        "kind": "rotation",
+        "pivot": [
+          0.3075,
+          0.290669256
+        ],
+        "minimum": -28,
+        "maximum": 28,
+        "rest": 0,
+        "seconds": 0.18
+      },
+      {
+        "id": "steering-right",
+        "part": "wheel-front-1",
+        "kind": "rotation",
+        "pivot": [
+          0.6925,
+          0.290669256
+        ],
+        "minimum": -28,
+        "maximum": 28,
+        "rest": 0,
+        "seconds": 0.18
+      },
+      {
+        "id": "tailgate",
+        "part": "part-tailgate",
+        "kind": "visibility",
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "minimum": 0,
+        "maximum": 1,
+        "rest": 0,
+        "seconds": 0
+      }
+    ],
+    "points": [
+      {
+        "id": "driver",
+        "position": [
+          0.42,
+          0.42
+        ]
+      },
+      {
+        "id": "passenger",
+        "position": [
+          0.58,
+          0.42
+        ]
+      },
+      {
+        "id": "rear-left",
+        "position": [
+          0.39,
+          0.68
+        ]
+      },
+      {
+        "id": "rear-right",
+        "position": [
+          0.61,
+          0.68
+        ]
+      },
+      {
+        "id": "front-axle",
+        "position": [
+          0.5,
+          0.29066925
+        ]
+      },
+      {
+        "id": "rear-axle",
+        "position": [
+          0.5,
+          0.67816925
+        ]
+      },
+      {
+        "id": "headlight-left",
+        "position": [
+          0.385577088,
+          0.126625
+        ]
+      },
+      {
+        "id": "headlight-right",
+        "position": [
+          0.614422912,
+          0.126625
+        ]
+      },
+      {
+        "id": "brake-left",
+        "position": [
+          0.38261795,
+          0.8473125
+        ]
+      },
+      {
+        "id": "brake-right",
+        "position": [
+          0.61738205,
+          0.8473125
+        ]
+      },
+      {
+        "id": "reverse-left",
+        "position": [
+          0.420967488,
+          0.8473125
+        ]
+      },
+      {
+        "id": "reverse-right",
+        "position": [
+          0.579032512,
+          0.8473125
+        ]
+      },
+      {
+        "id": "exhaust",
+        "position": [
+          0.68,
+          0.84
+        ]
+      },
+      {
+        "id": "tire-rear-left",
+        "position": [
+          0.3075,
+          0.67816925
+        ]
+      },
+      {
+        "id": "tire-rear-right",
+        "position": [
+          0.6925,
+          0.67816925
+        ]
+      },
+      {
+        "id": "player-ground-0",
+        "position": [
+          0.39,
+          0.42
+        ]
+      },
+      {
+        "id": "player-ground-1",
+        "position": [
+          0.61,
+          0.42
+        ]
+      },
+      {
+        "id": "player-ground-2",
+        "position": [
+          0.39,
+          0.68
+        ]
+      },
+      {
+        "id": "player-ground-3",
+        "position": [
+          0.61,
+          0.68
+        ]
+      }
+    ]
+  }
+}

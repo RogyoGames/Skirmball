@@ -1,0 +1,1 @@
+{"schema":1,"id":"props/injector-01","name":"Injecteur rechargeable","kind":"sprite","pixelsPerUnit":133.33333333333334,"attachment":{"type":"weapon-one-hand","frame":"top","points":{}},"frames":[{"id":"top","image":"top.svg","pivot":[0.5,0.5]}]}

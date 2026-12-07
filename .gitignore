@@ -1,0 +1,16 @@
+/tmp/
+/local/
+/builds/
+/unreal/Binaries/
+/unreal/Intermediate/
+/unreal/Saved/
+/unreal/DerivedDataCache/
+/unreal/.vs/
+*.sln
+*.suo
+*.py[cod]
+__pycache__/
+node_modules/
+.env
+.env.*
+/unreal/Build/*/FileOpenOrder/

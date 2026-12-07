@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="858" height="380" viewBox="0 0 858 380">
+  <title>Shutout service scrubber, four replaceable cloth pads</title>
+  <desc>The neutral machine faces north. A single low shoe covers the inner fabric and four short swing arms. The working radius of each cloth pad is 38.5 drawing units.</desc>
+  <defs>
+    <g id="runner-art">
+      <path d="M-42-34Q-47-34-48-28L-49 14Q-49 23-45 27L-39 31Q-35 33-35 27V-29Q-35-34-39-34Z" fill="#809797" stroke="#30474E" stroke-width="4.3" stroke-linejoin="round"/>
+    </g>
+    <g id="shell-art" stroke-linejoin="round" stroke-linecap="round">
+      <!-- A single pressed shoe cradles the four pads. Its broad front lip is square
+           to the heading and its rounded rear follows the reservoir. -->
+      <path id="shoe-outline" d="M-43-63Q-62-63-66-47Q-69-37-68-22L-65 25Q-64 44-50 52Q-33 62 0 62Q33 62 50 52Q64 44 65 25L68-22Q69-37 66-47Q62-63 43-63Z" fill="#435C60" stroke="#30464C" stroke-width="4.3"/>
+      <path d="M-44-59Q-59-59-62-46Q-65-36-64-23L-61 25Q-60 39-48 46Q-30 55 0 55Q30 55 48 46Q60 39 61 25L64-23Q65-36 62-46Q59-59 44-59Z" fill="#697F7F"/>
+      <path d="M-49-54Q-45-57-37-57H37Q45-57 49-54" fill="none" stroke="#9DADA6" stroke-width="4.8"/>
+      <path d="M-19 27V38Q-19 44-13 44H15Q21 44 21 38V28" fill="none" stroke="#293D43" stroke-width="9"/>
+      <path d="M-40-26Q-28-39-9-39H8Q29-39 40-28Q48-20 49-6V17Q49 29 38 35Q27 40 14 40H-18Q-34 40-43 32Q-49 27-49 17V-9Q-49-19-40-26Z" fill="#354E56" stroke="#263B42" stroke-width="5.6"/>
+      <path d="M-36-23Q-32-33-19-34H19Q32-33 36-24L38 19Q37 27 30 30Q17 35 0 35Q-18 35-30 30Q-37 26-38 19Z" fill="#526D74"/>
+      <path d="M-23-18H23M-23-7H23" fill="none" stroke="#344F59" stroke-width="5.4"/>
+      <use href="#runner-art"/><use href="#runner-art" transform="scale(-1 1)"/>
+      <rect x="4" y="12" width="23" height="12" rx="4" fill="#2D464E"/>
+      <path d="M9 19H19" fill="none" stroke="#89B5B0" stroke-width="4.3"/>
+    </g>
+    <!-- A flattened sewn edge and three compressed gathers make a soft removable bonnet. -->
+    <g id="brush-art" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-1-38Q9-39 16-35Q20-32 24-30Q32-24 35-16Q39-10 38-3Q37 2 38 6Q38 14 33 21Q29 28 22 31Q18 32 14 36Q5 40-3 38Q-9 36-14 36Q-24 34-29 26Q-30 22-34 18Q-39 10-38 2Q-36-3-38-8Q-37-17-31-23Q-26-30-19-33Q-14-33-10-36Q-6-38-1-38Z" fill="#A8A594"/>
+      <path d="M-1-38Q9-39 16-35Q20-32 24-30Q32-24 35-16Q38-9 36-4Q33 0 32 5Q32 9 35 12Q34 17 30 21Q26 26 19 28Q13 30 11 34Q4 37-3 35Q-9 32-16 32Q-23 31-26 24Q-27 17-32 15Q-36 11-35 3Q-32-3-35-10Q-35-16-29-21Q-24-27-16-28Q-12-28-9-33Q-7-37-1-38Z" fill="#DCD7C1"/>
+      <path d="M-31-21Q-24-30-15-31Q-10-32-7-35Q-8-29-13-26Q-19-24-21-20Q-22-17-26-17Q-24-21-21-23Q-26-23-31-19Z" fill="#BCB9A5"/>
+      <path d="M14 30Q18 25 26 23Q22 28 18 29Q15 30 13 34Z" fill="#BAB6A3"/>
+    </g>
+    <!-- A pressed dogleg with two bushings. Its inboard pivot is at (0,0);
+         the cloth axle sits at (19.85,0). The return is rounded over the cloth. -->
+    <g id="arm-art" stroke-linejoin="round" stroke-linecap="round">
+      <!-- The short keeper lies flat against the bonnet and slips under the shoe. -->
+      <path d="M17 0Q20-3 23 0L37 19Q41 24 37 27L34 29Q32 30 29 26L16 8Q13 3 17 0Z" fill="#A5A594" stroke="#66736E" stroke-width="2.8"/>
+      <path d="M-4 3Q-7-2-2-5Q2-7 6-1L12 8Q14 11 15 7L15 0Q15-6 21-6Q26-5 26 1L25 12Q24 19 18 20Q12 22 7 15Z" fill="#728889" stroke="#344B52" stroke-width="4"/>
+    </g>
+    <g id="socket-art">
+      <circle r="13.4" fill="#2D4147"/>
+      <circle r="10.3" fill="#B5AE8F"/>
+    </g>
+    <g id="rotor-art">
+      <circle r="8.7" fill="#DF9438"/>
+      <path d="M-7.5-4.3Q-10 0-7.5 4.3L-2 2.4V-2.4ZM7.5-4.3Q10 0 7.5 4.3L2 2.4V-2.4Z" fill="#FFF2B3"/>
+    </g>
+  </defs>
+  <g transform="translate(184 181) scale(2.15)">
+    <use href="#brush-art" transform="translate(-41 -39.5) rotate(22)"/>
+    <use href="#brush-art" transform="translate(41 -39.5) rotate(125)"/>
+    <use href="#brush-art" transform="translate(-41 39.5) rotate(78)"/>
+    <use href="#brush-art" transform="translate(41 39.5) rotate(209)"/>
+    <use href="#arm-art" transform="translate(-28 -24.5) rotate(-130.9144) scale(1 -1)"/>
+    <use href="#arm-art" transform="translate(28 -24.5) rotate(-49.0856) scale(1 1)"/>
+    <use href="#arm-art" transform="translate(-28 24.5) rotate(130.9144) scale(1 1)"/>
+    <use href="#arm-art" transform="translate(28 24.5) rotate(49.0856) scale(1 -1)"/>
+    <use href="#shell-art"/>
+    <use href="#socket-art" transform="translate(-14 14)"/>
+    <use href="#rotor-art" transform="translate(-14 14) rotate(25)"/>
+  </g>
+  <svg id="shell" x="378" y="12" width="292" height="270" viewBox="-73 -67.5 146 135"><use href="#shell-art"/></svg>
+  <svg id="brush" x="682" y="18" width="168" height="168" viewBox="-42 -42 84 84"><use href="#brush-art"/></svg>
+  <svg id="arm" x="425" y="286" width="104" height="86" viewBox="-9 -10 52 43"><use href="#arm-art"/></svg>
+  <svg id="socket" x="642" y="243" width="60" height="60" viewBox="-15 -15 30 30"><use href="#socket-art"/></svg>
+  <svg id="rotor" x="744" y="250" width="40" height="40" viewBox="-10 -10 20 20"><use href="#rotor-art"/></svg>
+</svg>

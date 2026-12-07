@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="768" viewBox="0 0 1920 768">
+  <defs>
+    <radialGradient id="fast-gas" cx=".5" cy=".53" r=".59" fx=".5" fy=".72">
+      <stop offset="0" stop-color="#FFF1D6" stop-opacity="1" />
+      <stop offset=".34" stop-color="#FFCE88" stop-opacity="0.99" />
+      <stop offset=".57" stop-color="#F89C53" stop-opacity="0.91" />
+      <stop offset=".78" stop-color="#D97641" stop-opacity="0.76" />
+      <stop offset=".95" stop-color="#98593E" stop-opacity="0.34" />
+      <stop offset="1" stop-color="#745448" stop-opacity="0.12" />
+    </radialGradient>
+    <radialGradient id="fast-hot" cx=".5" cy=".53" r=".59" fx=".5" fy=".72">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset=".42" stop-color="#FFF7DA" stop-opacity="1" />
+      <stop offset=".69" stop-color="#FFDEA1" stop-opacity="0.98" />
+      <stop offset=".87" stop-color="#FFB267" stop-opacity="0.85" />
+      <stop offset="1" stop-color="#F2944E" stop-opacity="0.44" />
+    </radialGradient>
+    <linearGradient id="fast-white" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset=".55" stop-color="#FFFCEF" stop-opacity="1" />
+      <stop offset="1" stop-color="#FFF0C8" stop-opacity="0.52" />
+    </linearGradient>
+    <radialGradient id="heavy-gas" cx=".5" cy=".53" r=".59" fx=".5" fy=".72">
+      <stop offset="0" stop-color="#FFF1D6" stop-opacity="1" />
+      <stop offset=".34" stop-color="#FFCE88" stop-opacity="0.99" />
+      <stop offset=".57" stop-color="#F89C53" stop-opacity="0.91" />
+      <stop offset=".78" stop-color="#D97641" stop-opacity="0.76" />
+      <stop offset=".95" stop-color="#98593E" stop-opacity="0.34" />
+      <stop offset="1" stop-color="#745448" stop-opacity="0.12" />
+    </radialGradient>
+    <radialGradient id="heavy-hot" cx=".5" cy=".53" r=".59" fx=".5" fy=".72">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset=".42" stop-color="#FFF7DA" stop-opacity="1" />
+      <stop offset=".69" stop-color="#FFDEA1" stop-opacity="0.98" />
+      <stop offset=".87" stop-color="#FFB267" stop-opacity="0.85" />
+      <stop offset="1" stop-color="#F2944E" stop-opacity="0.44" />
+    </radialGradient>
+    <linearGradient id="heavy-white" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset=".55" stop-color="#FFFCEF" stop-opacity="1" />
+      <stop offset="1" stop-color="#FFF0C8" stop-opacity="0.52" />
+    </linearGradient>
+  </defs>
+  <svg id="fast-01" x="0" y="0" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)">
+        <path fill="url(#fast-gas)" d="M0 1H8Q13 -11 23 -19L35 -29L29 -30Q31 -42 24 -53L15 -46Q12 -58 0 -74Q-12 -58 -15 -46L-24 -53Q-31 -42 -29 -30L-35 -29L-23 -19Q-13 -11 -8 1H-0Z" />
+        <path fill="url(#fast-hot)" d="M0 1H6Q11 -8 19 -16L23 -25L17 -23V-37Q11 -35 7 -31Q8 -41 0 -54Q-8 -41 -7 -31Q-11 -35 -17 -37V-23L-23 -25L-19 -16Q-11 -8 -6 1H-0Z" />
+        <path fill="url(#fast-white)" d="M0 0H4Q7 -11 12 -17H8Q7 -28 0 -37Q-7 -28 -8 -17H-12Q-7 -11 -4 0H-0Z" />
+      </g>
+    </g>
+  </svg>
+  <svg id="fast-02" x="384" y="0" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)">
+        <path fill="url(#fast-gas)" d="M0 1H8C16 -12 32 -26 43 -48L49 -70L31 -57C44 -80 41 -101 35 -117L30 -114L23 -136Q14 -149 5 -155L0 -167L-5 -155Q-14 -149 -23 -136L-30 -114L-35 -117C-41 -101 -44 -80 -31 -57L-49 -70L-43 -48C-32 -26 -16 -12 -8 1H-0Z" />
+        <path fill="url(#fast-hot)" d="M0 1H6C13 -12 26 -26 32 -47V-62L27 -55C30 -80 20 -95 13 -106L12 -119L5 -122L0 -145L-5 -122L-12 -119L-13 -106C-20 -95 -30 -80 -27 -55L-32 -62V-47C-26 -26 -13 -12 -6 1H-0Z" />
+        <path fill="url(#fast-white)" d="M0 0H5C9 -11 19 -23 20 -38Q21 -53 13 -66L10 -61Q9 -84 0 -99Q-9 -84 -10 -61L-13 -66Q-21 -53 -20 -38C-19 -23 -9 -11 -5 0H-0Z" />
+      </g>
+    </g>
+  </svg>
+  <svg id="fast-03" x="768" y="0" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)">
+        <path fill="url(#fast-gas)" d="M0 -3 5 -4Q13 -21 29 -35L35 -57L26 -50C34 -71 28 -90 23 -101L14 -93Q11 -114 0 -136Q-11 -114 -14 -93L-23 -101C-28 -90 -34 -71 -26 -50L-35 -57L-29 -35Q-13 -21 -5 -4L-0 -3Z" />
+        <path fill="url(#fast-hot)" d="M0 -4 3 -5Q9 -20 20 -35L23 -47L15 -41Q19 -60 14 -73L8 -66Q8 -85 0 -108Q-8 -85 -8 -66L-14 -73Q-19 -60 -15 -41L-23 -47L-20 -35Q-9 -20 -3 -5L-0 -4Z" />
+        <path fill="url(#fast-white)" d="M0 -5 2 -7Q7 -21 12 -33L7 -30Q6 -45 0 -64Q-6 -45 -7 -30L-12 -33Q-7 -21 -2 -7L-0 -5Z" />
+      </g>
+    </g>
+  </svg>
+  <svg id="fast-04" x="1152" y="0" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)">
+        <path fill="url(#fast-gas)" d="M0 -13Q7 -25 14 -37L15 -51L10 -46Q10 -64 0 -80Q-10 -64 -10 -46L-15 -51L-14 -37Q-7 -25 -0 -13Z" />
+        <path fill="url(#fast-hot)" d="M0 -17Q5 -28 8 -39L5 -38L0 -61L-5 -38L-8 -39Q-5 -28 -0 -17Z" />
+      </g>
+    </g>
+  </svg>
+  <svg id="fast-05" x="1536" y="0" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)" />
+    </g>
+  </svg>
+  <svg id="heavy-01" x="0" y="384" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)">
+        <path fill="url(#heavy-gas)" d="M0 2 16 1Q24 -14 43 -22L57 -37L46 -34Q56 -54 48 -71L34 -63Q28 -85 14 -92L0 -111L-14 -92Q-28 -85 -34 -63L-48 -71Q-56 -54 -46 -34L-57 -37L-43 -22Q-24 -14 -16 1L-0 2Z" />
+        <path fill="url(#heavy-hot)" d="M0 1H13Q20 -12 32 -20L40 -33L31 -29Q33 -47 24 -56L18 -49Q13 -65 0 -80Q-13 -65 -18 -49L-24 -56Q-33 -47 -31 -29L-40 -33L-32 -20Q-20 -12 -13 1H-0Z" />
+        <path fill="url(#heavy-white)" d="M0 0H8Q13 -12 22 -21L17 -22Q16 -35 9 -43L0 -55L-9 -43Q-16 -35 -17 -22L-22 -21Q-13 -12 -8 0H-0Z" />
+      </g>
+    </g>
+  </svg>
+  <svg id="heavy-02" x="384" y="384" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)">
+        <path fill="url(#heavy-gas)" d="M0 2H16C33 -16 65 -29 84 -55Q101 -75 106 -99L73 -84Q94 -107 108 -122Q106 -152 92 -171L91 -184L79 -181C66 -208 54 -219 35 -228L29 -239L16 -233Q9 -244 0 -247Q-9 -244 -16 -233L-29 -239L-35 -228C-54 -219 -66 -208 -79 -181L-91 -184L-92 -171Q-106 -152 -108 -122Q-94 -107 -73 -84L-106 -99Q-101 -75 -84 -55C-65 -29 -33 -16 -16 2H-0Z" />
+        <path fill="url(#heavy-hot)" d="M0 2 12 1C28 -17 49 -32 63 -55Q78 -83 73 -108L67 -102C70 -126 58 -148 45 -163L42 -181L30 -176Q18 -197 0 -210Q-18 -197 -30 -176L-42 -181L-45 -163C-58 -148 -70 -126 -67 -102L-73 -108Q-78 -83 -63 -55C-49 -32 -28 -17 -12 1L-0 2Z" />
+        <path fill="url(#heavy-white)" d="M0 1 8 0C22 -15 43 -33 46 -61C49 -80 40 -97 31 -111L27 -106Q25 -125 15 -139L10 -137L0 -152L-10 -137L-15 -139Q-25 -125 -27 -106L-31 -111C-40 -97 -49 -80 -46 -61C-43 -33 -22 -15 -8 0L-0 1Z" />
+      </g>
+    </g>
+  </svg>
+  <svg id="heavy-03" x="768" y="384" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)">
+        <path fill="url(#heavy-gas)" d="M0 -2H13C29 -19 58 -36 71 -60Q83 -83 77 -106L72 -101Q75 -132 55 -153L56 -164L42 -160Q31 -184 17 -190L10 -202L0 -200L-10 -202L-17 -190Q-31 -184 -42 -160L-56 -164L-55 -153Q-75 -132 -72 -101L-77 -106Q-83 -83 -71 -60C-58 -36 -29 -19 -13 -2H-0Z" />
+        <path fill="url(#heavy-hot)" d="M0 -3 9 -4C24 -20 46 -42 49 -63Q54 -86 43 -101L37 -97Q37 -122 23 -137L22 -146Q10 -147 0 -163Q-10 -147 -22 -146L-23 -137Q-37 -122 -37 -97L-43 -101Q-54 -86 -49 -63C-46 -42 -24 -20 -9 -4L-0 -3Z" />
+        <path fill="url(#heavy-white)" d="M0 -4 5 -5Q20 -22 26 -41C28 -57 21 -67 15 -78L11 -77L0 -99L-11 -77L-15 -78C-21 -67 -28 -57 -26 -41Q-20 -22 -5 -5L-0 -4Z" />
+      </g>
+    </g>
+  </svg>
+  <svg id="heavy-04" x="1152" y="384" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)">
+        <path fill="url(#heavy-gas)" d="M0 -14 4 -16Q14 -36 32 -52L37 -76L25 -64Q31 -93 20 -119L12 -108Q10 -129 0 -148Q-10 -129 -12 -108L-20 -119Q-31 -93 -25 -64L-37 -76L-32 -52Q-14 -36 -4 -16L-0 -14Z" />
+        <path fill="url(#heavy-hot)" d="M0 -18Q11 -39 22 -55L15 -52Q19 -72 13 -88L7 -82L0 -112L-7 -82L-13 -88Q-19 -72 -15 -52L-22 -55Q-11 -39 -0 -18Z" />
+      </g>
+    </g>
+  </svg>
+  <svg id="heavy-05" x="1536" y="384" width="384" height="384" viewBox="0 0 384 384">
+    <g transform="translate(192 318)">
+      <g transform="scale(1.10)" />
+    </g>
+  </svg>
+</svg>

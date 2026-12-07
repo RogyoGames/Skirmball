@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "effects/gun-burst",
+  "name": "Arcade muzzle burst",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "burst-01",
+      "image": "burst.svg",
+      "element": "burst-01",
+      "pivot": [
+        0.5,
+        0.93
+      ]
+    },
+    {
+      "id": "burst-02",
+      "image": "burst.svg",
+      "element": "burst-02",
+      "pivot": [
+        0.5,
+        0.93
+      ]
+    },
+    {
+      "id": "burst-03",
+      "image": "burst.svg",
+      "element": "burst-03",
+      "pivot": [
+        0.5,
+        0.93
+      ]
+    },
+    {
+      "id": "burst-04",
+      "image": "burst.svg",
+      "element": "burst-04",
+      "pivot": [
+        0.5,
+        0.93
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "burst",
+      "name": "Deflagration",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "burst-01",
+          "duration": 0.018
+        },
+        {
+          "frame": "burst-02",
+          "duration": 0.028
+        },
+        {
+          "frame": "burst-03",
+          "duration": 0.03
+        },
+        {
+          "frame": "burst-04",
+          "duration": 0.024
+        }
+      ]
+    }
+  ]
+}

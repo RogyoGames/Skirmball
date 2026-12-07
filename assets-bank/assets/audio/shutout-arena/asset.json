@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "audio/shutout-arena",
+  "name": "Shutout · Arena acoustics",
+  "kind": "audio",
+  "sounds": [
+    {
+      "id": "stands",
+      "file": "stands.wav"
+    },
+    {
+      "id": "crowd-swell",
+      "file": "crowd-swell.wav"
+    },
+    {
+      "id": "pistol-1",
+      "file": "pistol-1.wav"
+    },
+    {
+      "id": "rifle-1",
+      "file": "rifle-1.wav"
+    },
+    {
+      "id": "armor-1",
+      "file": "armor-1.wav"
+    },
+    {
+      "id": "step-1",
+      "file": "step-1.wav"
+    },
+    {
+      "id": "pistol-2",
+      "file": "pistol-2.wav"
+    },
+    {
+      "id": "rifle-2",
+      "file": "rifle-2.wav"
+    },
+    {
+      "id": "armor-2",
+      "file": "armor-2.wav"
+    },
+    {
+      "id": "step-2",
+      "file": "step-2.wav"
+    },
+    {
+      "id": "pistol-3",
+      "file": "pistol-3.wav"
+    },
+    {
+      "id": "rifle-3",
+      "file": "rifle-3.wav"
+    },
+    {
+      "id": "armor-3",
+      "file": "armor-3.wav"
+    },
+    {
+      "id": "step-3",
+      "file": "step-3.wav"
+    },
+    {
+      "id": "rapid-1",
+      "file": "rapid-1.wav"
+    },
+    {
+      "id": "heavy-1",
+      "file": "heavy-1.wav"
+    },
+    {
+      "id": "rapid-2",
+      "file": "rapid-2.wav"
+    },
+    {
+      "id": "heavy-2",
+      "file": "heavy-2.wav"
+    },
+    {
+      "id": "dash",
+      "file": "dash.wav"
+    },
+    {
+      "id": "plasma",
+      "file": "plasma.wav"
+    },
+    {
+      "id": "salvo",
+      "file": "salvo.wav"
+    },
+    {
+      "id": "gate",
+      "file": "gate.wav"
+    },
+    {
+      "id": "wreck",
+      "file": "wreck.wav"
+    },
+    {
+      "id": "shield",
+      "file": "shield.wav"
+    },
+    {
+      "id": "warning",
+      "file": "warning.wav"
+    },
+    {
+      "id": "link",
+      "file": "link.wav"
+    },
+    {
+      "id": "landing",
+      "file": "landing.wav"
+    },
+    {
+      "id": "soldier-hit",
+      "file": "soldier-hit.wav"
+    },
+    {
+      "id": "shutdown",
+      "file": "shutdown.wav"
+    }
+  ]
+}

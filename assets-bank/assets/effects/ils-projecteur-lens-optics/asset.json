@@ -1,0 +1,2808 @@
+{
+  "schema": 1,
+  "id": "effects/ils-projecteur-lens-optics",
+  "name": "Projector lens optics",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "lens-000",
+      "image": "lens.draw.json.gz",
+      "element": "lens-000",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-001",
+      "image": "lens.draw.json.gz",
+      "element": "lens-001",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-002",
+      "image": "lens.draw.json.gz",
+      "element": "lens-002",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-003",
+      "image": "lens.draw.json.gz",
+      "element": "lens-003",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-004",
+      "image": "lens.draw.json.gz",
+      "element": "lens-004",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-005",
+      "image": "lens.draw.json.gz",
+      "element": "lens-005",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-006",
+      "image": "lens.draw.json.gz",
+      "element": "lens-006",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-007",
+      "image": "lens.draw.json.gz",
+      "element": "lens-007",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-008",
+      "image": "lens.draw.json.gz",
+      "element": "lens-008",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-009",
+      "image": "lens.draw.json.gz",
+      "element": "lens-009",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-010",
+      "image": "lens.draw.json.gz",
+      "element": "lens-010",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-011",
+      "image": "lens.draw.json.gz",
+      "element": "lens-011",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-012",
+      "image": "lens.draw.json.gz",
+      "element": "lens-012",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-013",
+      "image": "lens.draw.json.gz",
+      "element": "lens-013",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-014",
+      "image": "lens.draw.json.gz",
+      "element": "lens-014",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-015",
+      "image": "lens.draw.json.gz",
+      "element": "lens-015",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-016",
+      "image": "lens.draw.json.gz",
+      "element": "lens-016",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-017",
+      "image": "lens.draw.json.gz",
+      "element": "lens-017",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-018",
+      "image": "lens.draw.json.gz",
+      "element": "lens-018",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-019",
+      "image": "lens.draw.json.gz",
+      "element": "lens-019",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-020",
+      "image": "lens.draw.json.gz",
+      "element": "lens-020",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-021",
+      "image": "lens.draw.json.gz",
+      "element": "lens-021",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-022",
+      "image": "lens.draw.json.gz",
+      "element": "lens-022",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-023",
+      "image": "lens.draw.json.gz",
+      "element": "lens-023",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-024",
+      "image": "lens.draw.json.gz",
+      "element": "lens-024",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-025",
+      "image": "lens.draw.json.gz",
+      "element": "lens-025",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-026",
+      "image": "lens.draw.json.gz",
+      "element": "lens-026",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-027",
+      "image": "lens.draw.json.gz",
+      "element": "lens-027",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-028",
+      "image": "lens.draw.json.gz",
+      "element": "lens-028",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-029",
+      "image": "lens.draw.json.gz",
+      "element": "lens-029",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-030",
+      "image": "lens.draw.json.gz",
+      "element": "lens-030",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-031",
+      "image": "lens.draw.json.gz",
+      "element": "lens-031",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-032",
+      "image": "lens.draw.json.gz",
+      "element": "lens-032",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-033",
+      "image": "lens.draw.json.gz",
+      "element": "lens-033",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-034",
+      "image": "lens.draw.json.gz",
+      "element": "lens-034",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-035",
+      "image": "lens.draw.json.gz",
+      "element": "lens-035",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-036",
+      "image": "lens.draw.json.gz",
+      "element": "lens-036",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-037",
+      "image": "lens.draw.json.gz",
+      "element": "lens-037",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-038",
+      "image": "lens.draw.json.gz",
+      "element": "lens-038",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-039",
+      "image": "lens.draw.json.gz",
+      "element": "lens-039",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-040",
+      "image": "lens.draw.json.gz",
+      "element": "lens-040",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-041",
+      "image": "lens.draw.json.gz",
+      "element": "lens-041",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-042",
+      "image": "lens.draw.json.gz",
+      "element": "lens-042",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-043",
+      "image": "lens.draw.json.gz",
+      "element": "lens-043",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-044",
+      "image": "lens.draw.json.gz",
+      "element": "lens-044",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-045",
+      "image": "lens.draw.json.gz",
+      "element": "lens-045",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-046",
+      "image": "lens.draw.json.gz",
+      "element": "lens-046",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-047",
+      "image": "lens.draw.json.gz",
+      "element": "lens-047",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-048",
+      "image": "lens.draw.json.gz",
+      "element": "lens-048",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-049",
+      "image": "lens.draw.json.gz",
+      "element": "lens-049",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-050",
+      "image": "lens.draw.json.gz",
+      "element": "lens-050",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-051",
+      "image": "lens.draw.json.gz",
+      "element": "lens-051",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-052",
+      "image": "lens.draw.json.gz",
+      "element": "lens-052",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-053",
+      "image": "lens.draw.json.gz",
+      "element": "lens-053",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-054",
+      "image": "lens.draw.json.gz",
+      "element": "lens-054",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-055",
+      "image": "lens.draw.json.gz",
+      "element": "lens-055",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-056",
+      "image": "lens.draw.json.gz",
+      "element": "lens-056",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-057",
+      "image": "lens.draw.json.gz",
+      "element": "lens-057",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-058",
+      "image": "lens.draw.json.gz",
+      "element": "lens-058",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-059",
+      "image": "lens.draw.json.gz",
+      "element": "lens-059",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-060",
+      "image": "lens.draw.json.gz",
+      "element": "lens-060",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-061",
+      "image": "lens.draw.json.gz",
+      "element": "lens-061",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-062",
+      "image": "lens.draw.json.gz",
+      "element": "lens-062",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-063",
+      "image": "lens.draw.json.gz",
+      "element": "lens-063",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-064",
+      "image": "lens.draw.json.gz",
+      "element": "lens-064",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-065",
+      "image": "lens.draw.json.gz",
+      "element": "lens-065",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-066",
+      "image": "lens.draw.json.gz",
+      "element": "lens-066",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-067",
+      "image": "lens.draw.json.gz",
+      "element": "lens-067",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-068",
+      "image": "lens.draw.json.gz",
+      "element": "lens-068",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-069",
+      "image": "lens.draw.json.gz",
+      "element": "lens-069",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-070",
+      "image": "lens.draw.json.gz",
+      "element": "lens-070",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-071",
+      "image": "lens.draw.json.gz",
+      "element": "lens-071",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-072",
+      "image": "lens.draw.json.gz",
+      "element": "lens-072",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-073",
+      "image": "lens.draw.json.gz",
+      "element": "lens-073",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-074",
+      "image": "lens.draw.json.gz",
+      "element": "lens-074",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-075",
+      "image": "lens.draw.json.gz",
+      "element": "lens-075",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-076",
+      "image": "lens.draw.json.gz",
+      "element": "lens-076",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-077",
+      "image": "lens.draw.json.gz",
+      "element": "lens-077",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-078",
+      "image": "lens.draw.json.gz",
+      "element": "lens-078",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-079",
+      "image": "lens.draw.json.gz",
+      "element": "lens-079",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-080",
+      "image": "lens.draw.json.gz",
+      "element": "lens-080",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-081",
+      "image": "lens.draw.json.gz",
+      "element": "lens-081",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-082",
+      "image": "lens.draw.json.gz",
+      "element": "lens-082",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-083",
+      "image": "lens.draw.json.gz",
+      "element": "lens-083",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-084",
+      "image": "lens.draw.json.gz",
+      "element": "lens-084",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-085",
+      "image": "lens.draw.json.gz",
+      "element": "lens-085",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-086",
+      "image": "lens.draw.json.gz",
+      "element": "lens-086",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-087",
+      "image": "lens.draw.json.gz",
+      "element": "lens-087",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-088",
+      "image": "lens.draw.json.gz",
+      "element": "lens-088",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-089",
+      "image": "lens.draw.json.gz",
+      "element": "lens-089",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-090",
+      "image": "lens.draw.json.gz",
+      "element": "lens-090",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-091",
+      "image": "lens.draw.json.gz",
+      "element": "lens-091",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-092",
+      "image": "lens.draw.json.gz",
+      "element": "lens-092",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-093",
+      "image": "lens.draw.json.gz",
+      "element": "lens-093",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-094",
+      "image": "lens.draw.json.gz",
+      "element": "lens-094",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-095",
+      "image": "lens.draw.json.gz",
+      "element": "lens-095",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-096",
+      "image": "lens.draw.json.gz",
+      "element": "lens-096",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-097",
+      "image": "lens.draw.json.gz",
+      "element": "lens-097",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-098",
+      "image": "lens.draw.json.gz",
+      "element": "lens-098",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-099",
+      "image": "lens.draw.json.gz",
+      "element": "lens-099",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-100",
+      "image": "lens.draw.json.gz",
+      "element": "lens-100",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-101",
+      "image": "lens.draw.json.gz",
+      "element": "lens-101",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-102",
+      "image": "lens.draw.json.gz",
+      "element": "lens-102",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-103",
+      "image": "lens.draw.json.gz",
+      "element": "lens-103",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-104",
+      "image": "lens.draw.json.gz",
+      "element": "lens-104",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-105",
+      "image": "lens.draw.json.gz",
+      "element": "lens-105",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-106",
+      "image": "lens.draw.json.gz",
+      "element": "lens-106",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-107",
+      "image": "lens.draw.json.gz",
+      "element": "lens-107",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-108",
+      "image": "lens.draw.json.gz",
+      "element": "lens-108",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-109",
+      "image": "lens.draw.json.gz",
+      "element": "lens-109",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-110",
+      "image": "lens.draw.json.gz",
+      "element": "lens-110",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-111",
+      "image": "lens.draw.json.gz",
+      "element": "lens-111",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-112",
+      "image": "lens.draw.json.gz",
+      "element": "lens-112",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-113",
+      "image": "lens.draw.json.gz",
+      "element": "lens-113",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-114",
+      "image": "lens.draw.json.gz",
+      "element": "lens-114",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-115",
+      "image": "lens.draw.json.gz",
+      "element": "lens-115",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-116",
+      "image": "lens.draw.json.gz",
+      "element": "lens-116",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-117",
+      "image": "lens.draw.json.gz",
+      "element": "lens-117",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-118",
+      "image": "lens.draw.json.gz",
+      "element": "lens-118",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-119",
+      "image": "lens.draw.json.gz",
+      "element": "lens-119",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-120",
+      "image": "lens.draw.json.gz",
+      "element": "lens-120",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-121",
+      "image": "lens.draw.json.gz",
+      "element": "lens-121",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-122",
+      "image": "lens.draw.json.gz",
+      "element": "lens-122",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-123",
+      "image": "lens.draw.json.gz",
+      "element": "lens-123",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-124",
+      "image": "lens.draw.json.gz",
+      "element": "lens-124",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-125",
+      "image": "lens.draw.json.gz",
+      "element": "lens-125",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-126",
+      "image": "lens.draw.json.gz",
+      "element": "lens-126",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-127",
+      "image": "lens.draw.json.gz",
+      "element": "lens-127",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-128",
+      "image": "lens.draw.json.gz",
+      "element": "lens-128",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-129",
+      "image": "lens.draw.json.gz",
+      "element": "lens-129",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-130",
+      "image": "lens.draw.json.gz",
+      "element": "lens-130",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-131",
+      "image": "lens.draw.json.gz",
+      "element": "lens-131",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-132",
+      "image": "lens.draw.json.gz",
+      "element": "lens-132",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-133",
+      "image": "lens.draw.json.gz",
+      "element": "lens-133",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-134",
+      "image": "lens.draw.json.gz",
+      "element": "lens-134",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-135",
+      "image": "lens.draw.json.gz",
+      "element": "lens-135",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-136",
+      "image": "lens.draw.json.gz",
+      "element": "lens-136",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-137",
+      "image": "lens.draw.json.gz",
+      "element": "lens-137",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-138",
+      "image": "lens.draw.json.gz",
+      "element": "lens-138",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-139",
+      "image": "lens.draw.json.gz",
+      "element": "lens-139",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-140",
+      "image": "lens.draw.json.gz",
+      "element": "lens-140",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-141",
+      "image": "lens.draw.json.gz",
+      "element": "lens-141",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-142",
+      "image": "lens.draw.json.gz",
+      "element": "lens-142",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-143",
+      "image": "lens.draw.json.gz",
+      "element": "lens-143",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-144",
+      "image": "lens.draw.json.gz",
+      "element": "lens-144",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "lens-off",
+      "image": "lens.draw.json.gz",
+      "element": "lens-off",
+      "rect": [
+        0,
+        0,
+        232,
+        232
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "lens-after-opening",
+      "name": "Lens after opening",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "lens-000",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-001",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-002",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-003",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-004",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-005",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-006",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-007",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-008",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-009",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-010",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-011",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-012",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-013",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-014",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-015",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-016",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-017",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-018",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-019",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-020",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-021",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-022",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-023",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-024",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-025",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-026",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-027",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-028",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-029",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-030",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-031",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-032",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-033",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-034",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-035",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-036",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-037",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-038",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-039",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-040",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-041",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-042",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-043",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-044",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-045",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-046",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-047",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-048",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-049",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-050",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-051",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-052",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-053",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-054",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-055",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-056",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-057",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-058",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-059",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-060",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-061",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-062",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-063",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-064",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-065",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-066",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-067",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-068",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-069",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-070",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-071",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-072",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-073",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-074",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-075",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-076",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-077",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-078",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-079",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-080",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-081",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-082",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-083",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-084",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-085",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-086",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-087",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-088",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-089",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-090",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-091",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-092",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-093",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-094",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-095",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-096",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-097",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-098",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-099",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-100",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-101",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-102",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-103",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-104",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-105",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-106",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-107",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-108",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-109",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-110",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-111",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-112",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-113",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-114",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-115",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-116",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-117",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-118",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-119",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-120",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-121",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-122",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-123",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-124",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-125",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-126",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-127",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-128",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-129",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-130",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-131",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-132",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-133",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-134",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-135",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-136",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-137",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-138",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-139",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-140",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-141",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-142",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-143",
+          "duration": 0.008333333333333333
+        },
+        {
+          "frame": "lens-144",
+          "duration": 0.008333333333333333
+        }
+      ]
+    },
+    {
+      "id": "lens-cut",
+      "name": "Lens cut",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "lens-off"
+        }
+      ]
+    },
+    {
+      "id": "lens-steady",
+      "name": "Lens steady",
+      "mode": "hold",
+      "steps": [
+        {
+          "frame": "lens-144"
+        }
+      ]
+    }
+  ]
+}

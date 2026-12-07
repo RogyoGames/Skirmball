@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ILS · Level Editor</title><link rel="icon" href="data:,"><link rel="stylesheet" href="level.css"></head>
+<body><div id="editor">
+<header class="files">
+  <label class="library-choice"><span>Niveau ouvert</span><select id="library"><option value="">Brouillon</option></select></label>
+  <div class="file-actions"><button id="new-level">Nouveau</button>
+    <details id="file-tools" class="file-tools"><summary>Fichier</summary><div class="file-menu">
+      <label>Nom du niveau<input id="level-name" maxlength="120" value="Iron Live"></label>
+      <button id="duplicate">Dupliquer ce niveau</button>
+      <details id="data-panel"><summary>Plan JSON</summary><label>Contenu du plan<textarea id="plan-data" rows="8" spellcheck="false"></textarea></label>
+        <div class="buttons"><button id="copy-data">Copier</button><button id="apply-data">Importer ce plan</button></div><output id="data-error" role="status"></output>
+      </details>
+    </div></details>
+  </div>
+  <div class="save-tools"><span id="save-state" role="status"></span><button id="recover" hidden>Ouvrir la révision du centre</button><button id="save">Enregistrer</button></div>
+</header>
+<div class="workflow"><nav class="tabs" aria-label="Ateliers du niveau">
+  <button data-tab="stage" aria-pressed="true" aria-controls="tab-stage">Stade</button><button data-tab="zone" aria-pressed="false" aria-controls="tab-zone">Salles</button><button data-tab="show" aria-pressed="false" aria-controls="tab-show">Scénario</button>
+</nav><div class="history"><button id="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler" disabled><span class="long">Annuler</span><span class="short">↶</span></button><button id="redo" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir" disabled><span class="long">Rétablir</span><span class="short">↷</span></button></div><button id="play" class="primary" disabled><span class="long">Tester le niveau</span><span class="short">Tester</span></button></div>
+<main><section class="stage" aria-label="Carte du niveau">
+  <div class="mapbar"><div id="stage-views" class="buttons"><button id="plan-view" aria-pressed="true">Édition</button><button id="art-view" disabled>Aperçu</button><button id="zones-visible" aria-pressed="false">Annexes</button></div>
+    <output id="map-context" hidden></output><div class="camera"><button id="unzoom" aria-label="Zoom arrière">−</button><button id="zoom" aria-label="Zoom avant">＋</button><button id="fit">Cadrer</button></div></div>
+  <svg id="map" tabindex="0" viewBox="-95 -95 985 680" aria-label="Carte du niveau. Glissez le fond pour déplacer la vue." aria-describedby="hint"><defs><clipPath id="annex-exterior"><path id="annex-exterior-shape" clip-rule="evenodd"></path></clipPath></defs><g id="work-grid" pointer-events="none"></g><g id="trace-drawing"></g><g id="zone-layer"></g><g id="overlay"></g><g id="trial-layer"></g></svg>
+  <div class="map-status"><p id="message" role="status">Construction du stade…</p><dl id="stadium-stats"><div><dt>Points</dt><dd id="nodes">—</dd></div><div><dt>Surface</dt><dd id="area">—</dd></div><div><dt>Places</dt><dd id="seats">—</dd></div></dl></div>
+  <section id="transport" hidden aria-label="Essai en cours"><div class="trial-top"><h2>Essai en cours</h2><output id="clock"></output><button id="stop-trial">Revenir à l’éditeur</button></div>
+    <div class="buttons"><button id="pause">Pause</button><button id="step">Avancer de 1 s</button><button id="restart">Recommencer</button></div>
+    <label>Revoir un instant joué<input type="range" id="seek" min="0" max="90" step=".1" value="0"></label>
+    <div class="pad"><div class="directions" aria-label="Déplacement"><button data-dir="up" aria-label="Avancer">↑</button><button data-dir="left" aria-label="Gauche">←</button><button data-dir="down" aria-label="Reculer">↓</button><button data-dir="right" aria-label="Droite">→</button></div>
+    <div class="buttons"><button id="fire" title="Espace">Tirer</button><button id="vehicle" title="V">Monter / descendre</button><button id="interact" title="E">Prendre</button><select id="loot-choice" aria-label="Équipement à prendre" hidden></select><button id="switch-player" hidden>Changer de joueur</button></div></div>
+    <output id="trial-state"></output><details><summary>Commandes et journal</summary><p>Flèches ou ZQSD pour bouger, Espace pour tirer, V pour le véhicule, E pour ramasser. Tab change de joueur.</p><ol id="event-log" hidden></ol></details>
+  </section>
+</section>
+<aside class="panel" aria-label="Réglages de l’atelier">
+<section id="tab-stage"><h2>Construire le stade</h2>
+  <div id="tools" class="segments" aria-label="Outil du stade"><button data-mode="contour">Contour</button><button data-mode="gates">Portes</button><button data-mode="items">Équipements</button></div>
+  <p id="hint" class="hint"></p>
+  <div id="contour-tools" class="buttons"><button id="new-path">Dessiner un contour</button><button id="remove" aria-keyshortcuts="Delete">Supprimer le point</button></div>
+  <div id="stroke-tools" class="buttons" hidden><button id="close-path" class="primary">Fermer le tracé</button><button id="cancel-path">Annuler le tracé</button></div>
+  <details id="point-position" hidden><summary id="point-title">Position du point</summary><div class="fields"><label>X (m)<input id="point-x" type="number" step="any"></label><label>Y (m)<input id="point-y" type="number" step="any"></label></div></details>
+  <div id="shape-settings">
+    <fieldset><legend>Courbure du tracé</legend><label>Lissage <output id="smooth-value"></output><input id="smooth" type="range" min="0" max="100"></label></fieldset>
+    <details open><summary>Générer ou redimensionner</summary><div class="fields">
+      <label>Largeur (m)<input id="width" type="number" min="35" max="220" step="1"></label><label>Profondeur (m)<input id="height" type="number" min="26" max="180" step="1"></label>
+      <label>Points de départ<input id="points" type="number" min="3" max="64" step="1"></label><label>Graine du terrain<input id="seed" type="number" min="1" max="999999" step="1"></label></div>
+      <label class="check"><input type="checkbox" id="lockEquipment">Conserver la position des équipements</label>
+      <div class="buttons"><button id="generate">Générer un contour</button><button id="resize">Appliquer les dimensions</button></div>
+    </details>
+    <details><summary>Gradins et public</summary><div class="fields"><label>Rangées<input id="rows" type="number" min="2" max="7" step="1"></label><label>Remplissage (%)<input id="attendance" type="number" min="0" max="100" step="1"></label></div></details>
+    <details><summary>Espace de travail et référence</summary><div class="fields"><label>Largeur (m)<input id="workWidth" type="number" min="50" max="500" step="1"></label><label>Profondeur (m)<input id="workHeight" type="number" min="45" max="500" step="1"></label></div>
+      <button id="workspace">Cadrer la zone de travail</button><label class="check"><input type="checkbox" id="compare">Superposer le contour Iron Live</label><button id="origin">Reprendre le contour Iron Live</button>
+    </details>
+  </div>
+  <div id="object-tools" hidden><label><span id="selection-label">Sélection</span><select id="selection"></select></label><button id="place-selection" aria-pressed="false">Placer sur la carte</button>
+    <div id="portal-tools"><div class="fields"><label>Nom de la porte<input id="gate-name" maxlength="60"></label><label>Ouverture (m)<input id="gate-width" type="number" min="3" max="12" step=".1"></label></div>
+      <div class="buttons"><button id="edit-annex">Ouvrir son parcours</button><button id="delete-gate">Supprimer cette porte</button></div>
+      <fieldset><legend>Ajouter un accès</legend><div class="buttons"><button id="add-custom">Ajouter une annexe</button><button id="add-robot">Ajouter une entrée robots</button></div></fieldset></div>
+    <div id="item-tools"><label id="angle-label">Orientation <output id="angle-value">0°</output><input id="angle" type="range" min="-180" max="180" step="1"></label>
+      <details><summary>Position sur le terrain</summary><div class="fields"><label>X (m)<input id="item-x" type="number" step="any"></label><label>Y (m)<input id="item-y" type="number" step="any"></label></div></details>
+      <button id="remove-item">Retirer cet équipement</button><fieldset id="spare-tools"><legend>Équipements retirés</legend><label >Équipement disponible<select id="spare-item"></select></label><button id="restore-item">Remettre sur le terrain</button></fieldset></div>
+  </div>
+</section>
+<section id="tab-zone" hidden><h2>Aménager les annexes</h2>
+  <label >Porte d’accès<select id="zone-gate"></select></label><div class="buttons"><button id="back-gate">Voir sa porte</button><button id="try-zone">Tester ce parcours</button></div>
+  <fieldset><legend>Salle sélectionnée</legend><label>Salle<select id="room"></select></label><label>Nom dans le niveau<input id="room-name" maxlength="60"></label><div class="buttons"><button id="focus-room">Cadrer la salle</button><button id="whole-zone">Voir le parcours entier</button></div>
+  <div class="fields"><label >Fonction<select id="room-kind"></select></label><label >Décor<select id="room-theme"></select></label><label>Largeur (m)<input id="room-w" type="number" min="2" max="45" step=".1"></label><label>Profondeur (m)<input id="room-h" type="number" min="2" max="45" step=".1"></label></div>
+  <div class="buttons"><button id="add-room">Placer une salle</button><button id="draw-room">Dessiner une salle</button><button id="end-room" hidden>Fermer la salle</button><button id="remove-room">Supprimer la salle</button></div><p id="zone-hint" class="hint"></p></fieldset>
+  <details id="interior-tools" hidden><summary>Décor, caisses et murs</summary><label >Élément du décor<select id="interior-object"></select></label><div class="fields"><label>Abscisse (m)<input id="interior-x" type="number" min="-220" max="220" step=".1"></label><label>Ordonnée (m)<input id="interior-y" type="number" min="-220" max="220" step=".1"></label></div>
+    <label id="stock-label">Contenu de la caisse<input id="crate-stock" type="text"></label><div class="buttons"><button id="add-cabinet">Ajouter une armoire</button><button id="add-spool">Ajouter une bobine</button><button id="delete-prop">Retirer le meuble</button></div>
+    <label >Mur à retoucher<select id="interior-ring"></select></label><label class="check"><input type="checkbox" id="edit-ring">Modifier les sommets du mur</label><button id="remove-vertex">Supprimer le sommet</button></details>
+  <details><summary>Relier les salles</summary><label >Relier la salle sélectionnée à<select id="connect-room"></select></label><button id="connect">Créer le passage</button>
+    <div id="passage-settings"><label >Passage à modifier<select id="link"></select></label><div class="fields"><label>Largeur (m)<input id="link-width" type="number" min="1.3" max="12" step=".1"></label><label>Courbure (m)<input id="link-bend" type="number" min="-25" max="25" step=".1"></label></div><label >Décor du passage<select id="link-theme"></select></label><button id="disconnect">Supprimer le passage</button></div></details>
+  <details><summary>Générer un parcours</summary><label >Modèle de parcours<select id="zone-layout"></select></label><div class="fields"><label id="count-label">Nombre de salles<input id="room-count" type="number" min="1" max="18" value="5"></label><label>Graine du parcours<input id="zone-seed" type="number" min="1" max="999999" step="1"></label></div>
+    <button id="generate-zone">Remplacer le parcours</button><label class="check"><input type="checkbox" id="pin-zone">Protéger ce parcours de la génération</label></details>
+  <label class="check"><input type="checkbox" id="closed-zone">Fermer cette porte au début de la manche</label>
+</section>
+<section id="tab-show" hidden><h2>Programmer la manche</h2>
+  <fieldset><legend>Objectif de l’essai</legend><label >Condition de victoire<select id="objective-type"><option value="defend">Défendre jusqu’au buzzer</option><option value="clear">Éliminer les groupes</option><option value="collect">Récupérer le butin</option></select></label><label >Socle du récepteur<select id="objective-site"></select></label>
+    <div class="fields"><label>Manche à tester<input id="wave" type="number" min="1" max="99" step="1"></label><label>Durée (s)<input id="duration" type="number" min="1" max="3600" step="1"></label><label>Joueurs<input id="players" type="number" min="1" max="4" step="1"></label><label>Robots simultanés<input id="cap" type="number" min="1" max="150" step="1"></label></div></fieldset>
+  <fieldset><legend>Chronologie</legend><div id="tracks"></div><button id="add-event">Ajouter un événement</button></fieldset>
+  <fieldset id="event-form"><legend id="event-heading">Événement sélectionné</legend>
+    <label >Déclencher quand…<select id="ev-trigger"></select></label><label id="when-label">Élément attendu<select id="ev-when"></select></label>
+    <div class="fields"><label>Manche<input id="ev-wave" type="number" min="1" max="99" step="1"></label><label><span id="time-label">Temps (s)</span><input id="ev-at" type="number" min="0" max="3600" step=".1"></label></div>
+    <label >Action<select id="ev-action"></select></label><label >Cible<select id="ev-target"></select></label><label id="cargo-label" hidden>Équipement à monter<select id="ev-cargo"><option value="pickup">Pickup de l’équipe</option><option value="supply">Caisse de ravitaillement</option><option value="cover">Barrière de terrain</option></select></label>
+    <div id="spawn-fields"><label >Type de robot<select id="ev-robot"></select></label><div class="fields"><label>Nombre par joueur<input id="ev-count" type="number" min="1" max="100" step="1"></label><label>Intervalle (s)<input id="ev-interval" type="number" min="0.1" max="120" step=".1"></label><label >Formation<select id="ev-formation"><option value="file">File</option><option value="line">Ligne</option><option value="fan">Éventail</option></select></label><label >Comportement<select id="ev-behavior"><option value="receiver">Vers le récepteur</option><option value="crew">Vers le joueur</option><option value="patrol">Patrouille</option></select></label></div></div>
+    <div class="fields"><label>Répétitions<input id="ev-repeat" type="number" min="1" max="20" step="1"></label><label>Période (s)<input id="ev-every" type="number" min="0.5" max="3600" step=".5"></label></div>
+    <div class="buttons"><button id="pick-target" aria-pressed="false">Choisir sur la carte</button><button id="locate-target">Cadrer la cible</button><button id="remove-event">Supprimer cet événement</button></div></fieldset>
+</section></aside></main></div>
+<script type="module" src="trace-demo.js"></script></body></html>

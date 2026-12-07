@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "presets": {
+    "danger": {
+      "enter": 1.6,
+      "exit": 1.15,
+      "tracks": {}
+    },
+    "explosive": {
+      "enter": 0.4,
+      "exit": 0.85,
+      "tracks": {}
+    },
+    "victory": {
+      "enter": 1,
+      "exit": 1.4,
+      "tracks": {
+        "walls": {
+          "enter": {
+            "delay": 0,
+            "fade": 0.2
+          }
+        },
+        "floor": {
+          "enter": {
+            "delay": 0.12,
+            "fade": 1
+          }
+        },
+        "stands": {
+          "enter": {
+            "delay": 0.8,
+            "fade": 1
+          }
+        },
+        "fx.tiers": {
+          "enter": {
+            "delay": 0.8,
+            "fade": 1.2
+          }
+        },
+        "fx.crowd": {
+          "enter": {
+            "delay": 1.1,
+            "fade": 0.45
+          }
+        }
+      }
+    }
+  },
+  "demo": [
+    {
+      "at": 0,
+      "look": "night",
+      "label": "Entrée sur le plateau",
+      "enter": 2.4
+    },
+    {
+      "at": 4,
+      "look": "match",
+      "label": "Engagement",
+      "enter": 1.5
+    },
+    {
+      "at": 8,
+      "look": "explosive",
+      "label": "Percée du joueur"
+    },
+    {
+      "at": 11,
+      "look": "match",
+      "label": "Accalmie",
+      "enter": 2.6
+    },
+    {
+      "at": 16,
+      "look": "danger",
+      "label": "Pression sur la balise"
+    },
+    {
+      "at": 20,
+      "look": "explosive",
+      "label": "Riposte",
+      "enter": 0.25
+    },
+    {
+      "at": 23,
+      "look": "danger",
+      "label": "Dernière alerte",
+      "enter": 3
+    },
+    {
+      "at": 23.85,
+      "look": "victory",
+      "label": "Gong de victoire"
+    },
+    {
+      "at": 32,
+      "look": "return",
+      "label": "Retour à la régie"
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "schema": 1,
+  "id": "props/pistol-01",
+  "name": "Pistolet 1",
+  "kind": "sprite",
+  "pixelsPerUnit": 133.33333333333334,
+  "attachment": {
+    "type": "weapon-one-hand",
+    "frame": "top",
+    "points": {
+      "muzzle": [
+        0.5,
+        0.25
+      ]
+    }
+  },
+  "frames": [
+    {
+      "id": "top",
+      "image": "top.svg",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "reload-01",
+      "image": "reload.svg",
+      "element": "reload-01",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-02",
+      "image": "reload.svg",
+      "element": "reload-02",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-03",
+      "image": "reload.svg",
+      "element": "reload-03",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-04",
+      "image": "reload.svg",
+      "element": "reload-04",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-05",
+      "image": "reload.svg",
+      "element": "reload-05",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-06",
+      "image": "reload.svg",
+      "element": "reload-06",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-07",
+      "image": "reload.svg",
+      "element": "reload-07",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-08",
+      "image": "reload.svg",
+      "element": "reload-08",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-09",
+      "image": "reload.svg",
+      "element": "reload-09",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-10",
+      "image": "reload.svg",
+      "element": "reload-10",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-11",
+      "image": "reload.svg",
+      "element": "reload-11",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-12",
+      "image": "reload.svg",
+      "element": "reload-12",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-13",
+      "image": "reload.svg",
+      "element": "reload-13",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-14",
+      "image": "reload.svg",
+      "element": "reload-14",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-15",
+      "image": "reload.svg",
+      "element": "reload-15",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-16",
+      "image": "reload.svg",
+      "element": "reload-16",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-17",
+      "image": "reload.svg",
+      "element": "reload-17",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-18",
+      "image": "reload.svg",
+      "element": "reload-18",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-19",
+      "image": "reload.svg",
+      "element": "reload-19",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-20",
+      "image": "reload.svg",
+      "element": "reload-20",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-21",
+      "image": "reload.svg",
+      "element": "reload-21",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-22",
+      "image": "reload.svg",
+      "element": "reload-22",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-23",
+      "image": "reload.svg",
+      "element": "reload-23",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    },
+    {
+      "id": "reload-24",
+      "image": "reload.svg",
+      "element": "reload-24",
+      "pivot": [
+        0.5,
+        0.584375
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "reload",
+      "name": "Rechargement",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "reload-01",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-02",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-03",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-04",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-05",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-06",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-07",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-08",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-09",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-10",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-11",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-12",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-13",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-14",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-15",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-16",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-17",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-18",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-19",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-20",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-21",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-22",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-23",
+          "duration": 0.041666666666666664
+        },
+        {
+          "frame": "reload-24",
+          "duration": 0.041666666666666664
+        }
+      ]
+    }
+  ]
+}

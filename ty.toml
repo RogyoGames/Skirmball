@@ -1,0 +1,2 @@
+[environment]
+extra-paths = ["temporary-tool", "assets-bank/tools", "assets-bank/viewer/backend"]

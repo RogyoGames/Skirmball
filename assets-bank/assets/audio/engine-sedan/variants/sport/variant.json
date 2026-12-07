@@ -1,0 +1,36 @@
+{
+  "name": "Sedan · Sport",
+  "engine": {
+    "preset": "Sedan_Sport",
+    "idleRpm": 850,
+    "rpmAnchors": [
+      850,
+      1150,
+      1500,
+      1900,
+      2300,
+      2800,
+      3350,
+      3900,
+      4500,
+      5050,
+      5600,
+      6100,
+      6600
+    ],
+    "recording": {
+      "protocol": "assets-bank/shared/audio/engine-recording.json",
+      "script": "engines/atg-video-2/08_ferrari_f136_v8.mr",
+      "startPedal": 0.14,
+      "liftRpm": 3900,
+      "referencePcmSha256": "e0706828274a8e4867786acedc6ad016178af30136b4bf1e4c56a98baa14e5ed",
+      "reverseExhaustFor": [
+        "lift",
+        "loaded-2800",
+        "overrun-1900",
+        "overrun-2800",
+        "overrun-6100"
+      ]
+    }
+  }
+}

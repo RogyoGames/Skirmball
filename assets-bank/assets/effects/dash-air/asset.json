@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "id": "effects/dash-air",
+  "name": "Souffle du dash",
+  "kind": "sprite",
+  "pixelsPerUnit": 75,
+  "frames": [
+    {
+      "id": "wake-01",
+      "image": "drawings.svg",
+      "element": "wake-01",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-02",
+      "image": "drawings.svg",
+      "element": "wake-02",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-03",
+      "image": "drawings.svg",
+      "element": "wake-03",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-04",
+      "image": "drawings.svg",
+      "element": "wake-04",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-05",
+      "image": "drawings.svg",
+      "element": "wake-05",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-06",
+      "image": "drawings.svg",
+      "element": "wake-06",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-07",
+      "image": "drawings.svg",
+      "element": "wake-07",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-08",
+      "image": "drawings.svg",
+      "element": "wake-08",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-09",
+      "image": "drawings.svg",
+      "element": "wake-09",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-10",
+      "image": "drawings.svg",
+      "element": "wake-10",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-11",
+      "image": "drawings.svg",
+      "element": "wake-11",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-12",
+      "image": "drawings.svg",
+      "element": "wake-12",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-13",
+      "image": "drawings.svg",
+      "element": "wake-13",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-14",
+      "image": "drawings.svg",
+      "element": "wake-14",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "wake-15",
+      "image": "drawings.svg",
+      "element": "wake-15",
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "wake",
+      "name": "Traînée",
+      "mode": "once",
+      "steps": [
+        {
+          "frame": "wake-01",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-02",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-03",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-04",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-05",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-06",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-07",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-08",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-09",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-10",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-11",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-12",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-13",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-14",
+          "duration": 0.016666666666666666
+        },
+        {
+          "frame": "wake-15",
+          "duration": 0.016666666666666666
+        }
+      ]
+    }
+  ]
+}

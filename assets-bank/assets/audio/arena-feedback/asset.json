@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "audio/arena-feedback",
+  "name": "Arena actions",
+  "kind": "audio",
+  "sounds": [
+    {
+      "id": "explosion",
+      "file": "explosion.wav"
+    },
+    {
+      "id": "turret",
+      "file": "turret.wav"
+    },
+    {
+      "id": "throw",
+      "file": "throw.wav"
+    },
+    {
+      "id": "bait",
+      "file": "bait.wav"
+    },
+    {
+      "id": "strategy-select",
+      "file": "strategy-select.wav"
+    },
+    {
+      "id": "strategy-purchase",
+      "file": "strategy-purchase.wav"
+    },
+    {
+      "id": "strategy-ready",
+      "file": "strategy-ready.wav"
+    },
+    {
+      "id": "strategy-refused",
+      "file": "strategy-refused.wav"
+    }
+  ]
+}

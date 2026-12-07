@@ -1,0 +1,2770 @@
+{
+  "projecteur": {
+    "brique-start": {
+      "asset": "characters/ils-projecteur-brique-locomotion",
+      "clip": "brique-start",
+      "frames": 69,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-roll": {
+      "asset": "characters/ils-projecteur-brique-locomotion",
+      "clip": "brique-roll",
+      "frames": 15,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-turn-left": {
+      "asset": "characters/ils-projecteur-brique-locomotion",
+      "clip": "brique-turn-left",
+      "frames": 198,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-turn-right": {
+      "asset": "characters/ils-projecteur-brique-locomotion",
+      "clip": "brique-turn-right",
+      "frames": 198,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-brake": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-brake",
+      "frames": 64,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-deploy": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-deploy",
+      "frames": 265,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-interrupted": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-interrupted",
+      "frames": 109,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-locked": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-locked",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-start": {
+      "asset": "characters/ils-projecteur-graphite-locomotion",
+      "clip": "graphite-start",
+      "frames": 69,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-roll": {
+      "asset": "characters/ils-projecteur-graphite-locomotion",
+      "clip": "graphite-roll",
+      "frames": 15,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-turn-left": {
+      "asset": "characters/ils-projecteur-graphite-locomotion",
+      "clip": "graphite-turn-left",
+      "frames": 198,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-turn-right": {
+      "asset": "characters/ils-projecteur-graphite-locomotion",
+      "clip": "graphite-turn-right",
+      "frames": 198,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-brake": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-brake",
+      "frames": 64,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-deploy": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-deploy",
+      "frames": 265,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-interrupted": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-interrupted",
+      "frames": 109,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-locked": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-locked",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-cap": {
+      "asset": "characters/ils-projecteur-beam",
+      "clip": "beam-cap",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-strip": {
+      "asset": "characters/ils-projecteur-beam",
+      "clip": "beam-strip",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-opening": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-opening",
+      "frames": 121,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-charge": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-charge",
+      "frames": 54,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-propagate": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-propagate",
+      "frames": 19,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-cut-charge": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-cut-charge",
+      "frames": 160,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-cut-flight": {
+      "asset": "characters/ils-projecteur-brique-action",
+      "clip": "brique-cut-flight",
+      "frames": 185,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-opening": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-opening",
+      "frames": 121,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-charge": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-charge",
+      "frames": 54,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-propagate": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-propagate",
+      "frames": 19,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-cut-charge": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-cut-charge",
+      "frames": 160,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-cut-flight": {
+      "asset": "characters/ils-projecteur-graphite-action",
+      "clip": "graphite-cut-flight",
+      "frames": 185,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "lens-after-opening": {
+      "asset": "effects/ils-projecteur-lens-optics",
+      "clip": "lens-after-opening",
+      "frames": 145,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "lens-cut": {
+      "asset": "effects/ils-projecteur-lens-optics",
+      "clip": "lens-cut",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "lens-steady": {
+      "asset": "effects/ils-projecteur-lens-optics",
+      "clip": "lens-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-0-synchronized": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-0-synchronized",
+      "frames": 68,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-0-cut-flight": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-0-cut-flight",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-0-steady": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-0-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-45-synchronized": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-45-synchronized",
+      "frames": 68,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-45-cut-flight": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-45-cut-flight",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-45-steady": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-45-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-90-synchronized": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-90-synchronized",
+      "frames": 68,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-90-cut-flight": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-90-cut-flight",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-90-steady": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-90-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-135-synchronized": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-135-synchronized",
+      "frames": 68,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-135-cut-flight": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-135-cut-flight",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-135-steady": {
+      "asset": "effects/ils-projecteur-beam-a-optics",
+      "clip": "beam-135-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-180-synchronized": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-180-synchronized",
+      "frames": 68,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-180-cut-flight": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-180-cut-flight",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-180-steady": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-180-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-225-synchronized": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-225-synchronized",
+      "frames": 68,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-225-cut-flight": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-225-cut-flight",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-225-steady": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-225-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-270-synchronized": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-270-synchronized",
+      "frames": 68,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-270-cut-flight": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-270-cut-flight",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-270-steady": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-270-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-315-synchronized": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-315-synchronized",
+      "frames": 68,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-315-cut-flight": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-315-cut-flight",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "beam-315-steady": {
+      "asset": "effects/ils-projecteur-beam-b-optics",
+      "clip": "beam-315-steady",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "diffuseur": {
+    "brique-slide": {
+      "asset": "characters/ils-diffuseur-brique-128-1",
+      "clip": "brique-slide",
+      "frames": 40,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-plasma-volley": {
+      "asset": "characters/ils-diffuseur-brique-128-1",
+      "clip": "brique-plasma-volley",
+      "frames": 84,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-slide": {
+      "asset": "characters/ils-diffuseur-graphite-128-1",
+      "clip": "graphite-slide",
+      "frames": 40,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-plasma-volley": {
+      "asset": "characters/ils-diffuseur-graphite-128-1",
+      "clip": "graphite-plasma-volley",
+      "frames": 84,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "plasma": {
+      "asset": "characters/ils-diffuseur-fx-128-1",
+      "clip": "plasma",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "epicentre": {
+    "brique-drive": {
+      "asset": "characters/ils-epicentre-brique-128-1",
+      "clip": "brique-drive",
+      "frames": 81,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-interrupted": {
+      "asset": "characters/ils-epicentre-brique-128-1",
+      "clip": "brique-interrupted",
+      "frames": 71,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-charge-wave-cool": {
+      "asset": "characters/ils-epicentre-brique-128-2",
+      "clip": "brique-charge-wave-cool",
+      "frames": 170,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-drive": {
+      "asset": "characters/ils-epicentre-graphite-128-1",
+      "clip": "graphite-drive",
+      "frames": 81,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-interrupted": {
+      "asset": "characters/ils-epicentre-graphite-128-1",
+      "clip": "graphite-interrupted",
+      "frames": 71,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-charge-wave-cool": {
+      "asset": "characters/ils-epicentre-graphite-128-2",
+      "clip": "graphite-charge-wave-cool",
+      "frames": 170,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "wave-front": {
+      "asset": "characters/ils-epicentre-fx-128-1",
+      "clip": "wave-front",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "frappeur": {
+    "brique-idle": {
+      "asset": "characters/ils-frappeur-brique-128-1",
+      "clip": "brique-idle",
+      "frames": 300,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-dash": {
+      "asset": "characters/ils-frappeur-brique-128-2",
+      "clip": "brique-dash",
+      "frames": 151,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-dash-contact": {
+      "asset": "characters/ils-frappeur-brique-128-3",
+      "clip": "brique-dash-contact",
+      "frames": 151,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-disc": {
+      "asset": "characters/ils-frappeur-brique-128-4",
+      "clip": "brique-disc",
+      "frames": 115,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-punch": {
+      "asset": "characters/ils-frappeur-brique-128-4",
+      "clip": "brique-punch",
+      "frames": 101,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-punch-contact": {
+      "asset": "characters/ils-frappeur-brique-128-5",
+      "clip": "brique-punch-contact",
+      "frames": 101,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-disc-punch": {
+      "asset": "characters/ils-frappeur-brique-128-6",
+      "clip": "brique-disc-punch",
+      "frames": 181,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-idle": {
+      "asset": "characters/ils-frappeur-graphite-128-1",
+      "clip": "graphite-idle",
+      "frames": 300,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-dash": {
+      "asset": "characters/ils-frappeur-graphite-128-2",
+      "clip": "graphite-dash",
+      "frames": 151,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-dash-contact": {
+      "asset": "characters/ils-frappeur-graphite-128-3",
+      "clip": "graphite-dash-contact",
+      "frames": 151,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-disc": {
+      "asset": "characters/ils-frappeur-graphite-128-4",
+      "clip": "graphite-disc",
+      "frames": 115,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-punch": {
+      "asset": "characters/ils-frappeur-graphite-128-4",
+      "clip": "graphite-punch",
+      "frames": 101,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-punch-contact": {
+      "asset": "characters/ils-frappeur-graphite-128-5",
+      "clip": "graphite-punch-contact",
+      "frames": 101,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-disc-punch": {
+      "asset": "characters/ils-frappeur-graphite-128-6",
+      "clip": "graphite-disc-punch",
+      "frames": 181,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "punch-impact": {
+      "asset": "characters/ils-frappeur-fx-128-1",
+      "clip": "punch-impact",
+      "frames": 4,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "blade-impact": {
+      "asset": "characters/ils-frappeur-fx-128-1",
+      "clip": "blade-impact",
+      "frames": 4,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "dash-trail": {
+      "asset": "characters/ils-frappeur-fx-dash-trail",
+      "clip": "dash-trail",
+      "frames": 206,
+      "ppu": 64,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "disc-trail": {
+      "asset": "characters/ils-frappeur-fx-disc-trail",
+      "clip": "disc-trail",
+      "frames": 170,
+      "ppu": 64,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "punch-trail": {
+      "asset": "characters/ils-frappeur-fx-punch-trail",
+      "clip": "punch-trail",
+      "frames": 156,
+      "ppu": 64,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "punch-wall": {
+      "asset": "characters/ils-frappeur-fx-punch-wall",
+      "clip": "punch-wall",
+      "frames": 156,
+      "ppu": 64,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "porteur": {
+    "brique-lift-0": {
+      "asset": "characters/ils-porteur-brique-128-1",
+      "clip": "brique-lift-0",
+      "frames": 36,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-flight-36": {
+      "asset": "characters/ils-porteur-brique-128-1",
+      "clip": "brique-flight-36",
+      "frames": 150,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-hover-186": {
+      "asset": "characters/ils-porteur-brique-128-1",
+      "clip": "brique-hover-186",
+      "frames": 32,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-land-218": {
+      "asset": "characters/ils-porteur-brique-128-2",
+      "clip": "brique-land-218",
+      "frames": 42,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-open-260": {
+      "asset": "characters/ils-porteur-brique-128-2",
+      "clip": "brique-open-260",
+      "frames": 35,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-salvo-295": {
+      "asset": "characters/ils-porteur-brique-128-2",
+      "clip": "brique-salvo-295",
+      "frames": 20,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-empty-315": {
+      "asset": "characters/ils-porteur-brique-128-2",
+      "clip": "brique-empty-315",
+      "frames": 52,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-lift-0": {
+      "asset": "characters/ils-porteur-graphite-128-1",
+      "clip": "graphite-lift-0",
+      "frames": 36,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-flight-36": {
+      "asset": "characters/ils-porteur-graphite-128-1",
+      "clip": "graphite-flight-36",
+      "frames": 150,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-hover-186": {
+      "asset": "characters/ils-porteur-graphite-128-1",
+      "clip": "graphite-hover-186",
+      "frames": 32,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-land-218": {
+      "asset": "characters/ils-porteur-graphite-128-2",
+      "clip": "graphite-land-218",
+      "frames": 42,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-open-260": {
+      "asset": "characters/ils-porteur-graphite-128-2",
+      "clip": "graphite-open-260",
+      "frames": 35,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-salvo-295": {
+      "asset": "characters/ils-porteur-graphite-128-2",
+      "clip": "graphite-salvo-295",
+      "frames": 20,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-empty-315": {
+      "asset": "characters/ils-porteur-graphite-128-2",
+      "clip": "graphite-empty-315",
+      "frames": 52,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "ground-shadow": {
+      "asset": "characters/ils-porteur-fx-128-1",
+      "clip": "ground-shadow",
+      "frames": 120,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-left-0": {
+      "asset": "characters/ils-porteur-cargo-left-128-1",
+      "clip": "cargo-left-0",
+      "frames": 34,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-left-1": {
+      "asset": "characters/ils-porteur-cargo-left-128-1",
+      "clip": "cargo-left-1",
+      "frames": 38,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-left-2": {
+      "asset": "characters/ils-porteur-cargo-left-128-1",
+      "clip": "cargo-left-2",
+      "frames": 41,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-left-3": {
+      "asset": "characters/ils-porteur-cargo-left-128-1",
+      "clip": "cargo-left-3",
+      "frames": 38,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-left-4": {
+      "asset": "characters/ils-porteur-cargo-left-128-1",
+      "clip": "cargo-left-4",
+      "frames": 34,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-right-0": {
+      "asset": "characters/ils-porteur-cargo-right-128-1",
+      "clip": "cargo-right-0",
+      "frames": 34,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-right-1": {
+      "asset": "characters/ils-porteur-cargo-right-128-1",
+      "clip": "cargo-right-1",
+      "frames": 38,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-right-2": {
+      "asset": "characters/ils-porteur-cargo-right-128-1",
+      "clip": "cargo-right-2",
+      "frames": 41,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-right-3": {
+      "asset": "characters/ils-porteur-cargo-right-128-1",
+      "clip": "cargo-right-3",
+      "frames": 38,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "cargo-right-4": {
+      "asset": "characters/ils-porteur-cargo-right-128-1",
+      "clip": "cargo-right-4",
+      "frames": 34,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "support": {
+    "brique-hover": {
+      "asset": "characters/ils-support-brique-128-1",
+      "clip": "brique-hover",
+      "frames": 60,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-shield": {
+      "asset": "characters/ils-support-brique-128-1",
+      "clip": "brique-shield",
+      "frames": 53,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-heal": {
+      "asset": "characters/ils-support-brique-128-2",
+      "clip": "brique-heal",
+      "frames": 226,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-hover": {
+      "asset": "characters/ils-support-graphite-128-1",
+      "clip": "graphite-hover",
+      "frames": 60,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-shield": {
+      "asset": "characters/ils-support-graphite-128-1",
+      "clip": "graphite-shield",
+      "frames": 53,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-heal": {
+      "asset": "characters/ils-support-graphite-128-2",
+      "clip": "graphite-heal",
+      "frames": 226,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "shield-form": {
+      "asset": "characters/ils-support-fx-36-1",
+      "clip": "shield-form",
+      "frames": 52,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "shield-hold": {
+      "asset": "characters/ils-support-fx-36-1",
+      "clip": "shield-hold",
+      "frames": 1,
+      "ppu": 36,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "shield-break": {
+      "asset": "characters/ils-support-fx-36-1",
+      "clip": "shield-break",
+      "frames": 31,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "shield-expire": {
+      "asset": "characters/ils-support-fx-36-1",
+      "clip": "shield-expire",
+      "frames": 31,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "shield-impact": {
+      "asset": "characters/ils-support-fx-36-1",
+      "clip": "shield-impact",
+      "frames": 31,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "heal-zone-pulse": {
+      "asset": "characters/ils-support-fx-36-1",
+      "clip": "heal-zone-pulse",
+      "frames": 42,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "heal-wave": {
+      "asset": "characters/ils-support-fx-36-1",
+      "clip": "heal-wave",
+      "frames": 22,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "nettoyeur": {
+    "standard-body-0000": {
+      "asset": "props/ils-nettoyeur-standard-body-90-1",
+      "clip": "standard-body-0000",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-body-0600": {
+      "asset": "props/ils-nettoyeur-standard-body-90-1",
+      "clip": "standard-body-0600",
+      "frames": 50,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-body-0120": {
+      "asset": "props/ils-nettoyeur-standard-body-90-2",
+      "clip": "standard-body-0120",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-body-0240": {
+      "asset": "props/ils-nettoyeur-standard-body-90-3",
+      "clip": "standard-body-0240",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-body-0360": {
+      "asset": "props/ils-nettoyeur-standard-body-90-4",
+      "clip": "standard-body-0360",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-body-0480": {
+      "asset": "props/ils-nettoyeur-standard-body-90-5",
+      "clip": "standard-body-0480",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-wipe-0000": {
+      "asset": "props/ils-nettoyeur-standard-wipe-90-1",
+      "clip": "standard-wipe-0000",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-wipe-0600": {
+      "asset": "props/ils-nettoyeur-standard-wipe-90-1",
+      "clip": "standard-wipe-0600",
+      "frames": 50,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-wipe-0120": {
+      "asset": "props/ils-nettoyeur-standard-wipe-90-2",
+      "clip": "standard-wipe-0120",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-wipe-0240": {
+      "asset": "props/ils-nettoyeur-standard-wipe-90-3",
+      "clip": "standard-wipe-0240",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-wipe-0360": {
+      "asset": "props/ils-nettoyeur-standard-wipe-90-4",
+      "clip": "standard-wipe-0360",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "standard-wipe-0480": {
+      "asset": "props/ils-nettoyeur-standard-wipe-90-5",
+      "clip": "standard-wipe-0480",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "boost-body-0000": {
+      "asset": "props/ils-nettoyeur-boost-body-90-1",
+      "clip": "boost-body-0000",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "boost-body-0240": {
+      "asset": "props/ils-nettoyeur-boost-body-90-1",
+      "clip": "boost-body-0240",
+      "frames": 48,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "boost-body-0120": {
+      "asset": "props/ils-nettoyeur-boost-body-90-2",
+      "clip": "boost-body-0120",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "boost-wipe-0000": {
+      "asset": "props/ils-nettoyeur-boost-wipe-90-1",
+      "clip": "boost-wipe-0000",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "boost-wipe-0240": {
+      "asset": "props/ils-nettoyeur-boost-wipe-90-1",
+      "clip": "boost-wipe-0240",
+      "frames": 48,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "boost-wipe-0120": {
+      "asset": "props/ils-nettoyeur-boost-wipe-90-2",
+      "clip": "boost-wipe-0120",
+      "frames": 120,
+      "ppu": 90,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "artillerie": {
+    "brique-drive": {
+      "asset": "characters/ils-artillerie-brique-128-1",
+      "clip": "brique-drive",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-left": {
+      "asset": "characters/ils-artillerie-brique-128-1",
+      "clip": "brique-left",
+      "frames": 25,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-centre": {
+      "asset": "characters/ils-artillerie-brique-128-1",
+      "clip": "brique-centre",
+      "frames": 25,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-right": {
+      "asset": "characters/ils-artillerie-brique-128-1",
+      "clip": "brique-right",
+      "frames": 25,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-volley": {
+      "asset": "characters/ils-artillerie-brique-128-1",
+      "clip": "brique-volley",
+      "frames": 69,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-shell": {
+      "asset": "characters/ils-artillerie-brique-128-1",
+      "clip": "brique-shell",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-double-volley": {
+      "asset": "characters/ils-artillerie-brique-128-2",
+      "clip": "brique-double-volley",
+      "frames": 135,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-drive": {
+      "asset": "characters/ils-artillerie-graphite-128-1",
+      "clip": "graphite-drive",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-left": {
+      "asset": "characters/ils-artillerie-graphite-128-1",
+      "clip": "graphite-left",
+      "frames": 25,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-centre": {
+      "asset": "characters/ils-artillerie-graphite-128-1",
+      "clip": "graphite-centre",
+      "frames": 25,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-right": {
+      "asset": "characters/ils-artillerie-graphite-128-1",
+      "clip": "graphite-right",
+      "frames": 25,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-volley": {
+      "asset": "characters/ils-artillerie-graphite-128-1",
+      "clip": "graphite-volley",
+      "frames": 69,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-shell": {
+      "asset": "characters/ils-artillerie-graphite-128-1",
+      "clip": "graphite-shell",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-double-volley": {
+      "asset": "characters/ils-artillerie-graphite-128-2",
+      "clip": "graphite-double-volley",
+      "frames": 135,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "target-0": {
+      "asset": "characters/ils-artillerie-fx-54-1",
+      "clip": "target-0",
+      "frames": 157,
+      "ppu": 54,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "target-1": {
+      "asset": "characters/ils-artillerie-fx-54-2",
+      "clip": "target-1",
+      "frames": 241,
+      "ppu": 54,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "target-2": {
+      "asset": "characters/ils-artillerie-fx-54-3",
+      "clip": "target-2",
+      "frames": 325,
+      "ppu": 54,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "impact-0": {
+      "asset": "characters/ils-artillerie-fx-36-1",
+      "clip": "impact-0",
+      "frames": 30,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "impact-1": {
+      "asset": "characters/ils-artillerie-fx-36-1",
+      "clip": "impact-1",
+      "frames": 30,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "impact-2": {
+      "asset": "characters/ils-artillerie-fx-36-1",
+      "clip": "impact-2",
+      "frames": 30,
+      "ppu": 36,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "shell-shadow": {
+      "asset": "characters/ils-artillerie-fx-72-1",
+      "clip": "shell-shadow",
+      "frames": 80,
+      "ppu": 72,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "deaths": {
+    "artillerie-brique-0": {
+      "asset": "effects/ils-mort-artillerie",
+      "clip": "artillerie-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "artillerie-brique-1": {
+      "asset": "effects/ils-mort-artillerie",
+      "clip": "artillerie-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "artillerie-graphite-0": {
+      "asset": "effects/ils-mort-artillerie",
+      "clip": "artillerie-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "artillerie-graphite-1": {
+      "asset": "effects/ils-mort-artillerie",
+      "clip": "artillerie-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "barricade-brique-0": {
+      "asset": "effects/ils-mort-barricade",
+      "clip": "barricade-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "barricade-brique-1": {
+      "asset": "effects/ils-mort-barricade",
+      "clip": "barricade-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "barricade-graphite-0": {
+      "asset": "effects/ils-mort-barricade",
+      "clip": "barricade-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "barricade-graphite-1": {
+      "asset": "effects/ils-mort-barricade",
+      "clip": "barricade-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "diffuseur-brique-0": {
+      "asset": "effects/ils-mort-diffuseur",
+      "clip": "diffuseur-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "diffuseur-brique-1": {
+      "asset": "effects/ils-mort-diffuseur",
+      "clip": "diffuseur-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "diffuseur-graphite-0": {
+      "asset": "effects/ils-mort-diffuseur",
+      "clip": "diffuseur-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "diffuseur-graphite-1": {
+      "asset": "effects/ils-mort-diffuseur",
+      "clip": "diffuseur-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "epicentre-brique-0": {
+      "asset": "effects/ils-mort-epicentre",
+      "clip": "epicentre-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "epicentre-brique-1": {
+      "asset": "effects/ils-mort-epicentre",
+      "clip": "epicentre-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "epicentre-graphite-0": {
+      "asset": "effects/ils-mort-epicentre",
+      "clip": "epicentre-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "epicentre-graphite-1": {
+      "asset": "effects/ils-mort-epicentre",
+      "clip": "epicentre-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "frappeur-brique-0": {
+      "asset": "effects/ils-mort-frappeur",
+      "clip": "frappeur-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "frappeur-brique-1": {
+      "asset": "effects/ils-mort-frappeur",
+      "clip": "frappeur-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "frappeur-graphite-0": {
+      "asset": "effects/ils-mort-frappeur",
+      "clip": "frappeur-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "frappeur-graphite-1": {
+      "asset": "effects/ils-mort-frappeur",
+      "clip": "frappeur-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "lourd-brique-0": {
+      "asset": "effects/ils-mort-lourd",
+      "clip": "lourd-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "lourd-brique-1": {
+      "asset": "effects/ils-mort-lourd",
+      "clip": "lourd-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "lourd-graphite-0": {
+      "asset": "effects/ils-mort-lourd",
+      "clip": "lourd-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "lourd-graphite-1": {
+      "asset": "effects/ils-mort-lourd",
+      "clip": "lourd-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "porteur-brique-0": {
+      "asset": "effects/ils-mort-porteur",
+      "clip": "porteur-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "porteur-brique-1": {
+      "asset": "effects/ils-mort-porteur",
+      "clip": "porteur-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "porteur-graphite-0": {
+      "asset": "effects/ils-mort-porteur",
+      "clip": "porteur-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "porteur-graphite-1": {
+      "asset": "effects/ils-mort-porteur",
+      "clip": "porteur-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "projecteur-brique-0": {
+      "asset": "effects/ils-mort-projecteur",
+      "clip": "projecteur-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "projecteur-brique-1": {
+      "asset": "effects/ils-mort-projecteur",
+      "clip": "projecteur-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "projecteur-graphite-0": {
+      "asset": "effects/ils-mort-projecteur",
+      "clip": "projecteur-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "projecteur-graphite-1": {
+      "asset": "effects/ils-mort-projecteur",
+      "clip": "projecteur-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "rapide-brique-0": {
+      "asset": "effects/ils-mort-rapide",
+      "clip": "rapide-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "rapide-brique-1": {
+      "asset": "effects/ils-mort-rapide",
+      "clip": "rapide-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "rapide-graphite-0": {
+      "asset": "effects/ils-mort-rapide",
+      "clip": "rapide-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "rapide-graphite-1": {
+      "asset": "effects/ils-mort-rapide",
+      "clip": "rapide-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "support-brique-0": {
+      "asset": "effects/ils-mort-support",
+      "clip": "support-brique-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "support-brique-1": {
+      "asset": "effects/ils-mort-support",
+      "clip": "support-brique-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "support-graphite-0": {
+      "asset": "effects/ils-mort-support",
+      "clip": "support-graphite-0",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "support-graphite-1": {
+      "asset": "effects/ils-mort-support",
+      "clip": "support-graphite-1",
+      "frames": 57,
+      "ppu": 71.68,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "floor": {
+    "soot-00": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-00",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-01": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-01",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-02": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-02",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-03": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-03",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-04": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-04",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-05": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-05",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-06": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-06",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-07": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-07",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-08": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-08",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-09": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-09",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-10": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-10",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-11": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-11",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-12": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-12",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-13": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-13",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-14": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-14",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-15": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-15",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-16": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-16",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-17": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-17",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-18": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-18",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-19": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-19",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-20": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-20",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-21": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-21",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-22": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-22",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-23": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-23",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-24": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-24",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-25": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-25",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-26": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-26",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-27": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-27",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-28": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-28",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-29": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-29",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-30": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-30",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-31": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-31",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-32": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-32",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-33": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-33",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-34": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-34",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "soot-35": {
+      "asset": "effects/ils-suie",
+      "clip": "soot-35",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "barricade": {
+    "brique-roll": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-roll",
+      "frames": 6,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-reverse": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-reverse",
+      "frames": 6,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-guard-roll": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-guard-roll",
+      "frames": 6,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-pivot-left": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-pivot-left",
+      "frames": 61,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-pivot-right": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-pivot-right",
+      "frames": 61,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-turn": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-turn",
+      "frames": 91,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-deploy": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-deploy",
+      "frames": 133,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-fold": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-fold",
+      "frames": 133,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-hold": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "brique-hold",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-roll": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-roll",
+      "frames": 6,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "graphite/default"
+      ]
+    },
+    "graphite-reverse": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-reverse",
+      "frames": 6,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "graphite/default"
+      ]
+    },
+    "graphite-guard-roll": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-guard-roll",
+      "frames": 6,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "graphite/default"
+      ]
+    },
+    "graphite-pivot-left": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-pivot-left",
+      "frames": 61,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "graphite/default"
+      ]
+    },
+    "graphite-pivot-right": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-pivot-right",
+      "frames": 61,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "graphite/default"
+      ]
+    },
+    "graphite-turn": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-turn",
+      "frames": 91,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "graphite/default"
+      ]
+    },
+    "graphite-deploy": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-deploy",
+      "frames": 133,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "graphite/default"
+      ]
+    },
+    "graphite-fold": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-fold",
+      "frames": 133,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "graphite/default"
+      ]
+    },
+    "graphite-hold": {
+      "asset": "characters/ils-barricade-clips",
+      "clip": "graphite-hold",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "graphite/default"
+      ]
+    }
+  },
+  "lourd": {
+    "flash": {
+      "asset": "characters/ils-lourd",
+      "clip": "flash",
+      "frames": 5,
+      "ppu": 256,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-walk": {
+      "asset": "characters/ils-lourd-clips",
+      "clip": "brique-walk",
+      "frames": 24,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-shot-left": {
+      "asset": "characters/ils-lourd-clips",
+      "clip": "brique-shot-left",
+      "frames": 16,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-shot-right": {
+      "asset": "characters/ils-lourd-clips",
+      "clip": "brique-shot-right",
+      "frames": 16,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-walk": {
+      "asset": "characters/ils-lourd-clips",
+      "clip": "graphite-walk",
+      "frames": 24,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-shot-left": {
+      "asset": "characters/ils-lourd-clips",
+      "clip": "graphite-shot-left",
+      "frames": 16,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-shot-right": {
+      "asset": "characters/ils-lourd-clips",
+      "clip": "graphite-shot-right",
+      "frames": 16,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "rapide": {
+    "flash": {
+      "asset": "characters/ils-rapide",
+      "clip": "flash",
+      "frames": 5,
+      "ppu": 256,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-walk": {
+      "asset": "characters/ils-rapide-clips",
+      "clip": "brique-walk",
+      "frames": 16,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "brique-shot": {
+      "asset": "characters/ils-rapide-clips",
+      "clip": "brique-shot",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-walk": {
+      "asset": "characters/ils-rapide-clips",
+      "clip": "graphite-walk",
+      "frames": 16,
+      "ppu": 128,
+      "mode": "loop",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "graphite-shot": {
+      "asset": "characters/ils-rapide-clips",
+      "clip": "graphite-shot",
+      "frames": 12,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  },
+  "shared": {
+    "combat": {
+      "asset": "effects/ils-voyant",
+      "clip": "combat",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "retour": {
+      "asset": "effects/ils-voyant",
+      "clip": "retour",
+      "frames": 1,
+      "ppu": 128,
+      "mode": "hold",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "fast": {
+      "asset": "effects/robot-shot",
+      "clip": "fast",
+      "frames": 5,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    },
+    "heavy": {
+      "asset": "effects/robot-shot",
+      "clip": "heavy",
+      "frames": 5,
+      "ppu": 128,
+      "mode": "once",
+      "configurations": [
+        "base/default"
+      ]
+    }
+  }
+}

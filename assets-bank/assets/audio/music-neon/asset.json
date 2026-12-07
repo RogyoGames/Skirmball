@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "audio/music-neon",
+  "name": "Neon - Scott Buckley",
+  "kind": "audio",
+  "sounds": [
+    {
+      "id": "ambient-theme",
+      "file": "ambient-theme.wav"
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "id": "characters/ils-challenger",
+  "name": "Challenger · Exosquelette",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "standing",
+      "image": "drawing.svg",
+      "element": "standing",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "chest",
+      "image": "drawing.svg",
+      "element": "chest",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pelvis",
+      "image": "drawing.svg",
+      "element": "pelvis",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "helmet",
+      "image": "drawing.svg",
+      "element": "helmet",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "boot-left",
+      "image": "drawing.svg",
+      "element": "boot-left",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "knee-left",
+      "image": "drawing.svg",
+      "element": "knee-left",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "clamp-left",
+      "image": "drawing.svg",
+      "element": "clamp-left",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "plate-left",
+      "image": "drawing.svg",
+      "element": "plate-left",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "glove-left",
+      "image": "drawing.svg",
+      "element": "glove-left",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "boot-right",
+      "image": "drawing.svg",
+      "element": "boot-right",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "knee-right",
+      "image": "drawing.svg",
+      "element": "knee-right",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "clamp-right",
+      "image": "drawing.svg",
+      "element": "clamp-right",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "plate-right",
+      "image": "drawing.svg",
+      "element": "plate-right",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "glove-right",
+      "image": "drawing.svg",
+      "element": "glove-right",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "shin",
+      "image": "drawing.svg",
+      "element": "shin",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thigh",
+      "image": "drawing.svg",
+      "element": "thigh",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "piston",
+      "image": "drawing.svg",
+      "element": "piston",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "rod",
+      "image": "drawing.svg",
+      "element": "rod",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sleeve",
+      "image": "drawing.svg",
+      "element": "sleeve",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "forearm",
+      "image": "drawing.svg",
+      "element": "forearm",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "trouser",
+      "image": "drawing.svg",
+      "element": "trouser",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "webbing",
+      "image": "drawing.svg",
+      "element": "webbing",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

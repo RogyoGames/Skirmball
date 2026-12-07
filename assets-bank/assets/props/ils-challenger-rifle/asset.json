@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "props/ils-challenger-rifle",
+  "name": "Fusil automatique",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "top",
+      "image": "drawing.svg",
+      "element": "top",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "attachment": {
+    "type": "weapon-two-hand",
+    "frame": "top",
+    "points": {
+      "muzzle": [
+        0.5,
+        0.2181818181818182
+      ]
+    }
+  }
+}

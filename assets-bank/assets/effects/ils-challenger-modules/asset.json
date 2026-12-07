@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "id": "effects/ils-challenger-modules",
+  "name": "Challenger · Modules portés",
+  "kind": "sprite",
+  "pixelsPerUnit": 128,
+  "frames": [
+    {
+      "id": "switch-heal",
+      "image": "drawing.svg",
+      "element": "switch-heal",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "switch-boost",
+      "image": "drawing.svg",
+      "element": "switch-boost",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-0",
+      "image": "drawing.svg",
+      "element": "dose-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-0",
+      "image": "drawing.svg",
+      "element": "pulse-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-0",
+      "image": "drawing.svg",
+      "element": "thrust-0",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-1",
+      "image": "drawing.svg",
+      "element": "dose-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-1",
+      "image": "drawing.svg",
+      "element": "pulse-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-1",
+      "image": "drawing.svg",
+      "element": "thrust-1",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-2",
+      "image": "drawing.svg",
+      "element": "dose-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-2",
+      "image": "drawing.svg",
+      "element": "pulse-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-2",
+      "image": "drawing.svg",
+      "element": "thrust-2",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-3",
+      "image": "drawing.svg",
+      "element": "dose-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-3",
+      "image": "drawing.svg",
+      "element": "pulse-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-3",
+      "image": "drawing.svg",
+      "element": "thrust-3",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-4",
+      "image": "drawing.svg",
+      "element": "dose-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-4",
+      "image": "drawing.svg",
+      "element": "pulse-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-4",
+      "image": "drawing.svg",
+      "element": "thrust-4",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-5",
+      "image": "drawing.svg",
+      "element": "dose-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-5",
+      "image": "drawing.svg",
+      "element": "pulse-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-5",
+      "image": "drawing.svg",
+      "element": "thrust-5",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-6",
+      "image": "drawing.svg",
+      "element": "dose-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-6",
+      "image": "drawing.svg",
+      "element": "pulse-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-6",
+      "image": "drawing.svg",
+      "element": "thrust-6",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-7",
+      "image": "drawing.svg",
+      "element": "dose-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-7",
+      "image": "drawing.svg",
+      "element": "pulse-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-7",
+      "image": "drawing.svg",
+      "element": "thrust-7",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dose-8",
+      "image": "drawing.svg",
+      "element": "dose-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pulse-8",
+      "image": "drawing.svg",
+      "element": "pulse-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "thrust-8",
+      "image": "drawing.svg",
+      "element": "thrust-8",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "thrust",
+      "name": "thrust",
+      "mode": "loop",
+      "steps": [
+        {
+          "frame": "thrust-0",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "thrust-1",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "thrust-2",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "thrust-3",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "thrust-4",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "thrust-5",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "thrust-6",
+          "duration": 0.03333333333333333
+        },
+        {
+          "frame": "thrust-7",
+          "duration": 0.03333333333333333
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Skirmball delivery verification
+
+Development machine on 7 December 2026: Ryzen 5 5600G (six physical cores), GeForce RTX 4060 Ti, Windows, Ubuntu 26.04 under WSL2. Client and source engine version 5.8.1. The Linux engine tag 5.8.1-release resolves to 71fe36aac5a8df5ccd66c763ffc902b29b6a9c43. This report describes the local port and its actual tests.
+
+| Delivery | Evidence | Remaining acceptance |
+| --- | --- | --- |
+| Production centre | Authenticated HTTPS read of 5 levels and 33 wiki entries. A copied level was saved, reread and removed. Headless Chrome exercised editing, playback, persistence and stale saves. Original catalogue contained 136 entries. Both controller packs supplied images over the new route. | Visual acceptance of the 16 Xbox candidates. |
+| Windows match | Packaged Unreal client loads the sport court, geometry and eight procedural Challengers in a 4v4. Offline and Windows listen sessions share the C++ rule step. | Full comparison of the Unity sport, crowd, lighting, abilities, gestures, sound and locker interactions. |
+| Character rig | The Windows drawing ABI, engine independent, rendered 1,000 frames across two team colours, ten equipment slots and five gestures. Asynchronous and synchronous pixels matched the reference on those inputs. The developer build loads the same drawing program and DLL. | Animated in-engine comparison with real input and locomotion, then a supported renderer on both consoles. |
+| Geometry and timing | Ubuntu Release C++ test compares 301 projectile/dash distances with the 120 Hz sweep. All 194 hits and 107 misses match. A press and release in one sample produces an assisted pass and a catch. Two 3,600-step 4v4 runs agree on the score, ball X and active projectile count at each sampled step. | Broader state comparison, match resets and contested possession. |
+| Network tests | Two independent packaged Windows clients passed six link profiles with a third Windows process hosting. Each probe checks valid, advancing server tick and input receipt per seat. The unstable run injected burst loss, duplicates, jitter and delayed datagrams in each direction. | Complete player, transport and presentation timing across the release-facing Linux build and consoles. |
+| Teams on a couch | In the arena-05 package one three-seat device and one four-seat device joined a Windows listen host. With the host's local seat, the referee assigned all eight slots. Every remote seat produced separately acknowledged input in its chosen team. | Physical controllers, device removal, reconnect and platform identities. |
+| Display | A real 1920 × 1080 screenshot of arena-04 shows the court, actual rig, ball and hatches. A 35-second uncapped diagnostic pass, including its screenshot and a concurrent WSL compile, yielded engine intervals of 3.91 ms p50, 10.16 ms p99 and 325.99 ms maximum. | The screenshot pass cannot establish 120 FPS frame pacing. Repeat independently with displayed-frame telemetry, cold versus warm runs, and representative dense play. |
+| Deployment | One branch, separate build locations and target rules for Linux and Windows plus named store profiles. | SDK/store integrations, partner reviews, certification, approved online admission, regional soak tests and provider capacity. |
+
+## CPU scope
+
+The Release native-rule benchmark runs 3,600 steps of the same compiled C++ match on Ubuntu. In the baseline, the simulation used 2.13 µs process CPU per step on average, with 0–15 robots and 0–11 projectiles at step entry. With the fixture maintaining 100–112 robots and 510–512 projectiles at step entry, the measured mean was 14.41 µs process CPU, with wall time of 45.75 µs at p99 and 144.87 µs maximum in this run. Fixture setup and replenishment are outside the timed interval. The test ran alongside an engine compilation. Costs exclude the Unreal process, network serialization, socket handling, memory residency and OS scheduling at fleet scale. They cannot establish matches per server or a hosting price.
+
+## Reproduction and evidence
+
+Match logs and images stay locally under local/validation. Use tools/verification/verify-challenger-frames.py for the drawing comparison and tools/verification/local-network.mjs for the network evidence. The deterministic link fixture reports UDP payload bytes and observed datagrams on each leg. Console certification and a million-player load test have no corresponding run on this machine. See [the acceptance scenarios](verification.md) and [launch plan](launch-and-online-play.md).

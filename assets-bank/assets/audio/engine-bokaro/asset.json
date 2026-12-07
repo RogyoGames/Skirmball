@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "audio/engine-bokaro",
+  "name": "Bokaro",
+  "kind": "audio",
+  "engine": {
+    "kind": "engine",
+    "preset": "Bokaro_Classic",
+    "idleRpm": 700,
+    "rpmAnchors": [
+      700,
+      1000,
+      1350,
+      1700,
+      2100,
+      2500,
+      2900,
+      3350,
+      3800,
+      4250,
+      4700,
+      5100,
+      5500
+    ],
+    "recording": {
+      "protocol": "assets-bank/shared/audio/engine-recording.json",
+      "script": "recording-hosts/bokaro.mr",
+      "startPedal": 0.1,
+      "liftRpm": 3350,
+      "referencePcmSha256": "398bc6cbca68904e9f08a53ba6c1a7281d1bb370cd9fa93e9f332860a362993d",
+      "reverseExhaustFor": [
+        "light-1000",
+        "light-2100",
+        "light-2900",
+        "loaded-1350",
+        "loaded-1700",
+        "overrun-2500",
+        "overrun-4250",
+        "overrun-5100"
+      ]
+    }
+  }
+}

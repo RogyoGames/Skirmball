@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "audio/engine-sedan",
+  "name": "Sedan",
+  "kind": "audio",
+  "engine": {
+    "kind": "engine",
+    "preset": "Sedan_Classic",
+    "idleRpm": 750,
+    "rpmAnchors": [
+      750,
+      1050,
+      1350,
+      1650,
+      2000,
+      2400,
+      2850,
+      3300,
+      3800,
+      4300,
+      4800,
+      5300,
+      5800
+    ],
+    "recording": {
+      "protocol": "assets-bank/shared/audio/engine-recording.json",
+      "script": "engines/atg-video-2/04_60_degree_v6.mr",
+      "startPedal": 0,
+      "liftRpm": 3300,
+      "referencePcmSha256": "0e7baed6c4cdaf04a13577f8125c2f0c05fbd45f3d77b5353f5cdf6e8f667ed3",
+      "reverseExhaustFor": [
+        "light-1350",
+        "light-3800",
+        "light-5300",
+        "overrun-2400"
+      ]
+    }
+  }
+}

@@ -1,0 +1,710 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Iron Live level document",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "plan"
+  ],
+  "$defs": {
+    "coordinate": {
+      "type": "number",
+      "minimum": -3000,
+      "maximum": 3000
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 35,
+          "maximum": 220
+        },
+        "height": {
+          "type": "number",
+          "minimum": 26,
+          "maximum": 180
+        },
+        "workWidth": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 500
+        },
+        "workHeight": {
+          "type": "number",
+          "minimum": 45,
+          "maximum": 500
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 64
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 7
+        },
+        "attendance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "workWidth",
+        "workHeight",
+        "points",
+        "seed",
+        "rows",
+        "attendance"
+      ]
+    },
+    "room": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 80
+        },
+        "x": {
+          "type": "number",
+          "minimum": -220,
+          "maximum": 220
+        },
+        "y": {
+          "type": "number",
+          "minimum": -220,
+          "maximum": 220
+        },
+        "w": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 45
+        },
+        "h": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 45
+        },
+        "kind": {
+          "enum": [
+            "room",
+            "junction",
+            "boss",
+            "reward"
+          ]
+        },
+        "theme": {
+          "enum": [
+            "metal",
+            "glass",
+            "snow",
+            "sand",
+            "western"
+          ]
+        },
+        "outline": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "id",
+        "x",
+        "y",
+        "w",
+        "h",
+        "kind",
+        "theme"
+      ]
+    },
+    "passage": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 80
+        },
+        "b": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 80
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1.3,
+          "maximum": 12
+        },
+        "bend": {
+          "type": "number",
+          "minimum": -25,
+          "maximum": 25
+        },
+        "theme": {
+          "enum": [
+            "metal",
+            "glass",
+            "snow",
+            "sand",
+            "western"
+          ]
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "width",
+        "theme"
+      ]
+    },
+    "zone": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/room"
+          },
+          "minItems": 1,
+          "maxItems": 80
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/passage"
+          },
+          "minItems": 0,
+          "maxItems": 160
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "recipe": {
+          "type": "object",
+          "required": [
+            "seed",
+            "count"
+          ],
+          "properties": {
+            "seed": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 18
+            }
+          }
+        },
+        "interior": {
+          "$ref": "#/$defs/interior"
+        }
+      },
+      "required": [
+        "nodes",
+        "links"
+      ]
+    },
+    "objective": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "defend",
+            "clear",
+            "collect"
+          ]
+        },
+        "site": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "wave": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "players": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "cap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 150
+        }
+      },
+      "required": [
+        "type",
+        "site",
+        "duration",
+        "wave",
+        "players",
+        "cap"
+      ]
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 80
+        },
+        "trigger": {
+          "enum": [
+            "time",
+            "after",
+            "cleared",
+            "opened",
+            "entered",
+            "collected"
+          ]
+        },
+        "when": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "action": {
+          "enum": [
+            "spawn",
+            "open",
+            "close",
+            "unlock",
+            "lock",
+            "objective",
+            "reward",
+            "light",
+            "sound",
+            "buzzer",
+            "deliver"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "robot": {
+          "enum": [
+            "rapide",
+            "lourd",
+            "barricade",
+            "projecteur",
+            "artillerie",
+            "porteur",
+            "frappeur",
+            "epicentre",
+            "support",
+            "diffuseur",
+            "nettoyeur"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "interval": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 120
+        },
+        "formation": {
+          "enum": [
+            "file",
+            "line",
+            "fan"
+          ]
+        },
+        "behavior": {
+          "enum": [
+            "receiver",
+            "crew",
+            "patrol"
+          ]
+        },
+        "wave": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "every": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3600
+        },
+        "cargo": {
+          "enum": [
+            "pickup",
+            "supply",
+            "cover"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "trigger",
+        "when",
+        "at",
+        "action",
+        "target",
+        "robot",
+        "count",
+        "interval",
+        "formation",
+        "behavior",
+        "wave",
+        "repeat",
+        "every"
+      ]
+    },
+    "level": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "zones": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/zone"
+          },
+          "maxProperties": 20
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "objective": {
+          "$ref": "#/$defs/objective"
+        },
+        "lockEquipment": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "settings",
+        "zones",
+        "events",
+        "objective"
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "nodes": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/coordinate"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 3,
+              "maxItems": 64
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/coordinate"
+                },
+                "minItems": 6,
+                "maxItems": 6
+              },
+              "minItems": 3,
+              "maxItems": 64
+            }
+          ]
+        },
+        "gates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMaximum": 1
+          },
+          "maxProperties": 20
+        },
+        "portals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "custom",
+                  "robot"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "alias": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "width": {
+                "type": "number",
+                "minimum": 3,
+                "maximum": 12
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "width"
+            ]
+          },
+          "maxProperties": 20
+        },
+        "items": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "prefixItems": [
+              {"$ref": "#/$defs/coordinate"},
+              {"$ref": "#/$defs/coordinate"}
+            ],
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": -2000,
+              "exclusiveMaximum": 2000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "maxProperties": 200
+        },
+        "smoothing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "level": {
+          "$ref": "#/$defs/level"
+        }
+      },
+      "required": [
+        "version",
+        "nodes",
+        "gates",
+        "items",
+        "level"
+      ]
+    },
+    "interior": {
+      "type": "object",
+      "required": [
+        "kind",
+        "sillY",
+        "outline",
+        "islands",
+        "mapBox",
+        "crates",
+        "furniture"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "service",
+            "fork",
+            "maze",
+            "numbered"
+          ]
+        },
+        "sillY": {
+          "type": "number",
+          "maximum": 0
+        },
+        "outline": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 1200,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": -220,
+              "maximum": 220
+            }
+          }
+        },
+        "islands": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 1200,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": -220,
+                "maximum": 220
+              }
+            }
+          },
+          "maxItems": 64
+        },
+        "mapBox": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        },
+        "crates": {
+          "type": "array",
+          "maxItems": 80,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "at",
+              "items",
+              "room"
+            ],
+            "properties": {
+              "at": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": -220,
+                  "maximum": 220
+                }
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "maxLength": 180
+                }
+              }
+            }
+          }
+        },
+        "furniture": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "enum": [
+                  "cabinet",
+                  "spool"
+                ]
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "boss": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": -220,
+            "maximum": 220
+          }
+        }
+      }
+    }
+  }
+}
