@@ -27,8 +27,18 @@ def focus(pid: int) -> None:
     while time.monotonic() < until:
         window = client_window(pid)
         if window:
-            user.BringWindowToTop(window)
-            user.SetForegroundWindow(window)
+            if owner(user.GetForegroundWindow()) == pid:
+                return
+            current = ctypes.windll.kernel32.GetCurrentThreadId()
+            threads = {user.GetWindowThreadProcessId(user.GetForegroundWindow(), None),
+                       user.GetWindowThreadProcessId(window, None)} - {0, current}
+            attached = [thread for thread in threads if user.AttachThreadInput(current, thread, True)]
+            try:
+                user.BringWindowToTop(window)
+                user.SetForegroundWindow(window)
+            finally:
+                for thread in attached:
+                    user.AttachThreadInput(current, thread, False)
             if owner(user.GetForegroundWindow()) == pid:
                 return
             # A title-bar click gives focus without selecting an in-game action.
