@@ -8,6 +8,8 @@
 #include "Engine/Texture2D.h"
 #include "Fonts/CompositeFont.h"
 #include "Fonts/SlateFontInfo.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
@@ -274,6 +276,13 @@ FReply SMatchPreparationPanel::OnPreviewKeyDown(const FGeometry&, const FKeyEven
     using namespace Skirmball;
     if (!Mode.IsValid() || !Owner.IsValid()) { return FReply::Unhandled(); }
     const FKey Key = Event.GetKey();
+#if !UE_BUILD_SHIPPING
+    static const bool bTracePhysicalPad = FParse::Param(FCommandLine::Get(), TEXT("SkirmballGamepadTrace"));
+    if (bTracePhysicalPad && Key.IsGamepadKey() && !Event.IsRepeat())
+    {
+        UE_LOG(LogTemp, Display, TEXT("Skirmball preparation gamepad key=%s user=%d"), *Key.ToString(), Event.GetUserIndex());
+    }
+#endif
     if (Event.IsRepeat() && (Key == EKeys::Enter || Key == EKeys::Escape || Key.IsGamepadKey())) { return FReply::Handled(); }
     if (!Event.IsRepeat() && (Key == EKeys::F1 || (Event.IsControlDown() && Key == EKeys::F))) { Owner->ToggleDebug(Key == EKeys::F); return FReply::Handled(); }
     if (Key == EKeys::Escape) { Mode->ReturnToPreparation(); return FReply::Handled(); }

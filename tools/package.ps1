@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 if ($BuildId -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$') { throw 'Invalid build identifier.' }
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $project = Join-Path $projectRoot 'unreal/Skirmball.uproject'
+if ($Profile -like 'windows-*') { & (Join-Path $PSScriptRoot 'setup-windows-gamepad.ps1') }
 $uat = Join-Path $EngineRoot 'Engine/Build/BatchFiles/RunUAT.bat'
 $folders = @{
     'windows-local'='game/windows/local'; 'windows-steam'='game/windows/steam'; 'windows-epic'='game/windows/epic'

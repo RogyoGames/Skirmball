@@ -32,7 +32,7 @@ public:
         if (Now - LastLabel < .15) { return; }
         LastLabel = Now;
         double Seconds = 0;
-        int Frames = 0;
+        int SampledFrames = 0;
         float Peak = 0;
         Points.Reset();
         for (int I = 0; I < UE_ARRAY_COUNT(Bins); ++I)
@@ -42,12 +42,12 @@ public:
             const auto& Previous = Bins[Id % UE_ARRAY_COUNT(Bins)];
             if (Previous.Bucket != Id) { continue; }
             Seconds += Previous.Duration;
-            Frames += Previous.Frames;
+            SampledFrames += Previous.Frames;
             Peak = FMath::Max(Peak,Previous.Peak);
             Points.Emplace(16.f + 1.65f * I, 153.f - 2.f * FMath::Min(Previous.Peak,58.f));
         }
         Summary = FString::Printf(TEXT("%d FPS / %d AVG      PEAK %.1f ms"),FMath::RoundToInt(1.f/Delta),
-            FMath::RoundToInt(Frames / Seconds),Peak);
+            FMath::RoundToInt(SampledFrames / Seconds),Peak);
         Invalidate(EInvalidateWidgetReason::Paint);
     }
     int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&, FSlateWindowElementList& Out,

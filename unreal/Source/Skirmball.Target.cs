@@ -8,5 +8,6 @@ public class SkirmballTarget : TargetRules
         DefaultBuildSettings = BuildSettingsVersion.Latest;
         IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
         ExtraModuleNames.Add("Skirmball");
+        if (Target.Platform == UnrealTargetPlatform.Win64) { ExtraModuleNames.Add("SkirmballWindowsInput"); }
     }
 }

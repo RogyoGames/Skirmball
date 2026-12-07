@@ -1,3 +1,4 @@
+import { readGamepadTrace, checkVirtualGamepad } from './gamepad-trace.mjs';
 import { testInterruptedLink } from './interrupted-link.mjs';
 import { connectLink, profiles } from './loopback-link.mjs';
 import { spawn, execFile, execFileSync } from 'node:child_process';
@@ -10,7 +11,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 const [clientBinary, mode = 'windows-listen', linuxBinary, profile = 'clean', layout = 'auto', expectation = 'play'] = process.argv.slice(2);
 if (!clientBinary || !['windows-listen', 'linux-dedicated'].includes(mode)) throw new Error('Supply the packaged client executable and host mode');
 
-if (!['play','verify-state','soak-state','verify-healing','verify-healing-events','verify-display','verify-display-late','verify-remote-menu','verify-preparation','verify-presents','verify-recovery','verify-motion','reject-version'].includes(expectation)) throw new Error('Unknown protocol expectation');
+if (!['play','verify-state','soak-state','verify-healing','verify-healing-events','verify-display','verify-display-late','verify-remote-menu','verify-gamepad','verify-preparation','verify-presents','verify-recovery','verify-motion','reject-version'].includes(expectation)) throw new Error('Unknown protocol expectation');
 const teams = layout === 'auto' ? ['',''] : layout.split('/');
 if (layout !== 'auto' && (teams.some(team => !/^[01]{1,4}$/.test(team)) || teams.join('').length > (mode === 'windows-listen' ? 7 : 8)))
     throw new Error('Use one team digit per local player and separate devices with /');
@@ -29,13 +30,15 @@ const visual = captureEvents || expectation === 'verify-healing';
 if ((visual || motion) && (mode !== 'linux-dedicated' || teams.length !== 2 || teams.some(team=>team.length !== 1) || !teams.includes('0')))
     throw new Error('The rendered healing check needs two independent single-seat clients and the Ubuntu referee');
 const twoCameras = visual || motion;
+const gamepad = expectation === 'verify-gamepad';
+if (gamepad && (mode !== 'linux-dedicated' || layout !== '0/1')) throw new Error('Use two opposing clients for the gamepad check');
 const remoteMenu = expectation === 'verify-remote-menu';
 if (remoteMenu && (mode !== 'linux-dedicated' || layout !== '0/1')) throw new Error('Use two opposing clients for the connected-menu check');
 const preparation = expectation === 'verify-preparation';
 if (preparation && (mode !== 'linux-dedicated' || layout !== '0/1')) throw new Error('Use two opposing single-seat clients for the preparation check');
 const teamSize = twoCameras ? 1 : preparation ? 2 : 4;
 if (twoCameras && (!teams.includes('1') || !teams.includes('0'))) throw new Error('Use two opposing teams for this rendered scenario');
-const inspectState = expectation === 'verify-state' || expectation === 'soak-state' || twoCameras || display || recovery || preparation || remoteMenu;
+const inspectState = expectation === 'verify-state' || expectation === 'soak-state' || twoCameras || display || recovery || preparation || remoteMenu || gamepad;
 const link = profiles[profile];
 if (!link) throw new Error('Unknown link profile');
 const root = resolve(import.meta.dirname, '../..');
@@ -89,7 +92,7 @@ try {
     const logs = [];
     let displayedPid;
     const launchOrder = teams.map((_,index)=>index);
-    if (twoCameras) launchOrder.sort((a,b)=>Number(teams[b])-Number(teams[a]));
+    if (twoCameras || gamepad) launchOrder.sort((a,b)=>Number(teams[b])-Number(teams[a]));
     for (const i of launchOrder) {
         const route = await connectLink(address, hostPort, link, i, seed+i);
         links.push(route);
@@ -97,7 +100,7 @@ try {
         logs[i] = path;
         const renderArgs = display && i === 0
             ? ['-windowed','-ResX=1920','-ResY=1080','-ForceRes', ...(capturePresents ? [] : ['-SkirmballDisplayProbe='+resolve(output,'display')])]
-            : remoteMenu && i === 0
+            : (remoteMenu || gamepad) && i === 0
             ? ['-windowed','-ResX=1280','-ResY=900','-ForceRes','-WinX='+reviewWindowX,'-WinY=75']
             : motion
             ? ['-windowed','-ResX=1920','-ResY=1080','-ForceRes','-SkirmballMotionReview='+resolve(output,'motion-'+i)]
@@ -106,11 +109,15 @@ try {
             : ['-NullRHI'];
         if (lateDisplay && i === 0) renderArgs.push('-SkirmballDisplayWarmup=60','-SkirmballDisplaySeconds=45','-SkirmballEngineFramesOnly');
         if (twoCameras && teams[i] === '1') renderArgs.push('-SkirmballOverview');
-        const presented = (display || remoteMenu) && i === 0;
+        const presented = (display || remoteMenu || gamepad) && i === 0;
         const clientArgs = presented ? common.filter(arg=>arg !== '-unattended') : common;
-        const client = launch(exe, ['127.0.0.1:'+route.port+(teams[i] ? '?SkirmTeam='+teams[i][0] : ''),...clientArgs, ...renderArgs, '-SkirmballSeatProbe='+teams[i], '-SkirmballInputProbe', '-abslog='+path], dirname(exe), presented);
+        const inputSource = gamepad && i === 0 ? ['-SkirmballVirtualPad=Network','-SkirmballGamepadTrace'] : ['-SkirmballInputProbe'];
+        const client = launch(exe, ['127.0.0.1:'+route.port+(teams[i] ? '?SkirmTeam='+teams[i][0] : ''),...clientArgs, ...renderArgs, '-SkirmballSeatProbe='+teams[i], ...inputSource, '-abslog='+path], dirname(exe), presented);
         if (presented) displayedPid = client.pid;
-        if (twoCameras && teams[i] === '1') await waitFor(path, /Skirmball probe seat=\d+ sequence=120 /, 60);
+        if (gamepad && i === 0) {
+            await execute('python',['-B',resolve(root,'tools/verification/focus_gamepad_window.py'),String(displayedPid)], {windowsHide:true,timeout:30000});
+        }
+        if ((twoCameras || gamepad) && teams[i] === '1') await waitFor(path, /Skirmball probe seat=\d+ sequence=120 /, 60);
     }
     if (expectation === 'reject-version') {
         await waitFor(serverLog, /CheckVersion: Incompatible version.*bValidNetVersion: 0/i, 35);
@@ -144,8 +151,24 @@ try {
         const measured = await execute('python',['-B',resolve(root,'tools/verification/check_presents.py'),output],{windowsHide:true});
         osDisplay = JSON.parse(measured.stdout);
     }
+    let gamepadResult;
     const clients = [];
     for (const [index, path] of logs.entries()) {
+        if (gamepad && index === 0) {
+            const deadline = Date.now() + 45000;
+            do {
+                const samples = readGamepadTrace(await logText(path));
+                gamepadResult = checkVirtualGamepad(samples);
+                if (gamepadResult) {
+                    if (gamepadResult.movement.seat !== 0 || !gamepadResult.receipt.tick) throw new Error('Unexpected gamepad owner or missing server tick');
+                    clients.push(samples.filter(s => s.sequence % 120 === 0).map(s => [s.seat,s.sequence,s.ack,s.tick]));
+                    break;
+                }
+                await delay(250);
+            } while (Date.now() < deadline);
+            if (!gamepadResult) throw new Error('The gamepad did not produce acknowledged movement, dash and release');
+            continue;
+        }
         const requested = teams[index].length || 1;
         const deadline = Date.now() + 60000;
         const pattern = /Skirmball probe seat=(\d+) sequence=(\d+) ack=(\d+) tick=(\d+)/g;
@@ -260,7 +283,7 @@ try {
         });
         if (!refereeTiming.length) throw new Error('Missing native referee timing samples');
     }
-    const result = {mode, profile, layout, seed, seats, clients, matchedSnapshots, snapshotWindows, preparedFrames, remoteMenuResult, interrupted, healing, motionResult, displayResult, osDisplay, refereeProcess, refereeTiming, links: links.map(route => route.measure()), logs: output};
+    const result = {mode, profile, layout, seed, seats, clients, matchedSnapshots, snapshotWindows, preparedFrames, remoteMenuResult, gamepadResult, interrupted, healing, motionResult, displayResult, osDisplay, refereeProcess, refereeTiming, links: links.map(route => route.measure()), logs: output};
     await writeFile(resolve(output, 'result.json'), JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result));
     }

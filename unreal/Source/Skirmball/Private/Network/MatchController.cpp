@@ -221,6 +221,13 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     Sample.X = FMath::RoundToInt(FMath::Clamp(X, -1.f, 1.f) * 127.f);
     Sample.Y = FMath::RoundToInt(FMath::Clamp(Y, -1.f, 1.f) * 127.f);
 #if !UE_BUILD_SHIPPING
+    static const bool bTracePhysicalPad = FParse::Param(FCommandLine::Get(), TEXT("SkirmballGamepadTrace"));
+    if (bTracePhysicalPad && (Pressed || Released || Sample.Sequence % 30 == 0))
+    {
+        UE_LOG(LogTemp, Display, TEXT("Skirmball gamepad seat=%d seq=%u ack=%u stick=%.3f,%.3f move=%d,%d dash=%d"),
+            int(Seat), Sample.Sequence, Acknowledged, GetInputAnalogKeyState(EKeys::Gamepad_LeftX),
+            GetInputAnalogKeyState(EKeys::Gamepad_LeftY), int(Sample.X), int(Sample.Y), int(IsInputKeyDown(EKeys::Gamepad_FaceButton_Right)));
+    }
     if (FParse::Param(FCommandLine::Get(), TEXT("SkirmballInputProbe")))
     {
         if (!HealingReview && !MotionReview && !Menu.IsValid())

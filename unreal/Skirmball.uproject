@@ -8,9 +8,21 @@
       "Name": "Skirmball",
       "Type": "Runtime",
       "LoadingPhase": "Default"
+    },
+    {
+      "Name": "SkirmballWindowsInput",
+      "Type": "RuntimeNoCommandlet",
+      "LoadingPhase": "PreDefault",
+      "PlatformAllowList": [ "Win64" ],
+      "TargetDenyList": [ "Server" ]
     }
   ],
   "Plugins": [
+    {
+      "Name": "XInputDevice",
+      "Enabled": false,
+      "PlatformAllowList": [ "Win64" ]
+    },
     {
       "Name": "CommonUI",
       "Enabled": true,
