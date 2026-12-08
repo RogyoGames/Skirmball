@@ -19,10 +19,14 @@ void FBallDrawing::Collect(FReferenceCollector &Collector)
     Collector.AddReferencedObject(Disc);
 }
 
-void FBallDrawing::Draw(AHUD &Hud, const FMatchFrame &Frame, FVector2D Origin, float Scale) const
+void FBallDrawing::Draw(AHUD &Hud, const FMatchView& MatchView, const Skirmball::FSportMatch* LocalMatch, FVector2D Origin, float Scale, float Fraction) const
 {
-    if (!Shell || !Disc || Frame.Carrier >= 0 || Frame.Home >= 3 || Frame.Away >= 3 ||
-        (Frame.LastScorer >= 0 && Frame.Tick - Frame.LastGoal < 195))
+    const auto& Frame = MatchView.From;
+    const auto& Ball = MatchView.Ball.State;
+    const auto Sample = LocalMatch ? LocalMatch->SampleLocalBall(Fraction) : Skirmball::FBall{};
+    const auto* Local = LocalMatch ? &Sample : nullptr;
+    const bool Waiting = LocalMatch ? LocalMatch->WaitingForKickoff() : Ball.bWaiting;
+    if (!Shell || !Disc || (Local ? Local->Carrier : Ball.Carrier) >= 0 || Frame.bFinished || Waiting)
     {
         return;
     }
@@ -31,13 +35,12 @@ void FBallDrawing::Draw(AHUD &Hud, const FMatchFrame &Frame, FVector2D Origin, f
         Hud.DrawTexture(Art, Corner.X, Corner.Y, Size.X * Scale, Size.Y * Scale, 0, 0, 1, 1, Color, BLEND_Translucent,
                         1, false, -Degrees, FVector2D(.5, .5));
     };
-    const float Height = Frame.BallHeight * .01f;
-    const FVector2D Ground = FVector2D(Frame.Ball) * .01;
-    const bool Flying = Frame.BallFlight != 0;
-    const float Bearing = Frame.BallBearing * .01f;
-    const auto Kind = Frame.BallFlight;
-    const float Spin = Kind == Skirmball::Shot ? 4.5f : Kind == Skirmball::Through ? 2.8f : 1.9f;
-    const float Age = Flying ? static_cast<uint16>(Frame.Tick - Frame.BallLaunchTick) / 60.f : 0.f;
+    const float Height = Local ? Local->Height : MatchView.BallHeight();
+    const FVector2D Ground = Local ? FVector2D(Local->Position.X,Local->Position.Y) : MatchView.BallPosition();
+    const bool Flying = Local ? Local->FlightSeconds > 0 : Ball.Flight != 0;
+    const float Bearing = Local ? (Local->Velocity.LengthSquared() > .04f ? FMath::RadiansToDegrees(FMath::Atan2(Local->Velocity.Y, Local->Velocity.X)) : 17.f) : Ball.Bearing * .01f;
+    const auto Kind = Local ? Local->FlightKind : Ball.Flight;
+    const float ShellDegrees = Local ? FMath::RadiansToDegrees(Local->OrientationRadians) : MatchView.BallDegrees();
     const float Rise = Kind == Skirmball::Through || Kind == Skirmball::Clear ? 0.f : Height * .16f;
     const FVector2D Center = Ground + FVector2D(0, Rise);
     Blit(Disc, Ground + FVector2D(.045 + .24 * Height, -.09 - .48 * Height), {.68, .39}, 0,
@@ -54,5 +57,5 @@ void FBallDrawing::Draw(AHUD &Hud, const FMatchFrame &Frame, FVector2D Origin, f
     }
     const double Size = .96 + Height * .045;
     Blit(Shell, Center, {Size, Size * Shell->GetSizeY() / Shell->GetSizeX()},
-         Bearing + FMath::RadiansToDegrees(Spin * Age), FLinearColor::White);
+         ShellDegrees, FLinearColor::White);
 }

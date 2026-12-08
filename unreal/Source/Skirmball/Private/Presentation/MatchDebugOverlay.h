@@ -7,10 +7,16 @@ class SWidget;
 class FMatchDebugOverlay
 {
 public:
-    void Toggle(AMatchController& Owner, bool bPerformance);
+    void InitializePerformance(AMatchController& Owner);
+    void TogglePerformance();
+    void ToggleHelp(AMatchController& Owner);
     void CloseHelp(AMatchController& Owner);
     void Remove(AMatchController& Owner);
 private:
+#if !UE_SERVER
+    TSharedPtr<class IInputProcessor> Shortcut;
+    TSharedPtr<class SMatchFrameHistogram> Histogram;
     TSharedPtr<SWidget> Help;
-    TSharedPtr<SWidget> Performance;
+    TSharedPtr<SWidget> PerformanceLayer;
+#endif
 };

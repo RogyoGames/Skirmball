@@ -1,4 +1,5 @@
 #include "MatchPreparationPanel.h"
+#include "CapacityNames.h"
 #if !UE_SERVER
 #include "ArenaHud.h"
 #include "GamepadPrompts.h"
@@ -30,8 +31,6 @@ const FLinearColor Rail = FColor(49,77,80);
 const FLinearColor Paper = FColor(249,239,213);
 const FLinearColor Muted = FColor(179,201,197);
 const FLinearColor Gold = FColor(247,194,117);
-const TCHAR* const Capacities[] = {TEXT("Fusil auto"),TEXT("Impulsion"),TEXT("Tourelle"),TEXT("Pistolet"),TEXT("Compagnon"),
-    TEXT("Bouclier"),TEXT("Renvoi"),TEXT("Soin"),TEXT("Booster"),TEXT("Sniper")};
 const TCHAR* const Roles[] = {TEXT("Lourd"),TEXT("Rapide"),TEXT("Artillerie"),TEXT("Diffuseur"),TEXT("Onde de choc"),
     TEXT("Barricade"),TEXT("Porteur"),TEXT("Nettoyeur"),TEXT("Ambulance")};
 const TCHAR* const Groups[] = {TEXT("Challengers Aqua"), TEXT("Challengers Corail"), TEXT("Robots neutres")};
@@ -109,7 +108,7 @@ void SMatchPreparationPanel::Construct(const FArguments& Args)
     DrawAi();
     Box(22,674,1036,1,Rail);
     Label(26,685,560,20,Caption(TEXT("Entrée / Start pour jouer   ·   Échap pour revenir ici")),13,true);
-    Label(26,706,540,20,Caption(TEXT("F1 commandes   ·   Ctrl + F performances")),13,true);
+    Label(26,706,540,20,Caption(TEXT("F1 commandes   ·   Ctrl + D performances")),13,true);
     Button(624,689,207,42,Caption(TEXT("Observer les deux IA")),[this] { Mode->StartLocalRound(true); });
     Button(841,689,217,42,Caption(TEXT("Jouer")),[this] { Mode->StartLocalRound(false); },true);
 }
@@ -169,7 +168,7 @@ void SMatchPreparationPanel::DrawTeam()
     Button(336,208,148,29,Caption(TEXT("Joueur suivant")),[this] { NextLocal(); },false,FTest::CreateLambda([this] { return Mode->LocalCount()>1; }));
     for (int I = 0; I < 3; ++I)
     {
-        const auto SlotButton = Button(26+154*I,250,148,38,FCaption::CreateLambda([this,I] { return I < Kit().Slots() ? Caption(Capacities[int(Kit().Item(I))]) : FText::GetEmpty(); }),
+        const auto SlotButton = Button(26+154*I,250,148,38,FCaption::CreateLambda([this,I] { return I < Kit().Slots() ? Caption(Skirmball::CapacityLabels[int(Kit().Item(I))]) : FText::GetEmpty(); }),
             [this,I] { Kit().Select(I); }, FTest::CreateLambda([this,I] { return Kit().Selection()==I; }),
             FTest::CreateLambda([this,I] { return I < Kit().Slots(); }));
         SlotButton->SetVisibility(TAttribute<EVisibility>::CreateLambda(
@@ -180,7 +179,7 @@ void SMatchPreparationPanel::DrawTeam()
     {
         const auto Item = static_cast<ECapacity>(I);
         const int Cost = FLoadout::Price(Item);
-        Button(26+(I%5)*92,323+(I/5)*50,87,45,FText::FromString(FString::Printf(TEXT("%s\n%d cr."),Capacities[I],Cost)),
+        Button(26+(I%5)*92,323+(I/5)*50,87,45,FText::FromString(FString::Printf(TEXT("%s\n%d cr."),Skirmball::CapacityLabels[I],Cost)),
             [this,Item] { Kit().ReplaceStarting(Item); }, FTest::CreateLambda([this,Item] { return Kit().Active()==Item; }),
             FTest::CreateLambda([this,Cost] { return Cost <= Kit().Credits() + FLoadout::Price(Kit().Active()); }));
     }
@@ -284,7 +283,7 @@ FReply SMatchPreparationPanel::OnPreviewKeyDown(const FGeometry&, const FKeyEven
     }
 #endif
     if (Event.IsRepeat() && (Key == EKeys::Enter || Key == EKeys::Escape || Key.IsGamepadKey())) { return FReply::Handled(); }
-    if (!Event.IsRepeat() && (Key == EKeys::F1 || (Event.IsControlDown() && Key == EKeys::F))) { Owner->ToggleDebug(Key == EKeys::F); return FReply::Handled(); }
+    if (!Event.IsRepeat() && Key == EKeys::F1) { Owner->ToggleHelp(); return FReply::Handled(); }
     if (Key == EKeys::Escape) { Mode->ReturnToPreparation(); return FReply::Handled(); }
     if (Mode->LocalPhase() != ELocalMatchPhase::Preparation)
     {

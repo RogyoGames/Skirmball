@@ -3,9 +3,9 @@ using BigCrimeToon.Runtime.Gameplay.Skirmball;
 
 internal static class CapacityReference
 {
-    internal static void Verify(SportCourt court)
+    internal static void Verify(Func<int, SportMatch> createMatch)
     {
-        var match = new SportMatch(court, 2);
+        var match = createMatch(2);
         var body = match.Players[0];
         void Require(bool expected, string action)
         {

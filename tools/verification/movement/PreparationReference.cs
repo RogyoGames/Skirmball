@@ -2,7 +2,7 @@ using BigCrimeToon.Runtime.Gameplay.Skirmball;
 
 internal static class PreparationReference
 {
-    internal static void Verify(SportCourt court)
+    internal static void Verify(Func<int, SportMatch> createMatch)
     {
         static void Require(bool value, string action)
         {
@@ -10,7 +10,7 @@ internal static class PreparationReference
         }
         foreach (int size in new[] {2,4})
         {
-            var match = new SportMatch(court,size);
+            var match = createMatch(size);
             var kit = match.Players[0].Kit;
             Require(match.Time == 0 && match.Score(0) == 0 && match.Score(1) == 0 && match.Ball.Owner == -1, "Fresh match");
             Require(kit.Credits == 12 && kit.Items.SequenceEqual(new[]{SportCapacity.Rifle,SportCapacity.Grenade,SportCapacity.Heal}), "Opening kit");

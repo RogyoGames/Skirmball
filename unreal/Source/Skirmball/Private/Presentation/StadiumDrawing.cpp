@@ -1,5 +1,6 @@
 #include "StadiumDrawing.h"
 #include "../Match/SportCourt.h"
+#include "../Match/SportMatch.h"
 #include "../Network/MatchState.h"
 #include "GameFramework/HUD.h"
 #include "Engine/Texture2D.h"
@@ -29,7 +30,7 @@ void FStadiumDrawing::Collect(FReferenceCollector &Collector)
     Collector.AddReferencedObject(Hatch);
 }
 
-void FStadiumDrawing::Draw(AHUD &Hud, const FMatchFrame &Frame, FVector2D Center, float Scale, float Delta)
+void FStadiumDrawing::Draw(AHUD &Hud, const FMatchFrame &Frame, FVector2D Center, float Scale, float Delta, const Skirmball::FSportMatch* Local, float Age)
 {
     auto Blit = [&](UTexture2D *Atlas, FIntPoint Grid, int FrameIndex, FVector2D At, FVector2D Size, FVector2D Pivot,
                     float Angle, bool Mirror) {
@@ -48,35 +49,37 @@ void FStadiumDrawing::Draw(AHUD &Hud, const FMatchFrame &Frame, FVector2D Center
         const auto Gate = Skirmball::FSportCourt::Gate(I);
         const auto Direction = Skirmball::FSportCourt::Inward(I);
         const float Angle = -FMath::RadiansToDegrees(FMath::Atan2(Direction.X, -Direction.Y));
-        Open[I] = FMath::FInterpConstantTo(Open[I], (Frame.GateMask & (1u << I)) ? 1.f : 0.f, Delta, 3.1f);
-        const int BlinkRow = I >= 4 && Frame.Tick % 1800 < 240 && Frame.Tick % 60 < 42 ? 8 : 0;
-        Blit(Doors[I], {8, 2}, BlinkRow + FMath::RoundToInt(Open[I] * 7), {Gate.X, Gate.Y}, {68. / 9, 130. / 9},
+        const bool DoorOpen = Local ? Local->DoorOpen(I) : (Frame.GateMask & (1u << I)) != 0;
+        Open[I] = FMath::FInterpConstantTo(Open[I], DoorOpen ? 1.f : 0.f, Delta, 3.1f);
+        const float Time = Local ? Local->ElapsedSeconds() : Frame.Tick / 60.f;
+        const int BlinkRow = I >= 4 && FMath::Fmod(Time, 30.f) < 4.f && FMath::Fmod(Time, 1.f) < .7f ? 40 : 0;
+        Blit(Doors[I], {8, 10}, BlinkRow + FMath::RoundToInt(Open[I] * 39), {Gate.X, Gate.Y}, {68. / 9, 130. / 9},
              {.5, 86. / 130}, Angle, false);
     }
     for (int I = 0; I < 4; ++I)
     {
         const auto At = Skirmball::FSportCourt::Hatch(I);
         HatchTravel[I] = FMath::FInterpConstantTo(HatchTravel[I], HatchRequested[I] ? 1.f : 0.f, Delta, 2.5f);
-        Blit(Hatch, {8, 2}, FMath::RoundToInt(HatchTravel[I] * 15), {At.X, At.Y}, {4, 4}, {.5, .5}, 0, false);
+        Blit(Hatch, {8, 7}, FMath::RoundToInt(HatchTravel[I] * 48), {At.X, At.Y}, {4, 4}, {.5, .5}, 0, false);
     }
-    const uint32 Elapsed = Frame.Tick - Frame.LastGoal;
+    const float GoalY = Local ? Local->GoalHeightOnCourt() : Frame.GoalY * .01f;
     for (int I = 0; I < 2; ++I)
     {
-        const bool React = Frame.LastScorer >= 0 && Frame.LastScorer != I && Elapsed < 126;
-        const int Lane = FMath::Clamp(4 - FMath::RoundToInt(Frame.GoalY * .015f), 0, 8);
+        const bool React = Frame.LastScorer >= 0 && Frame.LastScorer != I && Age < 2.1f;
+        const int Lane = FMath::Clamp(4 + FMath::RoundHalfToEven(-GoalY * 1.5f), 0, 8);
         if (!Nets.IsValidIndex(Lane))
         {
             continue;
         }
-        Blit(Nets[Lane], {8, 8}, React ? FMath::Clamp(1 + int(Elapsed) / 2, 1, 63) : 0, {I == 0 ? -32. : 32., 0},
+        Blit(Nets[Lane], {16, 16}, React ? FMath::Clamp(1 + FMath::FloorToInt(Age * 120.f), 1, 252) : 0, {I == 0 ? -32. : 32., 0},
              {44. / 9, 76. / 9}, {I == 0 ? 37. / 44 : 7. / 44, .5}, 0, I == 0);
     }
-    if (Frame.LastScorer >= 0 && Elapsed >= 120 && Elapsed < 195 && Frame.Home < 3 && Frame.Away < 3)
+    if (Frame.LastScorer >= 0 && Age >= 2.f && Age < 3.25f && !Frame.bFinished)
     {
-        Blit(Lift, {8, 4}, FMath::Min(31, int(Elapsed - 120) * 31 / 75), {}, {4, 4}, {.5, .5}, 0, false);
+        Blit(Lift, {16, 10}, FMath::Clamp(FMath::FloorToInt((Age - 2.f) * 120.f), 0, 149), {}, {4, 4}, {.5, .5}, 0, false);
     }
     else
     {
-        Blit(Hatch, {8, 2}, 0, {}, {4, 4}, {.5, .5}, 0, false);
+        Blit(Hatch, {8, 7}, 0, {}, {4, 4}, {.5, .5}, 0, false);
     }
 }

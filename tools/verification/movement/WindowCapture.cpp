@@ -27,6 +27,7 @@ struct GameWindow
     com_ptr<ID3D11Texture2D> Staging;
     Capture::Direct3D11CaptureFramePool Pool{nullptr};
     Capture::GraphicsCaptureSession Session{nullptr};
+    int64_t Timestamp = 0;
     int Width = 0;
     int Height = 0;
     explicit GameWindow(HWND Window)
@@ -47,29 +48,40 @@ struct GameWindow
             WinDx::DirectXPixelFormat::B8G8R8A8UIntNormalized,2,Size);
         Session=Pool.CreateCaptureSession(Item);
         Session.IsCursorCaptureEnabled(false);
+        if (const auto version = Session.try_as<Capture::IGraphicsCaptureSession5>()) { version.MinUpdateInterval(std::chrono::milliseconds(0)); }
         Session.StartCapture();
     }
 
-    bool Read(unsigned char* Pixels)
+    bool Read(unsigned char* Pixels, int X, int Y, int Columns, int Rows, size_t Capacity, int64_t Earliest = 0)
     {
+        if (!Pixels || X < 0 || Y < 0 || Columns < 1 || Rows < 1 || X > Width-Columns || Y > Height-Rows ||
+            size_t(Columns) * Rows * 4 > Capacity) { return false; }
         auto Frame = Pool.TryGetNextFrame();
         if (!Frame || Frame.ContentSize().Width!=Width || Frame.ContentSize().Height!=Height) { return false; }
+        Timestamp = Frame.SystemRelativeTime().count();
+        if (Timestamp < Earliest) { return false; }
         auto Access = Frame.Surface().as<Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
         com_ptr<ID3D11Texture2D> Texture;
         check_hresult(Access->GetInterface(__uuidof(ID3D11Texture2D),Texture.put_void()));
-        if (!Staging)
+        D3D11_TEXTURE2D_DESC Desc{}, Prior{};
+        Texture->GetDesc(&Desc);
+        if (Desc.Width < unsigned(X+Columns) || Desc.Height < unsigned(Y+Rows)) { return false; }
+        if (Staging) { Staging->GetDesc(&Prior); }
+        if (Prior.Width != unsigned(Columns) || Prior.Height != unsigned(Rows))
         {
-            D3D11_TEXTURE2D_DESC Desc{};
-            Texture->GetDesc(&Desc);
+            Staging = nullptr;
+            Desc.Width = Columns;
+            Desc.Height = Rows;
             Desc.Usage=D3D11_USAGE_STAGING; Desc.BindFlags=0; Desc.CPUAccessFlags=D3D11_CPU_ACCESS_READ; Desc.MiscFlags=0;
             check_hresult(Device->CreateTexture2D(&Desc,nullptr,Staging.put()));
         }
-        Context->CopyResource(Staging.get(),Texture.get());
+        const D3D11_BOX Region{unsigned(X), unsigned(Y), 0, unsigned(X+Columns), unsigned(Y+Rows), 1};
+        Context->CopySubresourceRegion(Staging.get(), 0, 0, 0, 0, Texture.get(), 0, &Region);
         D3D11_MAPPED_SUBRESOURCE Mapped{};
         check_hresult(Context->Map(Staging.get(),0,D3D11_MAP_READ,0,&Mapped));
-        for (int Y=0; Y<Height; ++Y)
+        for (int Row=0; Row<Rows; ++Row)
         {
-            std::memcpy(Pixels+Y*Width*4,static_cast<const unsigned char*>(Mapped.pData)+Y*Mapped.RowPitch,Width*4);
+            std::memcpy(Pixels+size_t(Row)*Columns*4,static_cast<const unsigned char*>(Mapped.pData)+size_t(Row)*Mapped.RowPitch,Columns*4);
         }
         Context->Unmap(Staging.get(),0);
         return true;
@@ -77,8 +89,8 @@ struct GameWindow
 
     ~GameWindow()
     {
-        if (Session) { Session.Close(); }
-        if (Pool) { Pool.Close(); }
+        if (Session) { Session.Close(); Session = nullptr; }
+        if (Pool) { Pool.Close(); Pool = nullptr; }
     }
 };
 
@@ -95,8 +107,23 @@ extern "C" __declspec(dllexport) GameWindow* OpenGameWindow(HWND Window, int* Wi
 
 extern "C" __declspec(dllexport) int ReadGameWindow(GameWindow* Source,unsigned char* Output)
 {
-    try { return Source->Read(Output) ? 1 : 0; }
+    try { return Source->Read(Output, 0, 0, Source->Width, Source->Height, size_t(Source->Width)*Source->Height*4) ? 1 : 0; }
     catch (...) { return -1; }
 }
 
+extern "C" __declspec(dllexport) int ReadGameWindowRegion(GameWindow* Source, unsigned char* Output,
+    int X, int Y, int Width, int Height, size_t Capacity)
+{
+    try { return Source->Read(Output, X, Y, Width, Height, Capacity) ? 1 : 0; }
+    catch (...) { return -1; }
+}
+
+extern "C" __declspec(dllexport) int ReadGameWindowRegionAfter(GameWindow* Source, unsigned char* Output,
+    int X, int Y, int Width, int Height, size_t Capacity, int64_t Earliest)
+{
+    try { return Source->Read(Output, X, Y, Width, Height, Capacity, Earliest) ? 1 : 0; }
+    catch (...) { return -1; }
+}
+
+extern "C" __declspec(dllexport) int64_t GameWindowTimestamp(GameWindow* Source) { return Source->Timestamp; }
 extern "C" __declspec(dllexport) void CloseGameWindow(GameWindow* Source) { delete Source; }

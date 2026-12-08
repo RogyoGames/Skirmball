@@ -71,10 +71,9 @@ bool FLoadout::AddStartingSlot()
 bool FLoadout::Buy(ECapacity Offer)
 {
     const int Cost = Price(Offer);
-    if (Money < Cost || Count >= static_cast<int>(Items.size())) { return false; }
+    if (Money < Cost) { return false; }
     if (std::find(Items.begin(), Items.begin() + Count, Offer) != Items.begin() + Count) { return false; }
-    Items[Count] = Offer;
-    Selected = Count++;
+    Items[Selected] = Offer;
     Money -= Cost;
     return true;
 }
@@ -89,8 +88,8 @@ FPoint FLockerRoom::Station(int Index) const
 
 FPoint FLockerRoom::Walk(FPoint Point) const
 {
-    Point.X = std::clamp(Point.X, -Width() * .5f + .5f, Width() * .5f - .5f);
-    Point.Y = std::clamp(Point.Y, -Height() * .5f + .5f, Height() * .5f - .5f);
+    Point.X = std::clamp(Point.X, -Width() * .5f + .75f, Width() * .5f - .75f);
+    Point.Y = std::clamp(Point.Y, -Height() * .5f + .42f, Height() * .5f - .8f);
     for (int I = 0; I < Size * 2; ++I)
     {
         const FPoint Counter = Station(I);
@@ -103,17 +102,20 @@ FPoint FLockerRoom::Walk(FPoint Point) const
     return Point;
 }
 
+int FLockerRoom::Nearest(FPoint Position) const
+{
+    for (int I = 0; I < Size*2; ++I)
+    {
+        if ((Station(I) - Position).LengthSquared() < 3.5f) { return I; }
+    }
+    return -1;
+}
+
 bool FLockerRoom::Buy(int Owner, FPoint Position, FLoadout& Kit)
 {
-    for (int I = Owner * 2; I < Owner * 2 + 2; ++I)
-    {
-        if ((Station(I) - Position).LengthSquared() < 3.24f && !(Sold & (1u << I)) &&
-            Kit.Buy(static_cast<ECapacity>((Rotation * 2 + I + 2) % 10)))
-        {
-            Sold |= 1u << I;
-            return true;
-        }
-    }
-    return false;
+    const int Index = Nearest(Position);
+    if (Index < 0 || Index/2 != Owner || (Sold & (1u << Index)) || !Kit.Buy(Offer(Index))) { return false; }
+    Sold |= 1u << Index;
+    return true;
 }
 }

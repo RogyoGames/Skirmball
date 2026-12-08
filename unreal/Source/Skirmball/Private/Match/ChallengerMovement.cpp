@@ -6,11 +6,6 @@ namespace Skirmball
 namespace
 {
 constexpr float HalfStep = 1.f / 120.f;
-FPoint Unit(FPoint V, FPoint Fallback)
-{
-    const float N = V.LengthSquared();
-    return N > .00001f ? V * (1.f / std::sqrt(N)) : Fallback;
-}
 FPoint Right(FPoint V)
 {
     return {V.Y, -V.X};
@@ -75,7 +70,7 @@ void AlongCover(FChallenger &P, FPoint Move, bool Use, FPoint Focus, const FChal
         for (int I = 0; I < Count; ++I)
         {
             const auto &Other = Roster[I];
-            if (&Other != &P && Other.Health && !Other.bInLocker && (Other.Position - Outside).LengthSquared() < 1.02f)
+            if (&Other != &P && !Other.IsDown() && !Other.bInLocker && (Other.Position - Outside).LengthSquared() < 1.02f)
             {
                 Available = false;
                 break;
@@ -118,7 +113,7 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, boo
     if ((Edges & Dash) && P.DashCooldown <= 0 && P.DashChain < 3)
     {
         Detach(P);
-        P.DashDirection = Unit(Move, P.Facing);
+        P.DashDirection = UnitDirection(Move, P.Facing);
         P.DashSeconds = .235f;
         P.DashCooldown = .215f;
         P.DashWindow = .59f;
@@ -145,7 +140,7 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, boo
     const bool Aimed = P.bGuard || Command.Focus > 33 || FireHeld;
     if (Command.Aim.LengthSquared() > .025f)
     {
-        P.Sight = Unit(Command.Aim, P.Sight);
+        P.Sight = UnitDirection(Command.Aim, P.Sight);
     }
     if (P.Cover >= 0)
     {
@@ -156,12 +151,12 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, boo
     {
         if (Aimed)
         {
-            P.Facing = Unit(P.Sight, P.Facing);
+            P.Facing = UnitDirection(P.Sight, P.Facing);
         }
         else if (Move.LengthSquared() > .025f)
         {
-            const FPoint To = Unit(Move, P.Facing);
-            P.Facing = Unit(P.Facing + (To - P.Facing) * (1.f - std::exp(-17.f * HalfStep)), To);
+            const FPoint To = UnitDirection(Move, P.Facing);
+            P.Facing = UnitDirection(P.Facing + (To - P.Facing) * (1.f - std::exp(-17.f * HalfStep)), To);
         }
         if (P.DashSeconds > 0)
         {
@@ -185,6 +180,21 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, boo
     }
     P.Velocity = (P.Position - Start) * (1.f / HalfStep);
 }
+}
+
+void FSportMatch::AdvanceMovementHalf(FChallenger& Player, const FSeatCommand& Command, bool Carrying, const FChallenger* Roster, int Count)
+{
+    Player.Previous = Player.Position;
+    Player.bAdvancedByDash = false;
+    StepAt120Hz(Player, Command, Command.Pressed, Carrying, Roster, Count);
+}
+
+void FChallenger::Place(FPoint At)
+{
+    Position = Previous = At;
+    Velocity = {};
+    DashSeconds = 0.f;
+    Detach(*this);
 }
 
 void FSportMatch::AdvanceMovement(FChallenger &P, const FSeatCommand &Command, bool Carrying, const FChallenger *Roster,

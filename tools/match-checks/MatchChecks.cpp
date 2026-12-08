@@ -119,7 +119,99 @@ static void CheckPreparation()
     for (int I=0; I<359; ++I) { Standard.Step({},15); }
     Require(Standard.Fleet().Count()==1,"Standard dispatch cadence");
     Standard.Step({},15);
-    Require(Standard.Fleet().Count()==2,"Second automatic dispatch");
+    Require(Standard.ElapsedSeconds() < 11.f && Standard.Fleet().Count()==1,"Reference clock before second dispatch");
+    Standard.Step({},15);
+    Require(Standard.ElapsedSeconds() >= 11.f && Standard.Fleet().Count()==2,"Second automatic dispatch");
+}
+
+static void CheckTeamPracticeTactics()
+{
+    std::array<FChallenger, 4> Players {};
+    Players[0].Position = {0, 0};
+    Players[1].Position = {6, 2};
+    Players[2].Position = {1, -3};
+    Players[3].Position = {-16, 5};
+    Players[2].Team = Players[3].Team = 1;
+    FBall Ball;
+    Ball.Carrier = 0;
+    FTeamTacticsView View{Players.data(), 2, 4, Ball, 1.f};
+    FTeamRoles Roles;
+    View.ReviewRoles(0, EAiLevel::High, Roles, FSportMatch::StepSeconds);
+    Require(Roles.Presser == 0 && Roles.Keeper == 1, "The nearest player presses and another covers the goal");
+    FBotDecision Carrier, Support;
+    const auto PassCommand = View.ChooseCommand(0, EAiLevel::High, Roles, Carrier, ECapacity::Rifle, nullptr);
+    Require((PassCommand.Pressed & Pass) != 0, "A pressured carrier uses the open passing lane");
+    View.SimulationSeconds += .3f;
+    const auto Release = View.ChooseCommand(0, EAiLevel::High, Roles, Carrier, ECapacity::Rifle, nullptr);
+    Require((Release.Released & Pass) != 0, "The tactical pass releases as a seat input");
+    Ball.Carrier = 2;
+    const auto Defend = View.ChooseCommand(1, EAiLevel::High, Roles, Support, ECapacity::Rifle, nullptr);
+    Require((Defend.Held & Through) != 0 && Defend.Move.X < 0.f, "The covering player retreats to defend");
+}
+
+static void CheckEndlessPractice()
+{
+    for (bool Endless : {false, true})
+    {
+        FSportMatch Match(2);
+        Match.SetEndlessPractice(Endless);
+        Match.EnableFleet(false);
+        const int Goals = Endless ? 4 : 3;
+        for (int Goal = 1; Goal <= Goals; ++Goal)
+        {
+            std::array<FSeatCommand, FSportMatch::MaxPlayers> Input {};
+            Match.Transport(0, {0, 0}, true);
+            Match.Step(Input, 15);
+            Require(Match.Ball().Carrier == 0, "Training kickoff pickup");
+            Match.Transport(0, {29.f, 0}, true);
+            Input[0].Aim = {1, 0};
+            Input[0].Pressed = Input[0].Held = Shot;
+            Match.Step(Input, 15);
+            Input[0].Pressed = 0;
+            for (int I = 0; I < 26; ++I) { Match.Step(Input, 15); }
+            Input[0].Held = 0;
+            Input[0].Released = Shot;
+            Match.Step(Input, 15);
+            Input[0] = {};
+            for (int I = 0; I < 90 && Match.Score(0) < Goal; ++I) { Match.Step(Input, 15); }
+            Require(Match.Score(0) == Goal, "Practice score counts each goal exactly once");
+            Require(Match.IsFinished() == (!Endless && Goal == 3), "Only a regulation match ends at three");
+            if (!Match.IsFinished())
+            {
+                for (int I = 0; I < 210 && Match.WaitingForKickoff(); ++I) { Match.Step(Input, 15); }
+                Require(!Match.WaitingForKickoff(), "Practice resumes on the same referee after a goal");
+            }
+        }
+    }
+}
+
+static void CheckLocalPresentation()
+{
+    FSportMatch Match;
+    Match.EnableFleet(false);
+    const FPoint Start {0.f, 0.f};
+    Match.Fire(Start, {12.f, 0.f}, 0, 1, 1.f);
+    Match.Warn({0.f, 6.f}, .1f, FSportMatch::RuleSeconds, -1, 1);
+    Match.StepLocal({}, 15);
+    Require(Match.NumShots() == 1, "Local projectile remains in flight");
+    const auto& Shot = Match.Projectile(0);
+    const FPoint Middle = Shot.PreviousPosition.InterpolateTo(Shot.Position, .5f);
+    Require(Shot.PreviousPosition.X == Start.X && std::abs(Middle.X - .05f) < .00001f, "Local projectile midpoint");
+    Require(Match.NumEffects() == 1 && Match.Effect(0).Kind == 1, "Blast begins at detonation");
+    const float Born = Match.Effect(0).BornSeconds;
+    Require(Born > Shot.BornSeconds, "Projectile and blast carry their own event times");
+    for (int I = 0; I < 83; ++I) { Match.StepLocal({}, 15); }
+    Require(Match.NumEffects() == 1 && Match.Effect(0).BornSeconds == Born, "Blast retains its final authored frames");
+    for (int I = 0; I < 4; ++I) { Match.StepLocal({}, 15); }
+    Require(Match.NumEffects() == 0, "Blast expires after the interpolation interval");
+
+    FSportMatch Stress(4);
+    Stress.PreparePressure();
+    for (int I = 0; I < Stress.Fleet().Count(); ++I)
+    {
+        const auto& Robot = Stress.Fleet().Unit(I);
+        Require((Robot.PreviousPosition - Robot.Position).LengthSquared() == 0.f, "Pressure spawn has no phantom approach");
+    }
 }
 
 static void Measure(bool Pressure)
@@ -150,13 +242,22 @@ static void Measure(bool Pressure)
         WallMicros[Steps/2], WallMicros[Steps*99/100], WallMicros.back());
 }
 
+int WriteExhibitionTrace(int Steps, const char* Output);
+int WriteActionTrace(const char* Cases, const char* Output);
+int WriteBallTrace(const char* Cases, const char* Output);
 int WriteMovementTrace(const char* InputFile, const char* OutputFile);
 
 int main(int Argc, char** Argv)
 {
+    if (Argc == 4 && std::strcmp(Argv[1], "--exhibition") == 0) { return WriteExhibitionTrace(std::atoi(Argv[2]), Argv[3]); }
+    if (Argc == 4 && std::strcmp(Argv[1], "--action-trace") == 0) { return WriteActionTrace(Argv[2], Argv[3]); }
+    if (Argc == 4 && std::strcmp(Argv[1], "--ball-trace") == 0) { return WriteBallTrace(Argv[2], Argv[3]); }
     if (Argc == 4 && std::strcmp(Argv[1], "--movement-trace") == 0) { return WriteMovementTrace(Argv[2], Argv[3]); }
     if (Argc == 2 && std::strcmp(Argv[1], "--benchmark") == 0) { Measure(false); Measure(true); return 0; }
     CheckPersonalCapacities();
+    CheckLocalPresentation();
+    CheckEndlessPractice();
+    CheckTeamPracticeTactics();
     int Hits = 0;
     for (int I = 0; I <= 300; ++I)
     {
@@ -173,9 +274,13 @@ int main(int Argc, char** Argv)
     for (int I = 0; I < 140 && Match.Ball().Carrier < 0; ++I) { Match.Step(Input, 15); }
     Require(Match.Ball().Carrier == 0, "Kickoff pickup");
     Input[0] = {};
+    Match.Transport(1, {-4.f, 2.f}, false);
     Input[0].Pressed = Input[0].Released = Pass;
     Match.Step(Input, 15);
-    Require(Match.Ball().Carrier == -1 && Match.Ball().Velocity.LengthSquared() > 0, "Short tap lost");
+    Require(Match.Ball().Carrier == 0, "Assisted pass bypassed the gather");
+    Input[0] = {};
+    for (int I=0; I<22 && Match.Ball().Carrier==0; ++I) { Match.Step(Input, 15); }
+    Require(Match.Ball().Carrier == -1 && Match.Ball().Velocity.LengthSquared() > 0, "Buffered pass did not leave the palm");
     Input[0] = {};
     for (int I = 0; I < 120 && Match.Ball().Carrier < 0; ++I) { Match.Step(Input, 15); }
     Require(Match.Ball().Carrier == 1, "Assisted pass did not reach teammate");

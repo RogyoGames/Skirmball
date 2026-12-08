@@ -1,4 +1,5 @@
 #include "LockerDrawing.h"
+#include "CapacityNames.h"
 #include "ChallengerDrawing.h"
 #include "MatchCamera.h"
 #include "../Match/LockerRoom.h"
@@ -33,9 +34,6 @@ void FLockerDrawing::Collect(FReferenceCollector &Collector)
 void FLockerDrawing::Draw(AHUD &Hud, const FMatchCamera &Camera, const FMatchFrame &Frame,
                           const TArray<TObjectPtr<UTexture2D>> &Players) const
 {
-    static const TCHAR *Names[] = {TEXT("Fusil"), TEXT("Grenade"),  TEXT("Tourelle"),   TEXT("Pistolet"),
-                                   TEXT("Drone"), TEXT("Bouclier"), TEXT("Réflecteur"), TEXT("Soin"),
-                                   TEXT("Boost"), TEXT("Sniper")};
     for (int Team = 0; Team < 2; ++Team)
     {
         if (!Camera.Occupied[Team])
@@ -68,7 +66,7 @@ void FLockerDrawing::Draw(AHUD &Hud, const FMatchCamera &Camera, const FMatchFra
                 Hud.DrawTexture(Terminal, P.X - Scale * 1.2, P.Y - Scale * 1.2, Scale * 2.4, Scale * 2.4, 0, 0, 1, 1);
             }
             const FString Label =
-                Sold ? TEXT("Vendu") : FString::Printf(TEXT("J%d · %s"), Base + I / 2 + 1, Names[Offer]);
+                Sold ? TEXT("Vendu") : FString::Printf(TEXT("J%d · %s"), Base + I / 2 + 1, Skirmball::CapacityLabels[Offer]);
             Hud.DrawText(Label, FLinearColor::White, P.X - Scale, P.Y + Scale * .85);
         }
         for (int I = Base; I < Base + Size; ++I)

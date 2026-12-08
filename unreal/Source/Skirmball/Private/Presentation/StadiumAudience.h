@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 
 class UCanvas;
+class FStadiumLight;
 class UTexture2D;
 struct FMatchFrame;
 
@@ -12,7 +13,8 @@ public:
     ~FStadiumAudience();
     void Load();
     void Collect(FReferenceCollector& Collector);
-    void Draw(UCanvas& Canvas, const FMatchFrame& Match, FVector2D Center, float Scale, float Delta);
+    const float* AdvanceCues(const FMatchFrame& Match,float Delta);
+    void Draw(UCanvas& Canvas, FStadiumLight& Light, FVector2D Center, float Scale);
 private:
     void* Library = nullptr;
     void* Show = nullptr;
@@ -21,6 +23,6 @@ private:
     void (*Destroy)(void*) = nullptr;
     int LastScorer = -1;
     uint32 LastGoal = 0;
-    float Accumulated = 0;
+    double Accumulated = 0;
     TObjectPtr<UTexture2D> Sheet;
 };

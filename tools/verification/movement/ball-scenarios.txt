@@ -1,0 +1,11 @@
+# name action press release mateX mateY opponentX opponentY moveX moveY
+front-pass 1 4 35 6 1 20 9 0 0
+rear-pass 1 4 35 -7 0 22 9 0 0
+crossing-receiver 1 4 38 6 0 21 9 0 0
+beyond-range 1 4 38 15 0 22 9 0 0
+pickup-buffer 1 0 1 5 1 22 9 0 0
+goal-shot 4 15 65 -9 -6 22 9 1 0
+diagonal-shot 4 15 65 -9 -6 22 9 1 1
+through-left 2 15 70 -9 -6 22 9 -1 0
+clearance 32 15 70 -9 -6 5 0 1 0
+interception 2 15 67 -9 -6 5 0 1 0

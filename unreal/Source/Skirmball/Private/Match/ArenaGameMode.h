@@ -28,7 +28,9 @@ public:
     void StartLocalRound(bool bWatch);
     void ToggleLocalPause();
     bool IsExhibition() const { return bExhibition; }
+    const Skirmball::FSportMatch& GetMatch() const { return Match; }
     int WinningTeam() const { return Match.Scorer(); }
+    float LocalPresentationFraction() const;
     bool SampleLocalChallenger(int Seat, Skirmball::FChallengerPose& Pose, float& MatchSeconds) const;
     virtual void Logout(AController* Exiting) override;
     virtual void Tick(float DeltaSeconds) override;

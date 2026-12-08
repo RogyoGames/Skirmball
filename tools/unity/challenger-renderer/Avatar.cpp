@@ -8,6 +8,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <cstring>
+#include <deque>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -21,9 +22,10 @@ using Input = std::array<float, InputCount>;
 using Sockets = std::array<float, OutputCount>;
 
 struct Pose {
-    explicit Pose(size_t bytes) : pixels(bytes) {}
+    explicit Pose(size_t bytes = 0) : pixels(bytes) {}
     std::vector<uint8_t> pixels;
     Sockets sockets{};
+    int holding = 0;
 };
 
 class Avatar final {
@@ -57,6 +59,7 @@ public:
         step_ = JS_GetPropertyStr(context_, global, "drawChallenger");
         JS_FreeValue(context_, global);
         worker_ = std::thread([this] { Loop(); });
+        SetVisible(false);
     }
 
     ~Avatar() {
@@ -70,6 +73,12 @@ public:
         JS_FreeValue(context_, step_);
         JS_FreeContext(context_);
         JS_FreeRuntime(runtime_);
+    }
+
+    void SetVisible(bool visible) {
+#ifdef _WIN32
+        SetThreadPriority(worker_.native_handle(), visible ? THREAD_PRIORITY_NORMAL : THREAD_PRIORITY_BELOW_NORMAL);
+#endif
     }
 
     void Submit(const float* state, bool wait, const float* poses, float fraction) {
@@ -97,6 +106,47 @@ public:
         return (state ? 2 : 0) | (*pixels ? 1 : 0);
     }
 
+    // Remote inputs are ordered samples of already received history. Keep completed images until playback reaches them.
+    void Schedule(const float* states, int count, float display, bool reset) {
+        std::lock_guard lock(mutex_);
+        if (!timed_ || reset || display < displayTime_) {
+            ResetTimeline(true);
+        }
+        displayTime_ = display;
+        while (pending_.size() > 1 && pending_[1][0] <= display) pending_.pop_front();
+        for (int i = 0; i < count; ++i) {
+            const float* state = states + i * InputCount;
+            if (state[0] <= lastScheduled_ || pending_.size() == TimelineCapacity) continue;
+            std::copy_n(state, InputCount, pending_.emplace_back().begin());
+            lastScheduled_ = state[0];
+        }
+        wake_.notify_one();
+    }
+
+    int TakeScheduled(float display, float* sockets, const void** pixels, float* completedTime, int* holding) {
+        *pixels = nullptr;
+        *completedTime = -1.f;
+        *holding = 0;
+        if (failed_.load(std::memory_order_acquire)) return -1;
+        std::unique_lock lock(mutex_, std::try_to_lock);
+        if (!lock.owns_lock() || !timed_) return 0;
+        *completedTime = newestCompleted_;
+        bool found = false;
+        while (readyCount_ && ready_[firstReady_].sockets[7] <= display) {
+            auto& current = ready_[firstReady_];
+            std::swap(readable_, current);
+            firstReady_ = (firstReady_ + 1) % TimelineCapacity;
+            --readyCount_;
+            found = true;
+        }
+        if (!found) return 0;
+        std::copy(readable_.sockets.begin(), readable_.sockets.end(), sockets);
+        *pixels = readable_.pixels.data();
+        *holding = readable_.holding;
+        wake_.notify_one();
+        return 1;
+    }
+
     std::string Error() {
         std::lock_guard lock(mutex_);
         return error_;
@@ -104,7 +154,17 @@ public:
 
     Drawing drawing;
 private:
+    void ResetTimeline(bool timed) {
+        timed_ = timed;
+        ++generation_;
+        readyCount_ = firstReady_ = 0;
+        pending_.clear();
+        lastScheduled_ = newestCompleted_ = -1.f;
+        fresh_ = false;
+    }
+
     uint64_t Request(const float* state, const float* poses, float fraction) {
+        if (timed_) ResetTimeline(false);
         std::copy_n(state, InputCount, requested_.begin());
         if (poses) std::copy_n(poses, 192, requestedPoses_.begin());
         else requestedPoses_[0] = 0;
@@ -187,20 +247,30 @@ private:
     }
 
     void Loop() {
-#ifdef _WIN32
-        // Let simulation and presentation meet their deadlines before asynchronous raster work.
-        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
-#endif
         JS_UpdateStackTop(runtime_);
         for (;;) {
-            uint64_t ticket;
+            uint64_t ticket = 0, generation;
+            bool timed;
             {
                 std::unique_lock lock(mutex_);
-                wake_.wait(lock, [&] { return stopped_ || submitted_ > completed_; });
+                wake_.wait(lock, [&] {
+                    return stopped_ || (timed_ ? !pending_.empty() && readyCount_ < TimelineCapacity : submitted_ > completed_);
+                });
                 if (stopped_) return;
-                std::copy(requested_.begin(), requested_.end(), values_.begin());
-                poses_ = requestedPoses_;
-                ticket = submitted_;
+                generation = generation_;
+                timed = timed_;
+                if (timed) {
+                    // After a stall, catch up to the latest due sample before preparing the remaining future poses.
+                    while (pending_.size() > 1 && pending_[1][0] <= displayTime_) pending_.pop_front();
+                    std::copy(pending_.front().begin(), pending_.front().end(), values_.begin());
+                    pending_.pop_front();
+                    poses_[0] = 0;
+                    poses_[192] = 1.f;
+                } else {
+                    std::copy(requested_.begin(), requested_.end(), values_.begin());
+                    poses_ = requestedPoses_;
+                    ticket = submitted_;
+                }
             }
             auto call = JS_Call(context_, step_, JS_UNDEFINED, 0, nullptr);
             if (JS_IsException(call)) {
@@ -221,11 +291,22 @@ private:
                 return;
             }
             std::copy_n(values_.begin() + InputCount, OutputCount, working_.sockets.begin());
+            working_.holding = values_[15] != 0.f;
             {
                 std::lock_guard lock(mutex_);
-                std::swap(working_, published_);
-                completed_ = ticket;
-                fresh_ = true;
+                if (!timed) completed_ = ticket;
+                if (generation == generation_) {
+                    if (timed) {
+                        auto& target = ready_[(firstReady_ + readyCount_) % TimelineCapacity];
+                        target.pixels.resize(working_.pixels.size());
+                        std::swap(target, working_);
+                        newestCompleted_ = target.sockets[7];
+                        ++readyCount_;
+                    } else {
+                        std::swap(working_, published_);
+                        fresh_ = true;
+                    }
+                }
             }
             finished_.notify_all();
         }
@@ -238,6 +319,13 @@ private:
     std::thread worker_;
     std::mutex mutex_;
     std::condition_variable wake_, finished_;
+    static constexpr int TimelineCapacity = 24;
+    std::deque<Input> pending_;
+    std::array<Pose, TimelineCapacity> ready_;
+    int firstReady_ = 0, readyCount_ = 0;
+    uint64_t generation_ = 0;
+    float displayTime_ = -1.f, lastScheduled_ = -1.f, newestCompleted_ = -1.f;
+    bool timed_ = false;
     Input requested_{};
     GaitPoses poses_{}, requestedPoses_{};
     Pose working_, published_, readable_;
@@ -258,6 +346,7 @@ ILS_API void* IlsCreate(const char* script, int size, float density) {
         return nullptr;
     }
 }
+ILS_API void IlsSetVisible(Avatar* avatar, int visible) { avatar->SetVisible(visible != 0); }
 ILS_API void IlsSubmit(Avatar* avatar, const float* values, int wait, const float* poses, float fraction) { avatar->Submit(values, wait != 0, poses, fraction); }
 ILS_API const void* IlsTake(Avatar* avatar, float* sockets) { return avatar->Take(sockets); }
 ILS_API int IlsExchange(Avatar* avatar, const float* state, const float* poses, float fraction, float* sockets, const void** pixels) {
@@ -266,5 +355,11 @@ ILS_API int IlsExchange(Avatar* avatar, const float* state, const float* poses, 
 ILS_API const char* IlsError(Avatar* avatar) {
     if (avatar) lastError = avatar->Error();
     return lastError.c_str();
+}
+ILS_API void SkirmballSchedulePoses(Avatar* avatar, const float* states, int count, float display, int reset) {
+    avatar->Schedule(states, count, display, reset != 0);
+}
+ILS_API int SkirmballTakePose(Avatar* avatar, float display, float* sockets, const void** pixels, float* completedTime, int* holding) {
+    return avatar->TakeScheduled(display, sockets, pixels, completedTime, holding);
 }
 ILS_API void IlsDestroy(Avatar* avatar) { delete avatar; }

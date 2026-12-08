@@ -27,5 +27,6 @@ const lookup = roles.map(role => {
     return '    {'+poses.map(pose => index(pose) >= 0 ? index(pose) : index('move')).join(', ')+'},';
 });
 await writeFile(destination, ['// Generated from Graphite.json by tools/art/export-fleet-frames.mjs.',
+    'enum class EFleetClip : uint8 { '+clips.map(c => c.id.split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join('')).join(', ')+' };',
     'constexpr FFleetFrame Frames[] = {',...frames,'};','constexpr FFleetClip Clips[] = {',...ranges,'};',
     'constexpr uint8 RolePoses[][5] = {',...lookup,'};',''].join('\n'));

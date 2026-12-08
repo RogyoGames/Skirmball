@@ -27,6 +27,21 @@ export function checkVirtualGamepad(samples) {
     return { movement, dash, neutral, receipt };
 }
 
+export function checkNetworkActions(log, samples) {
+    const basic = checkVirtualGamepad(samples);
+    if (!basic) return undefined;
+    const fire = /Skirmball gamepad seat=0 seq=(\d+)[^\n]*? held=(\d+) pressed=(\d+)/g;
+    const trigger = [...log.matchAll(fire)].find(row => Number(row[1]) > basic.dash.sequence &&
+        Number(row[1]) < basic.neutral.sequence && (Number(row[2]) & 16) && (Number(row[3]) & 16));
+    if (!trigger) return undefined;
+    const states = [...log.matchAll(/Skirmball observed action seat=0 tick=(\d+) receipt=(\d+) hp=(\d+) pose=(\d+) kit=\d+ lastShot=(\d+)/g)]
+        .map(row => row.slice(1).map(Number));
+    const dash = states.find(([,receipt,hp,pose]) => receipt >= basic.dash.sequence && hp > 0 && (pose & 1));
+    const before = states.filter(([,receipt]) => receipt < Number(trigger[1])).at(-1);
+    const shot = before && states.find(([,receipt,hp,,lastShot]) => receipt >= Number(trigger[1]) && hp > 0 && lastShot > before[4]);
+    return dash && shot ? {...basic, dashTick:dash[0], fireSequence:Number(trigger[1]), weaponTick:shot[4]} : undefined;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const log = await readFile(process.argv[2], 'utf8');
     const evidence = checkVirtualGamepad(readGamepadTrace(log));

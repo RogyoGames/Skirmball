@@ -22,6 +22,7 @@ void FChallengerMarkers::Load()
 {
     const FString Root = FPaths::ProjectContentDir() / TEXT("StadiumMedia");
     Disc = FImageUtils::ImportFileAsTexture2D(Root / TEXT("PlayerMarker.png"));
+    Lock = FImageUtils::ImportFileAsTexture2D(Root / TEXT("Lock.png"));
     Ring = FImageUtils::ImportFileAsTexture2D(Root / TEXT("Ring.png"));
 }
 
@@ -29,6 +30,7 @@ void FChallengerMarkers::Collect(FReferenceCollector& Collector)
 {
     Collector.AddReferencedObject(Disc);
     Collector.AddReferencedObject(Ring);
+    Collector.AddReferencedObject(Lock);
 }
 
 void FChallengerMarkers::DrawGround(AHUD& Hud, FVector2D Center, float Scale, int LocalSeat, bool Home) const
@@ -38,6 +40,14 @@ void FChallengerMarkers::DrawGround(AHUD& Hud, FVector2D Center, float Scale, in
     const float Width = 2.4f * Scale;
     Hud.DrawTexture(Disc, Center.X - Width*.5f, Center.Y - Width*.5f, Width, Width,
         2.f/324, 2.f/324, 320.f/324, 320.f/324, Tint);
+}
+
+void FChallengerMarkers::DrawSelection(AHUD& Hud,FVector2D Center,float Scale,float Time,bool Target,bool Receiver) const
+{
+    if (!Lock || (!Target && !Receiver)) { return; }
+    const float Width=1.87f*Scale, Angle=Time*(Target?-74.f:42.f);
+    Hud.DrawTexture(Lock,Center.X-Width*.5f,Center.Y-Width*.5f,Width,Width,0,0,1,1,
+        Receiver?FLinearColor(1,.83f,.32f):FLinearColor(1,.42f,.24f),BLEND_Translucent,1,false,Angle,{.5,.5});
 }
 
 float FChallengerMarkers::StatusDiameter(float MatchSeconds)

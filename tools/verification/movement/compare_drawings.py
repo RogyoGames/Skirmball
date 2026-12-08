@@ -65,11 +65,14 @@ class SportDrawing:
         state[0], state[17], state[27] = now, 2, 3
         for channel, value in zip(CHANNELS, pose, strict=True):
             state[channel] = value
+        return self.paint(state)
+
+    def paint(self, state: ctypes.Array[ctypes.c_float]) -> np.ndarray:
         sockets = (ctypes.c_float * 9)()
         self.library.IlsSubmit(self.actor, state, 1, None, 1)
         pixels = self.library.IlsTake(self.actor, sockets)
         if not pixels or sockets[7] != state[0]:
-            raise RuntimeError(f"No matching drawing at {now}s")
+            raise RuntimeError(f"No matching drawing at {state[0]}s")
         data = ctypes.string_at(pixels, SIDE * SIDE * 4)
         return np.frombuffer(data, np.uint8).reshape((SIDE, SIDE, 4))[::-1]
 

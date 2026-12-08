@@ -3,22 +3,28 @@ using System.Numerics;
 using BigCrimeToon.Runtime.Gameplay.Skirmball;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-if (args.Length == 2 && args[1] == "--capacities")
+if (args.Length < 2) throw new ArgumentException("Supply the Unity Court.json and a verification mode.");
+var courtPath = Path.GetFullPath(args[0]);
+using var courtStream = File.OpenRead(courtPath);
+var court = new SportCourt(courtStream);
+#if LEGACY_SPORT_MATCH
+SportMatch CreateMatch(int size) => new SportMatch(court, size);
+#else
+var assets = Directory.GetParent(courtPath)!.Parent!.Parent!;
+using var designStream = File.OpenRead(Path.Combine(assets.FullName, "BigCrimeToon", "Resources", "Shutout", "Challenger.json"));
+var design = BigCrimeToon.Runtime.Gameplay.Challenger.ChallengerDesign.Read(designStream);
+SportMatch CreateMatch(int size) => new SportMatch(court, size, design);
+#endif
+switch (args.Length, args[1])
 {
-    using var source = File.OpenRead(args[0]);
-    CapacityReference.Verify(new SportCourt(source));
-    return;
-}
-if (args.Length == 2 && args[1] == "--preparation")
-{
-    using var source = File.OpenRead(args[0]);
-    PreparationReference.Verify(new SportCourt(source));
-    return;
+    case (2, "--capacities"): CapacityReference.Verify(CreateMatch); return;
+    case (2, "--preparation"): PreparationReference.Verify(CreateMatch); return;
+    case (4, "--exhibition"): ExhibitionReference.Record(CreateMatch, int.Parse(args[2]), args[3]); return;
+    case (4, "--actions"): ActionReference.Record(CreateMatch, args[2], args[3]); return;
+    case (4, "--ball"): BallReference.Record(CreateMatch, args[2], args[3]); return;
 }
 if (args.Length != 3) throw new ArgumentException("Supply court, input script and trace output.");
-using var courtStream = File.OpenRead(args[0]);
-var court = new SportCourt(courtStream);
-var match = new SportMatch(court, 2);
+var match = CreateMatch(2);
 SportChallenger? player = null;
 string last = "";
 int tick = 0;

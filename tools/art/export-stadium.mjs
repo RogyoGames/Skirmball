@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 import {browser} from '../../assets-bank/tests/viewer/cdp.mjs';
 const id=process.argv[2];
 if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Expected the active verification space');
+const motionOnly=process.argv.includes('--motion');
 const space=resolve('tmp',id);
 const runtime=async name=>JSON.parse(await readFile(resolve(space,'runtime',name+'.json'),'utf8'));
 const c=await browser((await runtime('browser')).port);
@@ -13,13 +14,25 @@ try{
  const url=(await runtime('fixture-host')).url;
  await c.send('Page.navigate',{url:url+'stadium/stadium.html'});
  for(let attempt=0;attempt<80&&!await c.evaluate('!!document.querySelector("#map")');attempt++)await new Promise(r=>setTimeout(r,100));
- const data=await c.evaluate('('+bake.toString()+')()');
- for(const [name,encoded] of Object.entries(data.pictures))await writeFile(resolve(dest,name+'.png'),Buffer.from(encoded.split(',')[1],'base64'));
- await writeFile(resolve(dest,'Court.json'),JSON.stringify(data.layout));
- console.log(Object.keys(data.pictures).length+' images, '+data.layout.seats.length+' seats, '+data.layout.doors.length+' entrances');
+ await c.evaluate('void (('+bake.toString()+')('+JSON.stringify(motionOnly)+').then(result => { window.stadiumExport = result; }, error => { window.stadiumExportError = String(error.stack || error); }))');
+ const deadline=Date.now()+600000;
+ while(!await c.evaluate('Boolean(window.stadiumExport || window.stadiumExportError)')){
+  if(Date.now()>deadline)throw Error('Stadium export exceeded ten minutes');
+  await new Promise(resolve=>setTimeout(resolve,300));
+ }
+ const failure=await c.evaluate('window.stadiumExportError');
+ if(failure)throw Error(failure);
+ const names=await c.evaluate('Object.keys(window.stadiumExport.pictures)');
+ for(const name of names){
+  const encoded=await c.evaluate('window.stadiumExport.pictures['+JSON.stringify(name)+']');
+  await writeFile(resolve(dest,name+'.png'),Buffer.from(encoded.split(',')[1],'base64'));
+ }
+ const layout=await c.evaluate('window.stadiumExport.layout');
+ if(layout)await writeFile(resolve(dest,'Court.json'),JSON.stringify(layout));
+ console.log(names.length+' stadium textures exported');
 }finally{await c.close();}
 
-async function bake(){
+async function bake(motionOnly){
  const [{ballGeometry,ballPlan},{StadiumDrawing},{Locker},{createGoalNet},{Handling}]=await Promise.all([
  import('./plan.js'),import('./drawing.js'),import('./match/locker.js'),import('./goal-net-model.js'),import('./match/handling.js')]);
  const read=async n=>(await fetch(n)).text();
@@ -47,8 +60,8 @@ async function bake(){
  const doors=[];
  for(const {node,gate} of art.gateViews){
   const copy=node.cloneNode(true);copy.removeAttribute('transform');node.remove();
-  const i=doors.length,box=[-34,-86,68,130],size=2,fw=box[2]*size,fh=box[3]*size,frames=8;
-  const atlas=canvas(fw*frames,fh*2),context=atlas.getContext('2d');
+  const i=doors.length,box=[-34,-86,68,130],size=2,fw=box[2]*size,fh=box[3]*size,frames=40,columns=8;
+  const atlas=canvas(fw*columns,fh*(frames/columns)*2),context=atlas.getContext('2d');
   for(let pulse=0;pulse<2;pulse++)for(let f=0;f<frames;f++){
    for(const leaf of copy.querySelectorAll('.gate-leaf')){
     const travel=parseFloat(leaf.style.getPropertyValue('--travel'));
@@ -56,26 +69,26 @@ async function bake(){
    }
    for(const led of copy.querySelectorAll('.gate-emission'))led.style.opacity=f/(frames-1);
    for(const led of copy.querySelectorAll('.floor-neon'))led.style.opacity=pulse;
-   context.drawImage(await pic(wrap(box.join(' '),fw,fh,xml(copy))),f*fw,pulse*fh);
+   context.drawImage(await pic(wrap(box.join(' '),fw,fh,xml(copy))),(f%columns)*fw,(pulse*(frames/columns)+Math.floor(f/columns))*fh);
   }
   pictures['Door'+i]=atlas.toDataURL();
   doors.push({x:gate.x/9,y:-gate.y/9,angle:-gate.a,team:gate.kind==='robot'?-1:Number(gate.team==='b')});
  }
- const kickPixels=256,kick=canvas(8*kickPixels,4*kickPixels),kc=kick.getContext('2d');const under=pad.querySelector('[data-carriage] use:last-child');
- for(let i=0;i<32;i++){const t=i/31,opening=Math.min(1,t/.29,(1-t)/.34),u=Math.min(1,t/.54);
+ const kickPixels=256,kick=canvas(16*kickPixels,10*kickPixels),kc=kick.getContext('2d');const under=pad.querySelector('[data-carriage] use:last-child');
+ for(let i=0;i<150;i++){const t=i/149,opening=Math.min(1,t/.29,(1-t)/.34),u=Math.min(1,t/.54);
  for(const leaf of pad.querySelectorAll('[data-leaf]'))leaf.setAttribute('transform','translate(0 '+(Number(leaf.dataset.leaf)*15*opening)+')');
  under?.setAttribute('opacity',t<.54?1:0);under?.setAttribute('transform','scale('+(.66+.34*u)+')');lift.setAttribute('opacity',t>=.54?1:0);
- const src=wrap('-18 -18 36 36',kickPixels,kickPixels,defs+xml(pad)+xml(lift));kc.drawImage(await pic(src),(i%8)*kickPixels,Math.floor(i/8)*kickPixels);}
+ const src=wrap('-18 -18 36 36',kickPixels,kickPixels,defs+xml(pad)+xml(lift));kc.drawImage(await pic(src),(i%16)*kickPixels,Math.floor(i/16)*kickPixels);}
  pictures.Kickoff=kick.toDataURL();
- const fieldHatch=art.hatch.cloneNode(true),hatchPixels=256,hatchSheet=canvas(8*hatchPixels,2*hatchPixels),hatchContext=hatchSheet.getContext('2d');
- for(let i=0;i<16;i++){
-  const t=i/15;
+ const fieldHatch=art.hatch.cloneNode(true),hatchPixels=256,hatchSheet=canvas(8*hatchPixels,7*hatchPixels),hatchContext=hatchSheet.getContext('2d');
+ for(let i=0;i<49;i++){
+  const t=i/48;
   for(const leaf of fieldHatch.querySelectorAll('[data-leaf]'))leaf.setAttribute('transform','translate(0 '+(Number(leaf.dataset.leaf)*15*t)+')');
   hatchContext.drawImage(await pic(wrap('-18 -18 36 36',hatchPixels,hatchPixels,defs+xml(fieldHatch))),(i%8)*hatchPixels,Math.floor(i/8)*hatchPixels);
  }
  pictures.EquipmentLift=hatchSheet.toDataURL();
  for(const mount of svg.querySelectorAll('[aria-label^="Trappe polyvalente"]'))mount.remove();
- await slice('Court',[v.x,v.y,W,H],xml(svg).replace(/^[\s\S]*?<svg[^>]*>/,'').replace(/<\/svg>$/,''));
+ if(!motionOnly)await slice('Court',[v.x,v.y,W,H],xml(svg).replace(/^[\s\S]*?<svg[^>]*>/,'').replace(/<\/svg>$/,''));
  const net=createGoalNet(plan.goal);
  const [{goalPainter},{prepareNetPulse}]=await Promise.all([import('./goal-net-paint.js'),import('./goal-net-energy.js')]);
  const painter=goalPainter(net);
@@ -84,11 +97,14 @@ async function bake(){
   if(!Number.isFinite(shot.events.line)||!Number.isFinite(shot.events.contact)||!shot.samples.at(-1).collected)throw Error('Incomplete net collection in lane '+lane);
   shot.at=t=>shot.samples[Math.max(0,Math.min(shot.samples.length-1,Math.round(t*net.hz)))];
   shot.pulse=prepareNetPulse(net,shot);
-  const a=canvas(8*88,8*152),p=a.getContext('2d');
-  for(let f=0;f<64;f++){p.save();p.translate((f%8)*88,Math.floor(f/8)*152);p.beginPath();p.rect(0,0,88,152);p.clip();p.scale(2,2);p.translate(7,38);p.lineJoin=p.lineCap='round';
-   if(f===0)painter.rest(p,2);else painter.paint(p,shot,shot.events.line+(f-1)/30,2,1);p.restore();}
+  const a=canvas(16*88,16*152),p=a.getContext('2d');
+  for(let f=0;f<253;f++){
+   if(f%16===0)await new Promise(resolve=>setTimeout(resolve,0));
+   p.save();p.translate((f%16)*88,Math.floor(f/16)*152);p.beginPath();p.rect(0,0,88,152);p.clip();p.scale(2,2);p.translate(7,38);p.lineJoin=p.lineCap='round';
+   if(f===0)painter.rest(p,2);else painter.paint(p,shot,shot.events.line+(f-1)/120,2,1);p.restore();}
   pictures['Goal'+lane]=a.toDataURL();
  }
+ if(motionOnly)return {pictures};
  const point=([x,y])=>({x:x/9,y:-y/9});
  const marks=canvas(Math.round(W*2),Math.round(H*2)),ink=marks.getContext('2d');ink.scale(2,2);ink.translate(-v.x,-v.y);ink.lineWidth=1.8;ink.strokeStyle='white';ink.lineCap='round';for(const led of art.scoreLeds)ink.stroke(led.path);
  pictures.Markings=marks.toDataURL();

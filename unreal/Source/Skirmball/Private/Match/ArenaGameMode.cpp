@@ -30,6 +30,7 @@ void AArenaGameMode::InitGame(const FString& MapName, const FString& Options, FS
 #if UE_SERVER && !UE_BUILD_SHIPPING
     bMeasureTicks = FParse::Param(FCommandLine::Get(),TEXT("SkirmballTickProbe"));
 #endif
+    Match.SetEndlessPractice(UGameplayStatics::HasOption(Options, TEXT("EndlessPractice")));
     Setup.TeamSize = DefaultSize == 4 ? 4 : 2;
     if (UGameplayStatics::HasOption(Options, TEXT("Reinforced"))) { Setup.Fleet.Select(Skirmball::EFleetMode::Reinforced); }
     const FString Levels = UGameplayStatics::ParseOption(Options, TEXT("AiLevels"));
@@ -85,14 +86,27 @@ FString AArenaGameMode::InitNewPlayer(APlayerController* NewPlayer, const FUniqu
     return TEXT("Il ne reste aucune place dans cette équipe.");
 }
 
+float AArenaGameMode::LocalPresentationFraction() const
+{
+    return Phase == ELocalMatchPhase::Playing ? FMath::Clamp(float(Accumulator * 120.), 0.f, 1.f) : 1.f;
+}
+
 bool AArenaGameMode::SampleLocalChallenger(int Seat, Skirmball::FChallengerPose& Pose, float& MatchSeconds) const
 {
     if (Seat<0 || Seat>=Match.NumPlayers()) { return false; }
     const auto& Body=Match.Player(Seat);
     const auto Latest=Skirmball::FChallengerPose::Read(Body);
+    if (GetNetMode()==NM_Standalone)
+    {
+        const float Fraction = LocalPresentationFraction();
+        MatchSeconds=FMath::Max(0.f,Match.LocalSeconds()-(1.f-Fraction)*Skirmball::FSportMatch::RuleSeconds);
+        Pose=Body.bHasPosePair && !Body.IsDown() && !Body.bInLocker && !Match.IsFinished() ?
+            Skirmball::FChallengerPose::Sample(Body.StartPose,Latest,Fraction) : Latest;
+        return true;
+    }
     const float Alpha=FMath::Clamp(float(Accumulator*60.),0.f,1.f);
     MatchSeconds=(FMath::Max(0.,double(Match.Tick())-1.)+Alpha)/60.;
-    if (!Body.bHasPosePair || !Body.Health || Body.bInLocker || Match.IsFinished())
+    if (!Body.bHasPosePair || Body.IsDown() || Body.bInLocker || Match.IsFinished())
     {
         Pose=Latest;
     }
@@ -125,11 +139,24 @@ void AArenaGameMode::Tick(float DeltaSeconds)
         RefreshLocalDevices();
         NextDeviceRefresh = GetWorld()->TimeSeconds + .5;
     }
+    if (Phase == ELocalMatchPhase::Finished)
+    {
+        Accumulator += DeltaSeconds;
+        while (Accumulator >= 1.0 / 120.0)
+        {
+            Accumulator -= 1.0 / 120.0;
+            Match.StepLocal({}, 0);
+        }
+        if (auto* State = GetGameState<AMatchState>()) { State->Capture(Match); }
+        return;
+    }
     if (Phase != ELocalMatchPhase::Playing) { return; }
     Accumulator += DeltaSeconds;
-    while (Accumulator + 1.e-9 >= 1.0 / 60.0)
+    const bool Local = GetNetMode()==NM_Standalone;
+    const double StepDuration = Local ? 1.0/120.0 : 1.0/60.0;
+    while (Accumulator + 1.e-9 >= StepDuration)
     {
-        Accumulator -= 1.0 / 60.0;
+        Accumulator -= StepDuration;
         std::array<Skirmball::FSeatCommand, Skirmball::FSportMatch::MaxPlayers> Commands {};
         uint8 HumanSeats = 0;
         for (int S = 0; S < Match.NumPlayers(); ++S)
@@ -146,7 +173,7 @@ void AArenaGameMode::Tick(float DeltaSeconds)
         if (bCircleReview)
         {
             Commands = {};
-            const float OrbitAngle = Match.Tick() * (.8f/60.f);
+            const float OrbitAngle = Match.ElapsedSeconds() * .8f;
             Commands[0].Move = {FMath::Cos(OrbitAngle), FMath::Sin(OrbitAngle)};
             HumanSeats = 0xff;
         }
@@ -155,7 +182,8 @@ void AArenaGameMode::Tick(float DeltaSeconds)
         static const bool TrackHealing = FParse::Param(FCommandLine::Get(), TEXT("SkirmballHealingReview"));
         const bool WasHealing = TrackHealing && Match.Player(0).Personal.Healing;
 #endif
-        Match.Step(Commands, HumanSeats);
+        if (Local) { Match.StepLocal(Commands,HumanSeats); }
+        else { Match.Step(Commands,HumanSeats); }
 #if !UE_BUILD_SHIPPING
         if (TrackHealing && WasHealing != Match.Player(0).Personal.Healing)
         {
@@ -174,7 +202,12 @@ void AArenaGameMode::Tick(float DeltaSeconds)
             }
         }
         if (auto* State = GetGameState<AMatchState>()) { State->Capture(Match); }
-        if (GetNetMode() == NM_Standalone && Match.IsFinished()) { Phase = ELocalMatchPhase::Finished; Accumulator = 0; break; }
+        if (Local && Match.IsFinished())
+        {
+            Phase = ELocalMatchPhase::Finished;
+            UE_LOG(LogTemp, Display, TEXT("Skirmball local full time score=%d-%d seconds=%.3f"), Match.Score(0), Match.Score(1), Match.ElapsedSeconds());
+            break;
+        }
     }
 #if UE_SERVER && !UE_BUILD_SHIPPING
     if (bMeasureTicks) { Timing.Record(Before, Match.Tick(), StartedAt); }

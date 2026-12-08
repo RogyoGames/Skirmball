@@ -6,14 +6,41 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/Texture2D.h"
 
-bool AArenaHud::PrepareChallengers(const AMatchState& State, FVector2D (&Positions)[8])
+namespace
 {
-    const FMatchFrame& Frame = State.GetFrame();
-    const float ObservedSeconds = State.PresentationSeconds();
+void WriteNetworkDrawing(const FMatchView& Raster, int I, float (&Channels)[32])
+{
+    const auto& ArtFrame = Raster.From;
+    Channels[0] = float(Raster.MotionTick / 60.);
+    Raster.Player(I).Write(Channels);
+    const auto& Next = Raster.To.Gestures.IsValidIndex(I) ? Raster.To.Gestures[I] : ArtFrame.Gestures[I];
+    const bool ReceivedBetweenFrames = Raster.Ball.State.Carrier == I && ArtFrame.Carrier != I;
+    const bool KnownGather = ReceivedBetweenFrames && (Next.Effects & 32) && Raster.Age(Next.LastThrow) >= 0.f;
+    const auto& Gesture = KnownGather ? Next : ArtFrame.Gestures[I];
+    const float Angle = Gesture.Direction * (2.f * PI / 256.f);
+    const bool Carrying = Raster.Ball.State.Carrier == I;
+    const Skirmball::FChallengerActionPose Action {
+        ArtFrame.Equipment[I], I < ArtFrame.HomeSize ? 0 : 1, Gesture.Kind, Carrying, bool(Gesture.Effects & 32),
+        bool(Gesture.Effects & 16), bool(Gesture.Effects & 4), bool(Gesture.Effects & 64),
+        Gesture.Kind || (Gesture.Effects & 32) ? Raster.Age(Gesture.LastThrow) : 2.f,
+        Gesture.Power / 255.f, (Gesture.Effects & 8) ? Raster.Age(Gesture.LastShot) : 3.f,
+        float(FMath::Max(Gesture.Shield, Gesture.Reflector)),
+        Carrying && Raster.Ball.State.Charge == Skirmball::Shot ? Raster.ChargePower() : -1.f,
+        {FMath::Cos(Angle), FMath::Sin(Angle)}, {Gesture.Contact.X * .01f, Gesture.Contact.Y * .01f},
+        Gesture.ContactYaw * .0001f};
+    Action.Write(Channels);
+}
+}
+
+bool AArenaHud::PrepareChallengers(const FMatchView& View, FVector2D (&Positions)[8])
+{
+    const FMatchFrame& Frame = View.From;
+    const auto* State = GetWorld()->GetGameState<AMatchState>();
+    const bool bNetworkClient = GetNetMode() == NM_Client && State;
+    const double Horizon = bNetworkClient ? State->PrepareDrawing(View).MotionTick : View.MotionTick;
     bool Ready = Drawing && !Frame.Players.IsEmpty() && Frame.Players.Num() <= 8;
     for (int I = 0; I < FMath::Min(Frame.Players.Num(), 8); ++I)
     {
-        const FVector2D P = State.SmoothedPlayer(I);
         const bool bHome = I < Frame.HomeSize;
         while (RigTextures.Num() <= I)
         {
@@ -22,66 +49,92 @@ bool AArenaHud::PrepareChallengers(const AMatchState& State, FVector2D (&Positio
             Texture->UpdateResource();
             RigTextures.Add(Texture);
         }
-        float Channels[32] {};
-        const float Angle = Frame.Heading.IsValidIndex(I) ? Frame.Heading[I] * .0001f : 0.f;
-        const uint8 Pose = Frame.Pose.IsValidIndex(I) ? Frame.Pose[I] : 0;
-        Channels[0] = ObservedSeconds;
-        Channels[1] = P.X * .01f;
-        Channels[2] = P.Y * .01f;
-        Channels[5] = Channels[7] = FMath::Cos(Angle);
-        Channels[6] = Channels[8] = FMath::Sin(Angle);
-        if (Pose & 2) { Channels[3] = Channels[5]; Channels[4] = Channels[6]; }
-        Channels[9] = Frame.Equipment.IsValidIndex(I) ? Frame.Equipment[I] : 0;
-        Channels[10] = bHome ? 0.f : 1.f;
-        Channels[11] = (Pose & 1) ? 1.f : 0.f;
-        Channels[15] = Frame.Carrier == I ? 1.f : 0.f;
-        Channels[27] = 3.f;
-        if (Frame.Gestures.IsValidIndex(I))
+        const AMatchController* SeatController = nullptr;
+        if (bNetworkClient && GetGameInstance())
         {
-            const auto& Gesture = Frame.Gestures[I];
-            const float Direction = Gesture.Direction * (2.f * PI / 256.f);
-            Channels[3] = Gesture.MoveX/127.f; Channels[4] = Gesture.MoveY/127.f;
-            Channels[7] = FMath::Cos(Gesture.Sight*.0001f); Channels[8] = FMath::Sin(Gesture.Sight*.0001f);
-            Channels[14] = (Pose & 16) != 0; Channels[20] = (Pose & 8) != 0;
-            Channels[28] = Gesture.DashAge/255.f;
-            Channels[12] = (Gesture.Effects & 1) != 0;
-            Channels[16] = Gesture.Kind;
-            Channels[17] = Gesture.Kind ? static_cast<uint16>(Frame.Tick - Gesture.LastThrow) / 60.f : 2.f;
-            Channels[18] = FMath::Cos(Direction); Channels[19] = FMath::Sin(Direction);
-            Channels[22] = Gesture.Power / 255.f;
-            Channels[23] = (Gesture.Effects & 16) != 0;
-            Channels[24] = (Gesture.Effects & 4) != 0;
-            Channels[25] = FMath::Max(Gesture.Shield, Gesture.Reflector);
-            if (Gesture.Effects & 8) { Channels[27] = static_cast<uint16>(Frame.Tick - Gesture.LastShot) / 60.f; }
-            if (Frame.Carrier == I && Frame.BallCharge == Skirmball::Shot)
-            {
-                const float Power = Frame.ChargePower / 255.f;
-                const float Windup = FMath::SmoothStep(0.f, 1.f, Power * (.65f / .48f));
-                Channels[16] = 3; Channels[17] = FMath::Lerp(-.76f, -.13f, Windup) * (.52f + .48f * Power);
-                Channels[22] = Power;
-            }
-        }
-        if (const auto* Mode=GetWorld()->GetAuthGameMode<AArenaGameMode>())
-        {
-            Skirmball::FChallengerPose Sample;
-            if (Mode->SampleLocalChallenger(I, Sample, Channels[0])) { Sample.Write(Channels); }
-        }
-        else if (const auto* Instance = GetGameInstance())
-        {
-            for (const ULocalPlayer* Local : Instance->GetLocalPlayers())
+            for (const ULocalPlayer* Local : GetGameInstance()->GetLocalPlayers())
             {
                 const auto* Controller = Cast<AMatchController>(Local->PlayerController);
-                Skirmball::FChallengerPose Sample;
-                if (Controller && Controller->GetSeat()==I && Controller->PredictLocalPose(Sample, &Channels[0]))
-                {
-                    Sample.Write(Channels);
-                    break;
-                }
+                if (Controller && Controller->GetSeat() == I) { SeatController = Controller; break; }
             }
         }
-        Channels[26] = Frame.Status.IsValidIndex(I) && Frame.Status[I] == 0 ? 1.f : 0.f;
+
+        auto& Last = Painted[I];
+        float Channels[32] {};
+        const bool Remote = bNetworkClient && !SeatController;
+        if (bNetworkClient)
+        {
+            WriteNetworkDrawing(View, I, Channels);
+            Skirmball::FChallengerPose Predicted;
+            if (SeatController && SeatController->PredictLocalPose(Predicted, &Channels[0])) { Predicted.Write(Channels); }
+        }
+        else if (const auto* Mode = GetWorld()->GetAuthGameMode<AArenaGameMode>())
+        {
+            Skirmball::FChallengerPose Sample;
+            float Time = 0.f;
+            if (Mode->SampleLocalChallenger(I, Sample, Time)) { Mode->GetMatch().WriteChallengerDrawing(I, Sample, Time, Channels); }
+        }
         Positions[I] = FVector2D(Channels[1], Channels[2]);
-        if (!Drawing || !Drawing->Draw(I, Channels, *RigTextures[I], BallSockets[I])) { Ready = false; }
+        const float Time = Channels[0];
+        const bool Down = Channels[26] != 0;
+        const bool InLocker = (Frame.Pose[I] & 4) != 0;
+        const bool Visible = Camera.Shows(Positions[I], InLocker, bHome ? 0 : 1);
+        const bool Reset = Remote != Last.Remote || (Remote ? View.MotionTick < Last.DisplayTick : Time < Last.Time);
+        if (Reset || Down != Last.Down) { Last.FellAt = Time; }
+        const bool Settled = Down && Time - Last.FellAt > .5f;
+        const bool Shopping = InLocker && Channels[3]*Channels[3]+Channels[4]*Channels[4] < .001f && Channels[9] == Last.Capacity;
+        if (Remote && Drawing)
+        {
+            const bool Restart = Reset || (Visible && !Last.bVisible);
+            const double Step = Visible ? (Shopping ? 2. : .5) : 4.;
+            const double End = Visible && !Shopping && !Settled ? Horizon : View.MotionTick;
+            double Cursor = Restart ? -1. : Last.ScheduledTick;
+            double Next = View.MotionTick;
+            // Keep the 120 Hz authored poses aligned to 60 Hz ownership and gesture boundaries.
+            // When the gait has coasted ahead, convert those boundaries to its recovering clock.
+            const double Lead = View.MotionTick - View.Tick;
+            auto NextDeadline = [&](double After)
+            {
+                if (Lead < .00001 || Horizon <= View.MotionTick)
+                {
+                    return (FMath::FloorToDouble(After / Step + .000001) + 1.) * Step;
+                }
+                const auto Current = State->DrawingAt(View, After);
+                const double Boundary = (FMath::FloorToDouble(Current.Tick / Step + .000001) + 1.) * Step;
+                const double Delta = Boundary - View.Tick;
+                return View.MotionTick + Delta - FMath::Min(Lead, Delta * .4);
+            };
+            if (Cursor >= 0. && Cursor >= View.MotionTick - Step) { Next = FMath::Max(View.MotionTick, NextDeadline(Cursor)); }
+            float Batch[18][32] {};
+            int Count = 0;
+            while ((!Settled || !Last.Ready || Restart) && Next <= End && Count < UE_ARRAY_COUNT(Batch))
+            {
+                WriteNetworkDrawing(State->DrawingAt(View, Next), I, Batch[Count++]);
+                Cursor = Next;
+                Next = NextDeadline(Cursor);
+                if (Next <= Cursor + .000001) { break; }
+            }
+            if (Drawing->QueueRemote(I, &Batch[0][0], Count, float(View.MotionTick / 60.), Visible, Restart))
+            {
+                if (Count) { Last.ScheduledTick = Cursor; Last.Time = Batch[Count-1][0]; }
+                if (!Last.Ready) { Last.Ready = Drawing->Present(I, *RigTextures[I], BallSockets[I], float(View.MotionTick / 60.)); }
+            }
+            Last.DisplayTick = View.MotionTick;
+        }
+        else
+        {
+            const float Interval = Visible ? (Shopping ? 1.f/30.f : 0.f) : 1.f/15.f;
+            if (Drawing && (!Last.Ready || Reset || (!Settled && Time != Last.Time && Time - Last.Time >= Interval)))
+            {
+                if (Drawing->Queue(I, Channels, Visible) && !Last.Ready) { Last.Ready = Drawing->Present(I, *RigTextures[I], BallSockets[I]); }
+                Last.Time = Time;
+            }
+        }
+        Last.Down = Down;
+        Last.Remote = Remote;
+        Last.bVisible = Visible;
+        Last.Capacity = static_cast<int>(Channels[9]);
+        Ready &= Last.Ready;
     }
     return Ready;
 }

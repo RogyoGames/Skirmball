@@ -3,6 +3,7 @@
 #include "../Network/MatchState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
+#include "Misc/CommandLine.h"
 #if !UE_SERVER
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #endif
@@ -18,6 +19,12 @@ void AArenaGameMode::StartPlay()
         if (auto* State = GetGameState<AMatchState>()) { State->Capture(Match); }
     }
     Super::StartPlay();
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+    if (GetNetMode() == NM_Standalone && FParse::Param(FCommandLine::Get(), TEXT("SkirmballExhibitionReview")))
+    {
+        StartLocalRound(true);
+    }
+#endif
 }
 
 int AArenaGameMode::LocalCount() const

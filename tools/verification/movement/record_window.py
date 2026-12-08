@@ -13,6 +13,14 @@ import numpy as np
 
 
 
+def initialize_capture_process() -> None:
+    # The main thread owns WinRT for this capture process. Closing the last window
+    # can leave GraphicsCapture.dll completing work until process exit.
+    result = ctypes.windll.combase.RoInitialize(1)
+    if result < 0 and result != -2147417850:  # RPC_E_CHANGED_MODE means an apartment already exists.
+        raise OSError(f"Cannot initialize Windows Runtime for game capture (HRESULT {result:#x})")
+
+
 def client_window(pid: int) -> int | None:
     user = ctypes.windll.user32
     user.GetTopWindow.argtypes = [wintypes.HWND]
@@ -47,6 +55,7 @@ def record(engine: str, game: Path, folder: Path, duration: int) -> None:
     library.OpenGameWindow.restype = ctypes.c_void_p
     library.ReadGameWindow.argtypes = [ctypes.c_void_p,ctypes.c_void_p]
     library.CloseGameWindow.argtypes = [ctypes.c_void_p]
+    initialize_capture_process()
     game_process = subprocess.Popen([str(game),*args],cwd=game.parent,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     source = None
     writer = None

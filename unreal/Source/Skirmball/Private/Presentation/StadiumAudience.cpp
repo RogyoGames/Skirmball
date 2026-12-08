@@ -1,4 +1,5 @@
 #include "StadiumAudience.h"
+#include "StadiumLight.h"
 #include "../Network/MatchState.h"
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
@@ -97,19 +98,19 @@ void FStadiumAudience::Collect(FReferenceCollector &Collector)
     Collector.AddReferencedObject(Sheet);
 }
 
-void FStadiumAudience::Draw(UCanvas &Canvas, const FMatchFrame &Match, FVector2D Center, float Scale, float Delta)
+const float* FStadiumAudience::AdvanceCues(const FMatchFrame& Match,float Delta)
 {
-    if (!Buffer || !Sheet || !Sheet->GetResource())
-    {
-        return;
-    }
+    if (!Buffer) { return nullptr; }
     Accumulated += Delta;
     const bool Goal = Match.LastScorer >= 0 && (Match.LastGoal != LastGoal || Match.LastScorer != LastScorer);
-    if (Goal || Accumulated >= 1.f / 60.f)
+    constexpr double Interval = 1.0 / 120.0;
+    const int32 Steps = FMath::FloorToInt(Accumulated / Interval);
+    if (Goal || Steps > 0)
     {
         LastGoal = Match.LastGoal;
         LastScorer = Match.LastScorer;
-        Buffer[0] = Accumulated;
+        const double Elapsed = Goal ? Accumulated : Steps * Interval;
+        Buffer[0] = static_cast<float>(Elapsed);
         Buffer[1] = Goal ? 5.f : 0.f;
         Buffer[2] = Match.Ball.X * .01f;
         Buffer[3] = Match.Ball.Y * .01f;
@@ -120,15 +121,19 @@ void FStadiumAudience::Draw(UCanvas &Canvas, const FMatchFrame &Match, FVector2D
             Buffer[4] = Buffer[6];
             Buffer[5] = Buffer[7];
         }
-        Accumulated = 0;
-        if (!Advance(Show))
-        {
-            return;
-        }
+        Accumulated -= Elapsed;
+        return Advance(Show) ? Buffer+12 : nullptr;
     }
+    return nullptr;
+}
+
+void FStadiumAudience::Draw(UCanvas& Canvas,FStadiumLight& Light,FVector2D Center,float Scale)
+{
+    if (!Buffer || !Sheet || !Sheet->GetResource()) { return; }
     FCanvasTriangleItem Batch(FVector2D::ZeroVector, FVector2D::ZeroVector, FVector2D::ZeroVector,
                               Sheet->GetResource());
     Batch.BlendMode = SE_BLEND_Translucent;
+    Batch.MaterialRenderProxy = Light.Audience(*Sheet, Center, Scale);
     Batch.TriangleList.Reset();
     for (int I = 0; I < UE_ARRAY_COUNT(Seats); ++I)
     {

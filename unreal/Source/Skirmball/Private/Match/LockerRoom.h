@@ -37,6 +37,8 @@ public:
     float Height() const { return Size <= 2 ? 12.33f : 15.975f; }
     FPoint Walk(FPoint Position) const;
     FPoint Station(int Index) const;
+    int Nearest(FPoint Position) const;
+    ECapacity Offer(int Index) const { return static_cast<ECapacity>((Rotation * 2 + Index + 2) % 10); }
     bool Buy(int Owner, FPoint Position, FLoadout& Kit);
     uint8_t SoldMask() const { return Sold; }
     void Refresh() { ++Rotation; Sold = 0; }

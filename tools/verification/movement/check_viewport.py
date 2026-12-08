@@ -60,13 +60,14 @@ def compare(prefix: Path, verbose: bool = True) -> list[dict]:
     return evidence
 
 
-def verify_network(directory: Path) -> list[list[dict]]:
+def verify_network(directory: Path, observer: int | None = None) -> list[list[dict]]:
+    devices = [observer] if observer is not None else [0,1]
     deadline = time.monotonic() + 70
-    while not all(len(list(directory.glob(f"motion-{device}-*.png"))) == 6 for device in range(2)):
+    while not all(len(list(directory.glob(f"motion-{device}-*.png"))) == 6 for device in devices):
         if time.monotonic() >= deadline:
             raise ValueError("Both graphical clients must capture six independent poses")
         time.sleep(.5)
-    results = [compare(directory / f"motion-{device}", False) for device in range(2)]
+    results = [compare(directory / f"motion-{device}", False) for device in devices]
     for samples in results:
         if len(samples) != 6 or len({s["texture"] for s in samples}) < 4:
             raise ValueError("Expected six on-screen poses and changing rig pixels on each client")
@@ -79,8 +80,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prefix", type=Path)
     parser.add_argument("--network", action="store_true")
+    parser.add_argument("--observer", type=int, choices=[0,1])
     args = parser.parse_args()
-    if args.network:
-        print(json.dumps(verify_network(args.prefix)))
+    if args.network or args.observer is not None:
+        print(json.dumps(verify_network(args.prefix, args.observer)))
     else:
         compare(args.prefix)

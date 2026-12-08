@@ -4,6 +4,7 @@
 #include "OwnerMovement.h"
 #include "../Presentation/MatchDebugOverlay.h"
 #include "../Match/ChallengerPose.h"
+#include "PracticeOpponent.h"
 #include "MatchController.generated.h"
 
 USTRUCT()
@@ -23,11 +24,26 @@ struct FSeatSample
     UPROPERTY() uint8 Released = 0;
 };
 
+class FOwnerCommandHistory
+{
+public:
+    static constexpr int PacketCapacity = 16;
+    static constexpr int PredictionCapacity = 64;
+    FOwnerCommandHistory() { Commands.Reserve(PredictionCapacity); Packet.Reserve(PacketCapacity); }
+    void Reset() { Commands.Reset(); Packet.Reset(); }
+    const TArray<FSeatSample>& Record(const FSeatSample& Sample, uint32 Receipt);
+    const TArray<FSeatSample>& ForPrediction() const { return Commands; }
+private:
+    TArray<FSeatSample> Commands;
+    TArray<FSeatSample> Packet;
+};
+
 UCLASS()
 class AMatchController : public APlayerController
 {
     GENERATED_BODY()
 public:
+    virtual void ReceivedPlayer() override;
     virtual void BeginPlay() override;
     virtual void PlayerTick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -35,7 +51,8 @@ public:
     void ClearRoundInput();
     int SelectedFleetRow = 0;
     int SelectedAiGroup = 0;
-    void ToggleDebug(bool bPerformance) { DebugOverlay.Toggle(*this,bPerformance); }
+    void ToggleHelp() { DebugOverlay.ToggleHelp(*this); }
+    void TogglePerformance() { DebugOverlay.TogglePerformance(); }
     void CloseHelp() { DebugOverlay.CloseHelp(*this); }
     void SyncLocalMenu();
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -52,14 +69,16 @@ private:
     UPROPERTY(ReplicatedUsing=OnRep_Correction) FOwnerMovement Correction;
     UFUNCTION() void OnRep_Correction();
     uint32 Acknowledged = 0;
-    TArray<FSeatSample> History;
+    FOwnerCommandHistory History;
     TArray<FSeatSample> Pending;
     FSeatSample Continuous;
     TSharedPtr<class SWidget> Menu;
     FMatchDebugOverlay DebugOverlay;
-    bool bReservedShotKey = false;
     int DisplayedLocalPhase = -1;
     bool bSeatProbeStarted = false;
+#if !UE_BUILD_SHIPPING
+    FPracticeOpponent PracticeOpponent;
+#endif
     uint32 NextSequence = 1;
     double SendAccumulator = 0;
     bool FocusWasDown = false;

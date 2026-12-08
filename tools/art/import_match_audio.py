@@ -1,0 +1,29 @@
+"""Import the playable arena's bank WAVs into platform-cookable Unreal sound waves."""
+import importlib
+from pathlib import Path
+from typing import Any
+
+ue: Any = importlib.import_module("unreal")
+root = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir())).parent
+bank = root / "assets-bank/assets/audio/shutout-arena"
+folder = "/Game/StadiumSound"
+names = ["stands", "crowd-swell", "gate", "salvo", "plasma", "dash",
+         *(f"rifle-{n}" for n in range(1, 4)), *(f"armor-{n}" for n in range(1, 4))]
+tasks = []
+for name in names:
+    task = ue.AssetImportTask()
+    task.filename = str(bank / (name + ".wav"))
+    task.destination_path = folder
+    task.destination_name = name.replace("-", "_")
+    task.automated = True
+    task.replace_existing = True
+    task.save = True
+    tasks.append(task)
+ue.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+for name in names:
+    asset = ue.load_asset(folder + "/" + name.replace("-", "_"))
+    if not isinstance(asset, ue.SoundWave):
+        raise RuntimeError("Missing cooked sound wave for " + name)
+    asset.set_editor_property("looping", name == "stands")
+    ue.EditorAssetLibrary.save_loaded_asset(asset)
+ue.log("Skirmball match sound bank imported")
