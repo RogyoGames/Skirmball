@@ -4,7 +4,7 @@
 
 Work in C:/Users/user/Desktop/Skirmball with one agent. Converse in French. Write production source and maintained documentation in English. Author end-user tools in French. Read README.md, HANDOFF.md, documentation/contracts/game-rules.md and the contract applicable to the changed path.
 
-Read [the Git conventions](GIT.md) before preparing a branch, committing, pushing or acting on a French Git command from the owner.
+For project changes, follow the manual's [change workflow](documentation/development-manual.md#change-workflow) in order. It points to [GIT.md](GIT.md) for branch operations and to the feature record template for tracking the change.
 
 Trace a comparable shipped feature and its regression before changing game behavior. Apply the production C++ style and verification gates in the manual. Use documentation/contracts/cpp-architecture.md before changing the game, the manual’s netcode section for network implementation and documentation/contracts/verification.md for evidence. Keep bank originals, versioned exports, private data and active workspaces under their respective ownership. Use temporary-tool for scratch work. Read the asset-production and variation contracts before bank work. Run ty check on changed Python, then run behavior checks. Use Chrome Headless Shell for automated Windows browser checks. Develop, diagnose and validate Skirmball in Unreal C++ against owner-approved rules and the accepted Unreal baseline. Git main contains the shared game, dedicated server and platform integrations. Store credentials, generated builds, SDKs and private state outside Git.
 
