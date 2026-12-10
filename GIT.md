@@ -16,10 +16,19 @@ These are French instructions to the agent. **Branche** and **chantier** mean th
 | `git, vérifie si le chantier est à jour avec main` | Compare the local branch tip to the current GitHub `main`. Report how many commits from `main` are missing and how many commits belong only to the branch. Zero missing means the branch is up to date, even with commits of its own. |
 | `git, synchronise le chantier avec main` | Bring the current GitHub `main` into the dedicated branch while preserving published history and local work. Report the resulting state or any unresolved conflict. Publication requires a push instruction. |
 | `git, pousse le chantier` or `commit et push` | Act **now, in this turn**. Review the current work for that objective, commit its pending changes and push the dedicated branch. Push existing commits directly if there is nothing new to commit. Verify the remote commit and report the branch and commit identifier. If already published and unchanged, report that result. |
+| `git, chantier fusionné` | Confirm the completed pull request on GitHub, return to a current local `main` when safe, and give the owner the [merge receipt](#merge-receipt). |
 
 **Which branch?** An explicit branch name takes precedence. Otherwise, “the branch” means the current branch of the worktree used for this task. If the current checkout is on `main` or has a detached HEAD and an existing work branch is required, ask which branch to target. A request to create or prepare a branch can use the stated objective from either starting point. Identify the target branch in the reply.
 
 **Which remote comparison?** Status compares the work branch with its own remote branch. The check against `main` answers a separate question. For example, a branch can be fully pushed and still be missing two commits from `main`. Use current remote information and identify any cached result if GitHub is unreachable. Both checks leave the working files, index and local branch tips unchanged.
+
+### Merge receipt
+
+Verify that GitHub marks the pull request for the named branch as merged into this repository's `main`. If the merge is pending or cannot be verified, report that status and stop there.
+
+Check the task worktree for pending changes. Compare the branch with the pull request's final source revision to detect unpublished or later commits. If work remains, keep the checkout in place and report it. Otherwise return to `main`, using its existing worktree if it already has one. Preserve work in progress. Fast-forward local `main` when needed and verify its tip matches the current GitHub `main`.
+
+On success, give the branch name, a link to the merged pull request, and the verified local `main` commit. Include the worktree path if returning to another directory. Example: « Chantier `feature/locker-room-lab` fusionné via la pull request nº 42. Retour sur `main`, à jour au commit `abc1234`. » If the local return or update is blocked, report the confirmed merge, the blocker and the actual local state.
 
 ## Naming branches and commits
 

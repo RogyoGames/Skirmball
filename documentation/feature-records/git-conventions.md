@@ -19,6 +19,8 @@ The first push published `bec6279`. On 10 December the owner asked how the guide
 
 ## Verification
 
+The owner later added `git, chantier fusionné`. The command entry and merge receipt in [GIT.md](../../GIT.md#merge-receipt) specify the user-visible outcomes for a confirmed merge, an unverified merge and a blocked local return. This addition documents the command without invoking it.
+
 All relative links in the guide, agent entry point and this record resolved. The command inventory contained the six French commands and the immediate push alias. The type table contained all seven agreed full-word types. Both example branch names passed `git check-ref-format --branch`. On the starting revision, `git rev-list --left-right --count origin/main...HEAD` returned zero missing and zero unique. The same comparison against its parent returned one missing and zero unique. The new branch was absent on GitHub before publication. These observations distinguish ancestry from publication.
 
 The follow-up review traced new work, resumed work, read-only status, intermediate publication and closure through the four manual steps. All 88 relative links resolved, the workflow anchors led to the intended heading, and the five headings in this record matched the template. The six command names and the immediate push alias were preserved. The change affects Markdown instructions only, so game builds, network fixtures and hardware measurements are inapplicable.
