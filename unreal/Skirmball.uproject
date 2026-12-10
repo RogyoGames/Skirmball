@@ -5,6 +5,12 @@
   "Description": "Skirmball",
   "Modules": [
     {
+      "Name": "SkirmballRendering",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit",
+      "TargetDenyList": [ "Server" ]
+    },
+    {
       "Name": "Skirmball",
       "Type": "Runtime",
       "LoadingPhase": "Default"

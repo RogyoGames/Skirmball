@@ -1,0 +1,46 @@
+#include "/Engine/Private/Common.ush"
+#include "/Project/Private/StadiumLighting.ush"
+#if SPORT_SURFACE
+#include "/Project/Private/SportSurface.ush"
+Texture2D Circuits;
+SamplerState CircuitsSampler;
+Texture2D Fixtures;
+SamplerState FixturesSampler;
+#endif
+
+Texture2D Art;
+Texture2D Stage;
+Texture2D Field;
+Texture2D Boundary;
+SamplerState BoundarySampler;
+SamplerState ArtSampler;
+SamplerState FieldSampler;
+float4x4 CanvasToClip;
+float4 WorldRect;
+float4 CueData;
+float4 TeamColor;
+float Mode;
+float CentreRadius;
+
+void MainVS(float4 Position : ATTRIBUTE0, float2 UV : ATTRIBUTE2, out float2 OutUV : TEXCOORD0,
+    out float4 ClipPosition : SV_POSITION)
+{
+    // Match the material base pass when projecting fractional positions and rotating narrow lamps.
+    ClipPosition = INVARIANT(mul(Position, CanvasToClip));
+    OutUV = UV;
+}
+
+void MainPS(float2 UV : TEXCOORD0, out float4 Color : SV_Target0)
+{
+    FStadiumLook Look;
+#if SPORT_SURFACE
+    FSportSurface Surface;
+    float4 Lit = Surface.Sample(UV, WorldRect, Art, ArtSampler, Stage, Field, FieldSampler, Boundary, BoundarySampler,
+        Circuits, CircuitsSampler, Fixtures, FixturesSampler);
+#else
+    float4 Lit = Look.Paint(UV, Art, ArtSampler, Stage, Field, FieldSampler, Boundary, BoundarySampler,
+        WorldRect, CueData, TeamColor.xyz, Mode, CentreRadius, float2(0, 0));
+#endif
+    float3 Radiance = max(0, Lit.rgb);
+    Color = float4(lerp(12.92 * Radiance, 1.055 * pow(Radiance, 1.0 / 2.4) - 0.055, step(0.0031308, Radiance)), Lit.a);
+}

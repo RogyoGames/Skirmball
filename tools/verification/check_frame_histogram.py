@@ -11,7 +11,7 @@ import time
 import numpy as np
 from PIL import Image
 
-from check_preparation import capture_client, preparation_bounds
+from check_preparation import focused_frame, preparation_bounds
 from focus_gamepad_window import focus
 from movement.record_window import client_window
 
@@ -39,17 +39,18 @@ def run(game: Path, folder: Path, position: list[int] | None = None) -> None:
     user.GetForegroundWindow.restype = wintypes.HWND
     folder.mkdir(parents=True, exist_ok=False)
     logfile = folder / "game.log"
-    process = subprocess.Popen([str(game), "-windowed", "-ResX=1280", "-ResY=720", "-ForceRes",
+    process = subprocess.Popen([str(game), "-windowed", "-ResX=1920", "-ResY=1080", "-ForceRes",
                                 "-NoSplash", "-nosound", "-forcelogflush", "-SkirmballGamepadTrace",
                                 *([f"-WinX={position[0]}", f"-WinY={position[1]}"] if position else []),
                                 "-abslog=" + str(logfile)], cwd=game.parent)
     held: set[int] = set()
     try:
+        focus(process.pid)
         until = time.monotonic() + 85
         window = None
         while process.poll() is None and time.monotonic() < until:
             window = client_window(process.pid)
-            if window and preparation_bounds(capture_client(window)):
+            if window and preparation_bounds(focused_frame(window)):
                 break
             time.sleep(.25)
         else:
@@ -79,7 +80,7 @@ def run(game: Path, folder: Path, position: list[int] | None = None) -> None:
 
         def screenshot(name: str, visible: bool) -> Image.Image:
             time.sleep(.25)
-            picture = capture_client(window)
+            picture = focused_frame(window)
             picture.save(folder / (name + ".png"))
             if panel_visible(picture) != visible:
                 raise RuntimeError("Wrong histogram visibility: " + name)

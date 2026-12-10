@@ -2,13 +2,12 @@
 import argparse
 import hashlib
 import json
+from math import isqrt
 import time
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
-
-SIDE = 173
 
 
 def sample_texture(texture: np.ndarray, u: np.ndarray, v: np.ndarray) -> np.ndarray:
@@ -17,7 +16,8 @@ def sample_texture(texture: np.ndarray, u: np.ndarray, v: np.ndarray) -> np.ndar
     y = np.floor(v).astype(int)
     dx = (u - x)[:, :, None]
     dy = (v - y)[:, :, None]
-    x1, y1 = np.minimum(x + 1, SIDE - 1), np.minimum(y + 1, SIDE - 1)
+    height, width = texture.shape[:2]
+    x1, y1 = np.minimum(x + 1, width - 1), np.minimum(y + 1, height - 1)
     return ((1 - dy) * ((1 - dx) * texture[y, x] + dx * texture[y, x1])
             + dy * ((1 - dx) * texture[y1, x] + dx * texture[y1, x1]))
 
@@ -30,15 +30,17 @@ def compare(prefix: Path, verbose: bool = True) -> list[dict]:
     for view in views:
         tick, x, y, width, timestamp = map(float, view.read_text().split())
         frame = np.array(Image.open(view.with_suffix(".png")).convert("RGB"), dtype=float)
-        texture = np.fromfile(view.with_suffix(".rgba"), np.uint8).reshape((SIDE,SIDE,4))
+        raw = np.fromfile(view.with_suffix(".rgba"), np.uint8)
+        side = isqrt(raw.size // 4)
+        texture = raw.reshape((side, side, 4))
         top, left = int(y), int(x)
         extent = round(width)
         if top < 0 or left < 0 or top+extent >= frame.shape[0] or left+extent >= frame.shape[1]:
             continue
         observed = frame[top:top+extent,left:left+extent]
         rows, columns = np.indices((extent, extent))
-        u = np.clip((left + columns + .5 - x) * SIDE / width - .5, 0, SIDE - 1)
-        v = np.clip((top + rows + .5 - y) * SIDE / width - .5, 0, SIDE - 1)
+        u = np.clip((left + columns + .5 - x) * side / width - .5, 0, side - 1)
+        v = np.clip((top + rows + .5 - y) * side / width - .5, 0, side - 1)
         errors: list[float] = []
         for candidate in (texture[::-1],texture):
             sprite = sample_texture(candidate, u, v)

@@ -13,10 +13,17 @@ internal static class PreparationReference
             var match = createMatch(size);
             var kit = match.Players[0].Kit;
             Require(match.Time == 0 && match.Score(0) == 0 && match.Score(1) == 0 && match.Ball.Owner == -1, "Fresh match");
+#if SEEDED_SPORT_MATCH
+            Require(kit.Credits == 0 && kit.Items.SequenceEqual(new[]{SportCapacity.Rifle,SportCapacity.Grenade,SportCapacity.Heal}), "Opening kit");
+            Require(kit.Equip(SportCapacity.Sniper,true) && kit.Credits == 0, "Five-credit starting trade");
+            Require(kit.Equip(SportCapacity.Heal,true) && kit.Items[2] == SportCapacity.Sniper && kit.Credits == 0, "Swap an owned item");
+            Require(kit.RemoveStartingSlot() && kit.Credits == 5 && kit.AddStartingSlot() && kit.Active == SportCapacity.Rifle && kit.Credits == 0, "Remove and refill slot");
+#else
             Require(kit.Credits == 12 && kit.Items.SequenceEqual(new[]{SportCapacity.Rifle,SportCapacity.Grenade,SportCapacity.Heal}), "Opening kit");
             Require(kit.Equip(SportCapacity.Sniper,true) && kit.Credits == 11, "Trade in rifle");
             Require(kit.Equip(SportCapacity.Heal,true) && kit.Items[2] == SportCapacity.Sniper && kit.Credits == 11, "Swap an owned item");
             Require(kit.RemoveStartingSlot() && kit.Credits == 14 && kit.AddStartingSlot() && kit.Active == SportCapacity.Pistol && kit.Credits == 12, "Remove and refill slot");
+#endif
             var roster = new FleetComposition();
             for (int i=0; i<FleetComposition.RoleCount; ++i) roster.Set((FleetRole)i,0);
             roster.Set(FleetRole.Heavy,2);

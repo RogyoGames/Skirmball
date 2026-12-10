@@ -1,7 +1,8 @@
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-if (!process.argv[2]) throw new Error('Supply the frozen sport project root');
+if (!process.argv[2] || !process.argv[3]) throw new Error('Supply the frozen sport project root and approved Windows player directory');
+const player = resolve(process.argv[3]);
 const source = resolve(process.argv[2]);
 const resources = resolve(source, 'unity/Assets/Resources');
 const media = resolve('unreal/Content/StadiumMedia');
@@ -31,6 +32,6 @@ await copyFile(resolve(marker,frame.path),resolve(media,'PlayerMarker.png'));
 await copyFile(resolve(resources,'Skirmball/Lock.png'),resolve(media,'Lock.png'));
 await copyFile(resolve(source,'unity/Assets/BigCrimeToon/Resources/Shutout/ChallengerEffects.txt'),resolve(media,'ChallengerEffects.txt'));
 await copyFile(resolve(resources,'Skirmball/Ring.png'),resolve(media,'Ring.png'));
-await copyFile(resolve(source,'builds/game/skirmball/Skirmball_Data/Plugins/x86_64/StadiumShow.dll'),
+await copyFile(resolve(player,'Skirmball_Data/Plugins/x86_64/StadiumShow.dll'),
     resolve('unreal/ThirdParty/ChallengerDrawing/Win64/StadiumShow.dll'));
 console.log('Exported stadium playback and '+show.seats.length+' audience seats');

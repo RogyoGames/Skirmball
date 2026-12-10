@@ -30,8 +30,7 @@ export class StadiumSession{
     this.savedView={zoom:w.zoom,center:{...w.center}};w.zoom=1;w.center={x:0,y:0};w.setView();
     this.setCamera(1.9);
     this.scores();w.art.livePlayers=[];w.art.testPlayers.clear();w.art.drawTestPlayers();
-    w.art.openRobotGates.clear();w.art.goalReplay.stop();w.art.deliveryStart=null;w.art.animateBallDelivery();
-    w.art.kickoffMount.ball.style.visibility='hidden';
+    w.art.openRobotGates.clear();w.art.goalReplay.stop();w.art.clearDelivery();w.art.animateBallDelivery();
     this.canvas.hidden=false;this.running=true;this.canvas.focus({preventScroll:true});this.resume();
   }
   scores(){this.match.score.forEach((v,i)=>this.ws.el(i?'scoreB':'scoreA').textContent=v);}
@@ -70,7 +69,7 @@ export class StadiumSession{
   goal(team,b){
     const w=this.ws,side=team?'a':'b',away=team?-1:1;
     this.scores();w.show.goal(team?'b':'a');w.el('rigAnchor').value=w.show.selected;
-    w.art.deliveryStart=null;this.waitDelivery=true;
+    this.pendingRestartTeam=1-team;w.art.clearDelivery();
     const half=w.plan.goal*4.5;
     w.art.goalReplay.playArrival(side,{target:limit(toStadium(b).y,-half+4,half-4),
       slope:limit(b.vy/Math.max(1,Math.abs(b.vx)),-.8,.8),speed:Math.abs(b.vx)*floorScale,yaw:away*b.yaw});
@@ -102,9 +101,14 @@ export class StadiumSession{
     }
     this.robots.step(m,dt);
     const art=this.ws.art;
-    if(this.waitDelivery&&art.deliveryStart!==null&&performance.now()-art.deliveryStart>=1250){
-      this.waitDelivery=false;art.kickoffMount.ball.style.visibility='hidden';
-      m.loose(420,220,0,0,0);this.ws.show.kickoff();
+    if(this.pendingRestartTeam!=null&&art.restartPhase==='rising'){
+      for(const player of m.players)this.court.repelFromCentre(player,dt);
+      if(art.advanceLift(dt)){
+        m.restartAtCentre(this.pendingRestartTeam);this.pendingRestartTeam=null;
+        this.ws.show.kickoff(false);
+      }
+    }else if(art.restartPhase==='ready'&&m.ball.pickupTeam==null){
+      art.clearDelivery();
     }
   }
   updateDoors(){
@@ -150,9 +154,16 @@ export class StadiumSession{
       frame={...centre,scale:k.a*floorScale,robots:c=>this.robots.draw(c)};
     }
     this.view.draw(m,frame);
-    const text=p.inLocker?room.prompt(p):p.atRecovery?(p.health===3?'Santé maximale':'Soin en cours'):this.doorNear?(m.ball.owner===p.id?'Passe le ballon pour entrer au vestiaire.':'Avance vers le seuil · Croix / Entrée pour entrer.'):p.down>0?'Challenger KO':m.ball.kind==='goal'?'But · remise en jeu au centre':m.ball.owner===p.id?'Tu portes le ballon':m.ball.kind==='loose'?'Ballon libre':'';
+    const restart=m.ball.pickupTeam==null?'':'Engagement · première touche à l’équipe '+(m.ball.pickupTeam?'B':'A');
+    const text=p.inLocker?room.prompt(p):p.atRecovery?(p.health===3?'Santé maximale':'Soin en cours'):this.doorNear?(m.ball.owner===p.id?'Passe le ballon pour entrer au vestiaire.':'Avance vers le seuil · Croix / Entrée pour entrer.'):p.down>0?'Challenger KO':m.protectedAt(p)?'Camp protégé · arme au repos':p.cover.face&&p.cover.exposure===0?'Adossé au couvert':m.ball.kind==='goal'?'But · remise en jeu au centre':restart||(m.ball.owner===p.id?'Tu portes le ballon':m.ball.kind==='loose'?'Ballon libre':'');
     const name=CapacityPoses.profiles[p.carry.item].label;
     const line=(p.team?'B':'A')+p.number+' · '+(p.inLocker?'Vestiaire':'Terrain')+' · '+name+' · '+Math.max(0,p.health)+'/3 PV · '+p.credits+' crédits';
+    const carrying=m.ball.owner===p.id;
+    if(this.touchCarrier!==carrying){
+      w.root.querySelector('[data-pad=shot]').textContent=carrying?'Frappe':'Couvert';
+      w.root.querySelector('[data-pad=through]').textContent=carrying?'Profondeur':'Défense';
+      this.touchCarrier=carrying;
+    }
     if(this.hudStamp!==line+text){
       w.el('playerStatus').textContent=line;w.el('playPrompt').textContent=text;this.hudStamp=line+text;
     }
@@ -172,14 +183,14 @@ export class StadiumSession{
     this.frame=requestAnimationFrame(draw);
   }
   stop(){
-    this.sequence=(this.sequence||0)+1;this.running=false;this.input.active=false;this.input.clear();this.waitDelivery=false;
+    this.sequence=(this.sequence||0)+1;this.running=false;this.input.active=false;this.input.clear();this.pendingRestartTeam=null;
     cancelAnimationFrame(this.frame);this.canvas.hidden=true;
     if(this.match){
       const world=this.ws.el('fieldWorld');world.style.cssText='';
       this.cameraX=this.cameraY=this.camTime=null;
       if(this.savedView){this.ws.zoom=this.savedView.zoom;this.ws.center=this.savedView.center;this.ws.setView();}
       const art=this.ws.art;art.livePlayers=null;art.openRobotGates.clear();art.goalReplay.stop();
-      art.deliveryStart=null;art.animateBallDelivery();art.updateGates();this.match=null;
+      art.clearDelivery();art.animateBallDelivery();art.updateGates();this.match=null;
     }
   }
   dispose(){this.stop();this.input.abort.abort();document.removeEventListener('visibilitychange',this.onVisible);}

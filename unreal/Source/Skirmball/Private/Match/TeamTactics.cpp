@@ -1,4 +1,5 @@
 #include "SportMatch.h"
+#include "MatchMath.h"
 #include "SportCourt.h"
 #include <limits>
 
@@ -21,25 +22,6 @@ FTeamProfile Profile(EAiLevel Level)
         return {.08f, .24f, .86f, 6.4f, .22f};
     }
     return {.12f, .09f, .58f, 4.8f, .4f};
-}
-FPoint Steer(FPoint From, FPoint To)
-{
-    const auto Gap = To - From;
-    if (Gap.LengthSquared() < .24f)
-    {
-        return {};
-    }
-    const auto Dir = UnitDirection(Gap);
-    if (!FSportCourt::Blocked(From, From + Dir * 2.f, .49f))
-    {
-        return Dir;
-    }
-    FPoint Side{Dir.Y, -Dir.X};
-    if (FSportCourt::Blocked(From, From + (Dir * .4f + Side) * 2.f, .49f))
-    {
-        Side = Side * -1.f;
-    }
-    return UnitDirection(Dir * .23f + Side, Side);
 }
 } // namespace
 int FSportMatch::ClosestEnemy(int Team, FPoint Position, float Range, FPoint &Point) const
@@ -66,7 +48,7 @@ int FSportMatch::ClosestEnemy(int Team, FPoint Position, float Range, FPoint &Po
     for (int I = 0; I < Robots.Count(); ++I)
     {
         const auto &R = Robots.Unit(I);
-        if (R.Health && R.Role != EFleetRole::Cleaner && R.Role != EFleetRole::Ambulance)
+        if (R.Health && !R.bWaitingForGate && !R.IsService())
         {
             Consider(R.Id, R.Position);
         }
@@ -105,8 +87,8 @@ void FTeamTacticsView::ReviewRoles(int Team, EAiLevel Level, FTeamRoles& Role, f
         }
         return Seat;
     };
-    Role.Presser = Closest(MatchBall.Position, -1);
-    Role.Keeper = Closest({Team == 0 ? -32.f : 32.f, 0}, Role.Presser);
+    Role.Presser = MatchBall.PickupTeam >= 0 && MatchBall.PickupTeam != Team ? -1 : Closest(MatchBall.Position, -1);
+    Role.Keeper = Closest({(Team == 0 ? -1.f : 1.f)*FSportCourt::GoalLine(), 0}, Role.Presser);
 }
 
 FSeatCommand FSportMatch::BotCommand(int Seat)
@@ -132,12 +114,18 @@ FSeatCommand FTeamTacticsView::ChooseCommand(int Seat, EAiLevel Level, const FTe
     }
     if (P.bInLocker)
     {
-        Cmd.Move = {0, -1};
+        Cmd.Move = FLockerRoom(TeamCount(Team), Team).ExitDirection(P.Position);
         Decision.PreviousHeld = 0;
         return Cmd;
     }
     const float Sign = Team == 0 ? 1.f : -1.f;
-    const FPoint Goal{Sign * 32.f, 0};
+    if (P.Health == 1 && P.Position.X * Sign < -FSportCourt::GoalLine())
+    {
+        Cmd.Move = UnitDirection(FSportCourt::NearestHomeStation(P.Position, Team) - P.Position, P.Facing);
+        Decision.PreviousHeld = 0;
+        return Cmd;
+    }
+    const FPoint Goal{Sign * FSportCourt::GoalLine(), 0};
     float Near = std::numeric_limits<float>::max();
     int Opponent = -1;
     for (int I = 0; I < PlayerCount; ++I)
@@ -170,7 +158,8 @@ FSeatCommand FTeamTacticsView::ChooseCommand(int Seat, EAiLevel Level, const FTe
         {
             if (Zone < 18.5f && !FSportCourt::Blocked(P.Position, Goal))
             {
-                float Y = std::sin(Seat * 2.7f + SimulationSeconds * .75f) * 2.9f;
+                const float Corner = FSportCourt::GoalHalfWidth() - .6f;
+                float Y = MatchMath::Sin(Seat * 2.7f + SimulationSeconds * .75f) * Corner;
                 if (Level == EAiLevel::High)
                 {
                     float Best = 64.f;
@@ -181,7 +170,7 @@ FSeatCommand FTeamTacticsView::ChooseCommand(int Seat, EAiLevel Level, const FTe
                         if (Q.Team != Team && !Q.IsDown() && !Q.bInLocker && D < Best)
                         {
                             Best = D;
-                            Y = Q.Position.Y >= 0 ? -2.9f : 2.9f;
+                            Y = Q.Position.Y >= 0 ? -Corner : Corner;
                         }
                     }
                 }
@@ -232,7 +221,7 @@ FSeatCommand FTeamTacticsView::ChooseCommand(int Seat, EAiLevel Level, const FTe
         }
         else if (Carrier >= 0 && Players[Carrier].Team != Team && Seat == Role.Keeper)
         {
-            Destination = Goal * (-.88f) + Players[Carrier].Position * .12f;
+            Destination = (Goal * -1.f).InterpolateTo(Players[Carrier].Position, .12f);
             Guard = true;
         }
         else if (Carrier >= 0 && Players[Carrier].Team == Team)
@@ -247,11 +236,25 @@ FSeatCommand FTeamTacticsView::ChooseCommand(int Seat, EAiLevel Level, const FTe
             const auto Mark = Players[TeamStart(1 - Team) + (Number % TeamCount(1 - Team))].Position;
             Destination = Carrier < 0 ? FPoint{MatchBall.Position.X - Sign * (Seat == Role.Keeper ? 9.f : 3.5f),
                                                (Number % 2 == 0 ? 1.f : -1.f) * (4 + Number)}
-                                      : Mark * .75f - Goal * .25f;
+                                      : Mark.InterpolateTo(Goal * -1.f, .25f);
             Guard = Carrier >= 0;
         }
     }
-    Cmd.Move = Steer(P.Position, Destination);
+    const float WaitingRadius = FSportCourt::RestartRadius() + 1.f;
+    float Contact;
+    if ((Delivering || (MatchBall.PickupTeam >= 0 && MatchBall.PickupTeam != Team)) &&
+        FirstContact(P.Position, Destination, {}, {}, WaitingRadius, Contact))
+    {
+        Destination = UnitDirection(P.Position, {-Sign,0}) * WaitingRadius;
+        DashNow = false;
+    }
+    Cmd.Move = FSportCourt::SteerAroundCover(P.Position, Destination);
+    const float Arc = FSportCourt::AreaRadius() + 1.4f;
+    if (Carrier == Seat && Decision.Choice == Shot && (P.Position-Goal).LengthSquared() < Arc*Arc)
+    {
+        Cmd.Move = Cmd.Move * .18f;
+        DashNow = false;
+    }
     const auto Action = Decision.Choice;
     const bool Hold = SimulationSeconds < Decision.Deadline;
     if (Action && !Hold)

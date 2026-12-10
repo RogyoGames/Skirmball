@@ -97,6 +97,12 @@ export function createGoalNet(opening) {
       samples.push({points:new Float32Array(pos),x:ball.x,y:ball.y,z:ball.z,yaw:ball.yaw,
         v:Math.hypot(ball.vx,ball.vy),hatch,collected});
     }
+    function catchCord(edge,u){
+      const [i,j]=mesh.edges[edge],a=i*3,b=j*3;
+      impact={x:pos[a]+u*(pos[b]-pos[a]),y:pos[a+1]+u*(pos[b+1]-pos[a+1]),u};
+      events.contact=t;contactId=edge;caught=true;
+      pocketOffset=(impact.x-ball.x)*directionX+(impact.y-ball.y)*directionY;
+    }
     function advance() {
       const c=Math.cos(ball.yaw),s=Math.sin(ball.yaw);
       // The trailing edge crosses the pitch-side paint before the scoring cue.
@@ -115,6 +121,7 @@ export function createGoalNet(opening) {
         // Closest point on each live cord in scaled ellipsoid space. The equal
         // and opposite contact impulse is shared by the two actual endpoints.
         const rx=radiusX+.38,ry=radiusY+.38,rz=radiusZ+.38;
+        let closest=Infinity,closestEdge=-1,closestU=0;
         for(let edge=0;edge<mesh.edges.length;edge++){
           const [i,j]=mesh.edges[edge],a=i*3,b=j*3;
           const dx=pos[b]-pos[a],dy=pos[b+1]-pos[a+1],dz=pos[b+2]-pos[a+2];
@@ -123,6 +130,7 @@ export function createGoalNet(opening) {
           const ox=(ax*c+ay*s)/rx,oy=(-ax*s+ay*c)/ry,oz=az/rz;
           const u=Math.max(0,Math.min(1,-(ex*ox+ey*oy+ez*oz)/(ex*ex+ey*ey+ez*ez)));
           const h=1-u,qx=ox+ex*u,qy=oy+ey*u,qz=oz+ez*u,r=Math.hypot(qx,qy,qz);
+          if(!impact&&r<closest){closest=r;closestEdge=edge;closestU=u;}
           if(r>=1)continue;
           let nx=qx/rx*c-qy/ry*s,ny=qx/rx*s+qy/ry*c,nz=qz/rz;
           const norm=Math.max(1e-6,Math.hypot(nx,ny,nz));
@@ -136,10 +144,12 @@ export function createGoalNet(opening) {
           force[a]+=fx*h;force[a+1]+=fy*h;force[a+2]+=fz*h;
           force[b]+=fx*u;force[b+1]+=fy*u;force[b+2]+=fz*u;
           bx-=fx;by-=fy;bz-=fz;
-          if(events.contact===null){
-            events.contact=t;impact={x:pos[a]+u*dx,y:pos[a+1]+u*dy,u};contactId=edge;
-            pocketOffset=(impact.x-ball.x)*directionX+(impact.y-ball.y)*directionY;caught=true;
-          }
+          if(!impact)catchCord(edge,u);
+        }
+        // A narrow, nose-first shot can fit between the drawn strands. The
+        // energy mesh catches it on the net surface and loads the nearest cord.
+        if(arrival&&!impact&&closestEdge>=0&&ball.x>=depth(ball.y)*Math.cbrt((22-ball.z)/21)){
+          catchCord(closestEdge,closestU);
         }
       }
       if(caught){

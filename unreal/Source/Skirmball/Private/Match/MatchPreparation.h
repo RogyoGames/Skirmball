@@ -13,6 +13,7 @@ class FFleetComposition
 {
 public:
     static constexpr int RoleCount = 9;
+    static constexpr int CombatRoleCount = 7;
     static constexpr int Limit(int Role) { return Role < 7 ? 64 : 8; }
     void Select(EFleetMode Mode);
     void Edit(int Role, int Quantity);
@@ -31,16 +32,21 @@ private:
 struct FMatchPreparation
 {
     int TeamSize = 2;
-    bool bTogether = false;
+    void SetFormat(int Size);
+    bool CanChangeTeam(int Local, uint8_t ConnectedSlots) const;
+    bool ChangeTeam(int Local, uint8_t ConnectedSlots);
     FFleetComposition Fleet;
     std::array<EAiLevel, 3> Levels {EAiLevel::Medium, EAiLevel::Medium, EAiLevel::Medium};
     std::array<std::array<FLoadout, 4>, 2> Kits;
-    int LocalSeat(int Local) const { return bTogether ? Local : Local / 2 + (Local % 2) * TeamSize; }
-    int PlayableLocals(int Devices) const { return std::clamp(Devices, 1, bTogether ? TeamSize : 4); }
+    int LocalSeat(int Local) const { return Lineup[Local]; }
+    int PlayableLocals(int Devices) const { return std::clamp(Devices, 1, std::min(4, 2 * TeamSize)); }
     FLoadout& LocalKit(int Local)
     {
         const int Seat = LocalSeat(Local);
         return Kits[Seat / TeamSize][Seat % TeamSize];
     }
+private:
+    int OpposingVacancy(int Local, uint8_t ConnectedSlots) const;
+    std::array<int, 8> Lineup {0,1,2,3,4,5,6,7};
 };
 }

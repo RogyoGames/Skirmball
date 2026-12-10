@@ -28,7 +28,7 @@
     <aside class="inspector">
       <section id="planPanel">
         <h2>Format du match</h2><div class="formats" aria-label="Joueurs par équipe"><button data-players="2" aria-pressed="true">2 contre 2</button><button data-players="4" aria-pressed="false">4 contre 4</button></div>
-        <h2>Configuration du terrain</h2><div class="formats" aria-label="Disposition des obstacles"><button data-cover="on" aria-pressed="true">Avec couverts</button><button data-cover="off" aria-pressed="false">Terrain ouvert</button></div>
+        <h2>Configuration du terrain</h2><div class="formats" aria-label="Disposition des obstacles"><button data-cover="off" aria-pressed="true">Terrain ouvert</button><button data-cover="on" aria-pressed="false">Avec couverts</button></div>
         <h2>Installations</h2>
         <div id="fixtures" class="fixtures">
           <button data-kind="goals"><i></i>Cages<span>2</span></button>
@@ -37,11 +37,9 @@
           <button data-kind="stations"><i></i>Bornes de vestiaire<span id="stationCount">4</span></button>
           <button data-kind="robots"><i></i>Portes robots<span>4</span></button>
           <button data-kind="annexes"><i></i>Vestiaires<span>2</span></button>
-          <button data-kind="covers"><i></i>Barricades et renforts<span id="coverCount">2</span></button>
-          <button data-kind="hatches"><i></i>Trappes polyvalentes<span>4</span></button>
+          <button data-kind="covers"><i></i>Couverts d’aile<span id="coverCount">0</span></button>
         </div>
         <p id="fixtureInfo" class="fixture-note" hidden></p>
-        <div id="hatchControls" class="formats" hidden><button data-field-hatch="a" aria-pressed="false">Ouvrir côté A</button><button data-field-hatch="b" aria-pressed="false">Ouvrir côté B</button><button data-field-hatch="n">Ouvrir · aile haute</button><button data-field-hatch="s">Ouvrir · aile basse</button></div>
         <fieldset id="robotControls" class="gate-test" hidden><legend>Manœuvrer une porte robot</legend><div class="formats">
           <button data-robot-gate="1" aria-pressed="false">1</button><button data-robot-gate="2" aria-pressed="false">2</button><button data-robot-gate="3" aria-pressed="false">3</button><button data-robot-gate="4" aria-pressed="false">4</button>
         </div></fieldset>
@@ -68,7 +66,7 @@
         <dt>Équipement</dt><dd>L1 / R1 · B / N</dd>
         <dt>Achat au vestiaire</dt><dd>Croix · Entrée</dd></dl></details>
         <div class="touch-controls"><div id="movePad" aria-label="Déplacer"><i></i></div><div class="touch-buttons">
-        <button data-pad="pass">Passe</button><button data-pad="through">Profondeur</button><button data-pad="shot">Frappe</button><button data-pad="dash">Dash</button><button data-pad="use">Utiliser</button><button data-pad="kit">Capacité</button></div></div>
+        <button data-pad="pass">Passe</button><button data-pad="through">Profondeur</button><button data-pad="shot">Couvert</button><button data-pad="dash">Dash</button><button data-pad="use">Utiliser</button><button data-pad="kit">Capacité</button><button data-pad="fire">Tir arme</button></div></div>
       </section>
       <div id="deskPanel" hidden>
         <div class="capture"><h2>Actions du match</h2>

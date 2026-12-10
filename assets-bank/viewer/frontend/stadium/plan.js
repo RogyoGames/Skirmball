@@ -1,5 +1,4 @@
 import {recoveryStations} from './recovery.js';
-import {sportRailWidth} from './zone-markings.js';
 // All drawing coordinates use the Level Editor's nine units per metre.
 import {buildStands, random, rimPath} from '../level/stadium-layout.js';
 import {roomPoint} from '../level/arena-geometry.js';
@@ -112,15 +111,16 @@ export const courtControls = {
   length:['Longueur du stade',64,100,80,'m'], depth:['Largeur du stade',36,58,44,'m'],
   shoulder:['Longueur des lignes droites',46,80,68,'%'], end:['Largeur des fonds',34,68,52,'%'],
   rounding:['Arrondi des virages',16,84,66,'%'], rows:['Rangées de gradins',2,5,4,''],
-  wingDepth:['Profondeur des ailes',5,12,9,'m'], wingAngle:['Angle des flancs',60,87,84,'°'],
-  camp:['Profondeur derrière les cages',6,11,8,'m'], goal:['Ouverture des cages',5,9,7,'m'],
-  coverArm:['Longueur de chaque branche',2,4,3,'m']
+  camp:['Profondeur derrière les cages',6,11,8,'m'], goal:['Ouverture des cages',5,9,6.5,'m'],
+  coverArm:['Demi-longueur des couverts',2,4,3,'m']
 };
 export function ballPlan(raw) {
-  const saved=raw?.version===1?raw:{};
-  const plan={players:saved.players===4?4:2,withCover:saved.withCover!==false};
+  const saved=raw?.version===1||raw?.version===2?raw:{};
+  // The original draft always saved its default pair of wing covers. Keep
+  // those court dimensions and let the new reference start on open ground.
+  const plan={players:saved.players===4?4:2,withCover:saved.version===2&&saved.withCover===true};
   for(const [key,[,lo,hi,base]] of Object.entries(courtControls)){
-    plan[key]=Number.isFinite(saved[key])?clamp(Math.round(saved[key]),lo,hi):base;
+    plan[key]=Number.isFinite(saved[key])?clamp(key==='goal'?Math.round(saved[key]*2)/2:Math.round(saved[key]),lo,hi):base;
   }
   if(!Number.isFinite(saved.coverArm)&&Number.isFinite(saved.coverOffset)){
     // Older drafts specified a 6–12 m span across an entire wing barricade.
@@ -139,7 +139,7 @@ function gateAt(g,x,top,kind,number,y=g.rangeAt(x)[top?0:1]){
     if(error<nearest){nearest=error;station=g.rim.stations[i]+t*Math.hypot(dx,dy);}
   });
   const robot=kind==='robot';
-  const clear=36,scale=clear/(robot?54:42);
+  const clear=4.5*9,scale=clear/(robot?54:42);
   return {...g.rim.at(station),s:station,kind,number,clear,scale,
     team:robot?null:(x<0?'a':'b'),halfWidth:(robot?35.6:32)*scale,
     tunnel:robot?g.standDepth:12};
@@ -205,37 +205,7 @@ export function canOpenAnnex(gate,players){
 export function ballGeometry(plan){
   const g=outline(plan),{w,h}=g;
   g.baseBorder=g.border;
-  // Ease the sideline out towards the central robot tunnels. All four tiers
-  // follow the same contour, including the concave shoulders of each wing.
-  const rise=Math.min(plan.wingDepth*9,w*.97-h),angle=plan.wingAngle*Math.PI/180;
-  const radius=Math.min(15,rise*.23),flat=w*.205,arc=radius*Math.sin(angle);
-  const lip=radius*(1-Math.cos(angle)),run=(rise-2*lip)/Math.tan(angle),edge=flat+2*arc+run;
-  g.wingRise=x=>{
-    const d=Math.abs(x)-flat;
-    if(d<=0)return rise;
-    if(d<arc)return rise-radius+Math.sqrt(Math.max(0,radius*radius-d*d));
-    if(d<arc+run)return rise-lip-(d-arc)*Math.tan(angle);
-    const tail=edge-Math.abs(x);
-    return tail<=0?0:radius-Math.sqrt(Math.max(0,radius*radius-tail*tail));
-  };
-  const sections=[0];
-  for(let i=0;i<=18;i++){
-    const dx=radius*Math.sin(angle*i/18);
-    sections.push(flat+dx,edge-dx);
-  }
-  const cornerSamples=[...new Set(sections.flatMap(x=>[-x,x]))];
-  const oldRange=g.rangeAt;
-  g.rangeAt=x=>{const [top,bottom]=oldRange(x),rise=g.wingRise(x);return [top-rise,bottom+rise];};
-  g.border=g.baseBorder.flatMap((p,i)=>{
-    const q=g.baseBorder[(i+1)%g.baseBorder.length];
-    const dx=q[0]-p[0];
-    const fractions=[0,...cornerSamples.filter(x=>(x-p[0])*(x-q[0])<0).map(x=>(x-p[0])/dx)].sort((a,b)=>a-b);
-    return fractions.map(t=>{
-      const x=p[0]+dx*t,y=p[1]+(q[1]-p[1])*t;
-      return [x,y+Math.sign(y)*g.wingRise(x)];
-    });
-  });
-  g.rim=rimPath(g.border);g.outerHeight=h+g.wingRise(0);
+  g.outerHeight=h;
   g.standDepth=21+15*(plan.rows-1)+8;
   const robotGates=[[-.71,true],[0,true],[.71,false],[0,false]]
     .map(([u,top],i)=>gateAt(g,u*w,top,'robot',i+1));
@@ -249,55 +219,19 @@ export function ballGeometry(plan){
   return {...layout,...courtEquipment(plan,layout)};
 }
 
-function annexCover(g,door,goalLine,armMetres){
-  const width=11,capRadius=(width+2.6)/2,arm=armMetres*9;
-  const side=Math.sign(door.x),wing=Math.sign(door.y),angle=door.a*Math.PI/180;
-  const ux=Math.abs(Math.sin(angle)),uy=Math.abs(Math.cos(angle));
-  const halfAngle=55*Math.PI/180,forward=arm*Math.cos(halfAngle),lateral=arm*Math.sin(halfAngle);
-  const offsets=[
-    [ux*forward-uy*lateral,uy*forward+ux*lateral],[0,0],
-    [ux*forward+uy*lateral,uy*forward-ux*lateral]
-  ];
-  // Face the opening squarely. Reserve a passage behind both tips and the
-  // central passing lane before fitting the wall along a tapered end.
-  const clearance=4*9+sportRailWidth/2+capRadius;
-  const ys=offsets.map(p=>p[1]),xs=offsets.map(p=>p[0]);
-  const laneEdge=g.h/3+capRadius-Math.min(...ys);
-  const y=clamp(Math.abs(door.y)-(clearance+forward)*uy,laneEdge,g.h-clearance-Math.max(...ys));
-  let x=Math.min(Math.abs(door.x)-(clearance+forward)*ux,goalLine-capRadius-10-Math.max(...xs));
-  for(let i=0;i<g.baseBorder.length;i++){
-    const [ax,ay]=g.baseBorder[i],[bx,by]=g.baseBorder[(i+1)%g.baseBorder.length];
-    const dx=bx-ax,dy=by-ay;
-    if(dy<=.00001||dx>.00001)continue;
-    const length=Math.hypot(dx,dy),nx=dy/length,ny=-dx/length;
-    const tip=Math.max(...offsets.map(([ox,oy])=>nx*ox+ny*oy));
-    x=Math.min(x,ax+(ny*(ay-y)-clearance-tip)/nx);
-  }
-  // Bring the whole cover 2 m towards midfield. On a narrow pitch the
-  // inward move follows the edge of the reserved central passing lane.
-  const step=2*9,fraction=step/Math.hypot(x,y);
-  const shiftY=Math.min(y*fraction,Math.max(0,y-laneEdge));
-  const elbowX=x-Math.sqrt(step*step-shiftY*shiftY),elbowY=y-shiftY;
-  return {kind:'annex',annexNumber:door.number,width,points:offsets.map(([ox,oy])=>[side*(elbowX+ox),wing*(elbowY+oy)])};
+// Sample the armoured back once. Drawing, collision and both cover faces use this spine.
+function flankCover(g,goalLine,side,armMetres){
+  const arm=armMetres*9,x=goalLine*.39,y=g.h*.60;
+  const points=Array.from({length:17},(_,i)=>{
+    const u=i/8-1,bow=arm*.29*(1-u*u);
+    return [side*(x+arm*.83*u+bow*.55),side*(y-arm*.55*u+bow*.83)];
+  });
+  return {kind:'wing',width:10,points};
 }
 
 export function courtEquipment(plan,g){
-  const {w}=g;
-  const goalLine=w-9*plan.camp;
+  const goalLine=g.w-9*plan.camp;
   const goals=[{x:-goalLine,y:0,a:180,team:'a'},{x:goalLine,y:0,a:0,team:'b'}];
-
-  const fieldHatches=goals.map(goal=>({side:goal.team,x:goal.x/2,y:0}));
-  const covers=plan.withCover?g.annexes.map(door=>annexCover(g,door,goalLine,plan.coverArm)):[];
-  for(const direction of [-1,1]){
-    // Measure from the original sideline so a deeper robot tunnel leaves the hatch at its mouth.
-    fieldHatches.push({side:direction<0?'n':'s',x:0,y:direction*(g.h-2.5*9)});
-  }
-  if(plan.withCover)for(const side of [-1,1]){
-    const x=w*.305,y=g.h*.64,length=plan.coverArm*10;
-    covers.push({kind:'wing',width:10,points:[
-      [side*x,side*(y+length*.73)],[side*x,side*(y-length*.45)],
-      [side*(x+length*.58),side*(y-length*.92)]
-    ]});
-  }
-  return {goalLine,goals,covers,fieldHatches,recovery:recoveryStations(g,plan,goalLine)};
+  const covers=plan.withCover?[-1,1].map(side=>flankCover(g,goalLine,side,plan.coverArm)):[];
+  return {goalLine,goals,covers,fieldHatches:[],recovery:recoveryStations(g,plan,goalLine)};
 }

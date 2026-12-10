@@ -18,6 +18,7 @@ export const simulatedPlayerLinks = [
 export const profiles = {
     clean: {latency: [0, 0]},
     pessimistic,
+    'severe-eight': {latency:[25,45,65,85,105,125,145,165], jitter:40, loss:.045, burst:true, duplicate:.02, reorder:.08},
     'pessimistic-duel': {...pessimistic, latency:[12,85]},
     balanced: {latency: [30, 30]},
     asymmetric: {latency: [10, 50]},
@@ -27,11 +28,15 @@ export const profiles = {
 };
 
 // Each client has a separate upstream socket, as it would behind a home router.
-export async function connectLink(server, port, profile, clientIndex, seed, bridge) {
+export async function connectLink(server, port, profile, clientIndex, seed, bridge, traceDownstream = false) {
     const front = dgram.createSocket('udp4');
     const back = bridge ? undefined : dgram.createSocket('udp4');
     const timers = new Set();
     const counts = {up: 0, down: 0, upBytes: 0, downBytes: 0, dropped: 0, duplicates: 0, reordered: 0};
+    const delivery = Object.fromEntries(['up','down'].map(key=>[key,{sent:0,dropped:0,totalMs:0,maxMs:0,
+        highestDelivered:0, outOfOrderOriginals:0, maxOvertakenBy:0, bins:new Uint32Array(1001)}]));
+    const downstreamTrace = traceDownstream ? [] : null;
+    const datagramSizes = {up:new Map(), down:new Map()};
     let peer;
     let blackoutUntil = 0;
     let blackoutDrops = 0;
@@ -42,24 +47,51 @@ export async function connectLink(server, port, profile, clientIndex, seed, brid
         return seed / 4294967296;
     }
     function forward(data, direction, send) {
+        const receivedAt = performance.now();
+        const meter = delivery[direction];
+        const conditions = profile[direction] ?? profile;
         const index = ++counts[direction];
         counts[direction + 'Bytes'] += data.length;
-        if ((profile.burst && index % 151 >= 148) || random() < (profile.loss || 0)) {
+        const sizes = datagramSizes[direction];
+        sizes.set(data.length, (sizes.get(data.length) ?? 0) + 1);
+        if ((conditions.burst && index % 151 >= 148) || random() < (conditions.loss || 0)) {
+            ++meter.dropped;
             ++counts.dropped;
             return;
         }
         if (performance.now() < blackoutUntil) {
             ++blackoutDrops;
+            ++meter.dropped;
             ++counts.dropped;
             return;
         }
-        let wait = profile.latency[clientIndex % profile.latency.length] + (random() * 2 - 1) * (profile.jitter || 0);
-        if (random() < (profile.reorder || 0)) { wait += 90; ++counts.reordered; }
+        let wait = conditions.latency[clientIndex % conditions.latency.length] + (random() * 2 - 1) * (conditions.jitter || 0);
+        if (random() < (conditions.reorder || 0)) { wait += 90; ++counts.reordered; }
+        let seen = false;
         function transmit() {
             if (direction === 'down' && performance.now() < downBlackoutUntil) {
                 ++downBlackoutDrops;
+                ++meter.dropped;
                 ++counts.dropped;
             } else {
+                const elapsedMs = performance.now()-receivedAt;
+                if (!seen) {
+                    const overtakenBy = meter.highestDelivered - index;
+                    if (overtakenBy > 0) {
+                        ++meter.outOfOrderOriginals;
+                        meter.maxOvertakenBy = Math.max(meter.maxOvertakenBy, overtakenBy);
+                    }
+                    meter.highestDelivered = Math.max(meter.highestDelivered, index);
+                }
+                if (downstreamTrace && direction === 'down') {
+                    downstreamTrace.push([Number(process.hrtime.bigint() / 100n), index, data.length, Number(seen),
+                        Math.max(0, meter.highestDelivered - index)]);
+                }
+                seen = true;
+                ++meter.sent;
+                meter.totalMs += elapsedMs;
+                meter.maxMs = Math.max(meter.maxMs, elapsedMs);
+                ++meter.bins[Math.min(1000,Math.ceil(elapsedMs))];
                 send();
             }
         }
@@ -69,7 +101,7 @@ export async function connectLink(server, port, profile, clientIndex, seed, brid
             timers.add(timer);
         }
         deliver(wait);
-        if (random() < (profile.duplicate || 0)) { ++counts.duplicates; deliver(wait + 7); }
+        if (random() < (conditions.duplicate || 0)) { ++counts.duplicates; deliver(wait + 7); }
     }
     front.on('message', (data, origin) => {
         if (peer && (peer.port !== origin.port || peer.address !== origin.address)) return;
@@ -91,9 +123,21 @@ export async function connectLink(server, port, profile, clientIndex, seed, brid
     const openedAt = performance.now();
     function measure() {
         const elapsedSeconds = (performance.now() - openedAt) / 1000;
-        return {device:clientIndex,...counts,elapsedSeconds,upBytesPerSecond:counts.upBytes/elapsedSeconds,downBytesPerSecond:counts.downBytes/elapsedSeconds};
+        const deliveryByDirection = Object.fromEntries(Object.entries(delivery).map(([name,meter])=>{
+            let count = 0;
+            const p95Bin = meter.bins.findIndex(amount=>{ count += amount; return count >= meter.sent*.95; });
+            const sizes = [...datagramSizes[name]].sort(([a],[b]) => a-b);
+            let seen = 0;
+            const p95Bytes = sizes.find(([,amount]) => (seen += amount) >= counts[name] * .95)?.[0] ?? 0;
+            return [name,{sent:meter.sent,dropped:meter.dropped,outOfOrderOriginals:meter.outOfOrderOriginals,
+                maxOvertakenBy:meter.maxOvertakenBy,receivedDatagramP95Bytes:p95Bytes,
+                receivedDatagramMaxBytes:sizes.at(-1)?.[0] ?? 0, meanProxyMs:meter.sent ? meter.totalMs/meter.sent : null,
+                p95ProxyUpperBoundMs:meter.sent && p95Bin < 1000 ? p95Bin : null, maxProxyMs:meter.maxMs}];
+        }));
+        return {device:clientIndex,...counts,elapsedSeconds,deliveryByDirection,
+            upBytesPerSecond:counts.upBytes/elapsedSeconds,downBytesPerSecond:counts.downBytes/elapsedSeconds};
     }
-    return {port: front.address().port, counts, measure,
+    return {port: front.address().port, counts, measure, downstreamTrace,
         interrupt(milliseconds) { blackoutUntil = performance.now() + milliseconds; },
         interruptedDatagrams() { return blackoutDrops; },
         interruptDownstream(milliseconds) { downBlackoutUntil = performance.now() + milliseconds; },

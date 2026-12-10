@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <DefineConstants Condition="'$(SeededSportMatch)' == 'true'">$(DefineConstants);SEEDED_SPORT_MATCH</DefineConstants>
     <DefineConstants Condition="'$(LegacySportMatch)' == 'true'">$(DefineConstants);LEGACY_SPORT_MATCH</DefineConstants>
   </PropertyGroup>
   <ItemGroup>

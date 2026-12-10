@@ -2,6 +2,36 @@
 
 namespace Skirmball
 {
+void FMatchPreparation::SetFormat(int Size)
+{
+    TeamSize = std::clamp(Size, 1, 4);
+    for (int I = 0; I < static_cast<int>(Lineup.size()); ++I) { Lineup[I] = I; }
+}
+
+int FMatchPreparation::OpposingVacancy(int Local, uint8_t ConnectedSlots) const
+{
+    if (Local < 0 || Local >= std::min(4, 2 * TeamSize) || !(ConnectedSlots & (1u << Local))) { return -1; }
+    const int OtherTeam = 1 - LocalSeat(Local) / TeamSize;
+    for (int I = 0; I < 2 * TeamSize; ++I)
+    {
+        if (LocalSeat(I) / TeamSize == OtherTeam && !(ConnectedSlots & (1u << I))) { return I; }
+    }
+    return -1;
+}
+
+bool FMatchPreparation::CanChangeTeam(int Local, uint8_t ConnectedSlots) const
+{
+    return OpposingVacancy(Local, ConnectedSlots) >= 0;
+}
+
+bool FMatchPreparation::ChangeTeam(int Local, uint8_t ConnectedSlots)
+{
+    const int Other = OpposingVacancy(Local, ConnectedSlots);
+    if (Other < 0) { return false; }
+    std::swap(Lineup[Local], Lineup[Other]);
+    return true;
+}
+
 void FFleetComposition::Select(EFleetMode Mode)
 {
     SelectedMode = Mode;

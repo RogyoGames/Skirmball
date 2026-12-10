@@ -102,7 +102,7 @@ def record(pid: int, folder: Path, limit: int, client_log: Path) -> None:
                             log.seek(max(0,client_log.stat().st_size-8192))
                             tail = log.read()
                             trace_finished = b"Skirmball display probe " in tail and b" saved=1" in tail
-                            score = re.search(rb"score=(3-[012]|[012]-3)\b",tail)
+                            score = re.search(rb"Skirmball (?:local |remote )?full time score=(\d+-\d+)\b", tail)
                         if score:
                             winning_score = score[1].decode("ascii")
                             end_at = now+2

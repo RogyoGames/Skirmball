@@ -1,4 +1,5 @@
 #include "ArenaGameMode.h"
+#include "Engine/World.h"
 
 #include "../Network/MatchController.h"
 #include "../Network/MatchState.h"
@@ -21,14 +22,28 @@ void AArenaGameMode::InitGame(const FString& MapName, const FString& Options, FS
 {
     Super::InitGame(MapName, Options, Error);
     const int DefaultSize = UGameplayStatics::GetIntOption(Options, TEXT("TeamSize"), 2);
+    int GoalsToWin = Skirmball::FMatchScoreboard::GoalLimit;
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("SkirmballFinalGoal"))) { GoalsToWin = 1; }
+#endif
     Match = Skirmball::FSportMatch(UGameplayStatics::GetIntOption(Options, TEXT("HomeSize"), DefaultSize),
-        UGameplayStatics::GetIntOption(Options, TEXT("AwaySize"), DefaultSize));
+        UGameplayStatics::GetIntOption(Options, TEXT("AwaySize"), DefaultSize), GoalsToWin);
+    Rig.BeginRound(Match.NumPlayers());
 #if !UE_BUILD_SHIPPING && !UE_SERVER
     bCircleReview = FParse::Param(FCommandLine::Get(),TEXT("SkirmballCircleReview")) && GetNetMode()==NM_Standalone;
-    if (bCircleReview) { Match.EnableFleet(false); }
+    if (bCircleReview || (GetNetMode() == NM_Standalone && GoalLighting.Configure())) { Match.EnableFleet(false); }
+    if (GetNetMode() == NM_Standalone)
+    {
+        RescueReview.Configure();
+        GuardReview.Configure();
+        PlacementReview.Configure();
+        EquipmentReview.Configure();
+        OrdnanceSequence.Configure();
+    }
 #endif
 #if UE_SERVER && !UE_BUILD_SHIPPING
     bMeasureTicks = FParse::Param(FCommandLine::Get(),TEXT("SkirmballTickProbe"));
+    Rig.SetTimingProbe(GetTimingProbe());
 #endif
     Match.SetEndlessPractice(UGameplayStatics::HasOption(Options, TEXT("EndlessPractice")));
     Setup.TeamSize = DefaultSize == 4 ? 4 : 2;
@@ -57,6 +72,23 @@ void AArenaGameMode::InitGame(const FString& MapName, const FString& Options, FS
             Setup.Fleet.Edit(I, Count);
         }
     }
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("SkirmballHealingReview")))
+    {
+        Setup.Kits[0][0].ReplaceStarting(Skirmball::ECapacity::Heal);
+        Match.ApplyDamage(0, 45);
+    }
+    if (FParse::Param(FCommandLine::Get(), TEXT("SkirmballLockerReview")))
+    {
+        Setup.Levels.fill(Skirmball::EAiLevel::Inactive);
+        for (int Team = 0; Team < 2; ++Team)
+        {
+            Setup.Kits[Team][0].RemoveStartingSlot();
+            Match.Transport(Match.TeamStart(Team), Match.Room(Team).ToWorld({0, -1}), false);
+        }
+    }
+#endif
+    Match.SeedRules(FMath::Rand());
     Match.ApplyPreparation(Setup);
     if (UGameplayStatics::HasOption(Options, TEXT("Pressure"))) { Match.PreparePressure(); }
 }
@@ -100,13 +132,13 @@ bool AArenaGameMode::SampleLocalChallenger(int Seat, Skirmball::FChallengerPose&
     {
         const float Fraction = LocalPresentationFraction();
         MatchSeconds=FMath::Max(0.f,Match.LocalSeconds()-(1.f-Fraction)*Skirmball::FSportMatch::RuleSeconds);
-        Pose=Body.bHasPosePair && !Body.IsDown() && !Body.bInLocker && !Match.IsFinished() ?
+        Pose=Body.bHasPosePair && !Body.IsDown() && !Match.IsFinished() ?
             Skirmball::FChallengerPose::Sample(Body.StartPose,Latest,Fraction) : Latest;
         return true;
     }
     const float Alpha=FMath::Clamp(float(Accumulator*60.),0.f,1.f);
     MatchSeconds=(FMath::Max(0.,double(Match.Tick())-1.)+Alpha)/60.;
-    if (!Body.bHasPosePair || Body.IsDown() || Body.bInLocker || Match.IsFinished())
+    if (!Body.bHasPosePair || Body.IsDown() || Match.IsFinished())
     {
         Pose=Latest;
     }
@@ -145,7 +177,7 @@ void AArenaGameMode::Tick(float DeltaSeconds)
         while (Accumulator >= 1.0 / 120.0)
         {
             Accumulator -= 1.0 / 120.0;
-            Match.StepLocal({}, 0);
+            Match.StepLocal({}, 0, &Rig);
         }
         if (auto* State = GetGameState<AMatchState>()) { State->Capture(Match); }
         return;
@@ -159,6 +191,9 @@ void AArenaGameMode::Tick(float DeltaSeconds)
         Accumulator -= StepDuration;
         std::array<Skirmball::FSeatCommand, Skirmball::FSportMatch::MaxPlayers> Commands {};
         uint8 HumanSeats = 0;
+#if UE_SERVER && !UE_BUILD_SHIPPING
+        const double InputStart = bMeasureTicks ? FPlatformTime::Seconds() : 0.;
+#endif
         for (int S = 0; S < Match.NumPlayers(); ++S)
         {
             if (auto* C = Controllers[S].Get())
@@ -169,6 +204,10 @@ void AArenaGameMode::Tick(float DeltaSeconds)
                 Commands[S] = {{Input.X / 127.f, Input.Y / 127.f}, {Input.AimX / 127.f, Input.AimY / 127.f}, Input.Held, Input.Pressed, Input.Released, Input.Receiver, Input.Focus, Input.FocusPressed};
             }
         }
+#if UE_SERVER && !UE_BUILD_SHIPPING
+        if (bMeasureTicks) { Timing.RecordCommands(FPlatformTime::Seconds() - InputStart); }
+#endif
+        if (Local) { RouteCouchCommands(Commands); }
 #if !UE_BUILD_SHIPPING && !UE_SERVER
         if (bCircleReview)
         {
@@ -177,13 +216,89 @@ void AArenaGameMode::Tick(float DeltaSeconds)
             Commands[0].Move = {FMath::Cos(OrbitAngle), FMath::Sin(OrbitAngle)};
             HumanSeats = 0xff;
         }
+        else if (GoalLighting.IsActive())
+        {
+            GoalLighting.Drive(Match, Commands);
+            HumanSeats = 0xff;
+        }
+        else if (OrdnanceSequence.IsActive())
+        {
+            Commands = {};
+            OrdnanceSequence.Drive(Match);
+            HumanSeats = 0xff;
+        }
+        else if (EquipmentReview.IsActive())
+        {
+            EquipmentReview.Drive(Match, Setup, Commands);
+            HumanSeats = 0xff;
+        }
+        else if (PlacementReview.IsActive())
+        {
+            PlacementReview.Drive(Match, Setup, Commands);
+            HumanSeats = 0xff;
+        }
+        else if (GuardReview.IsActive())
+        {
+            GuardReview.Drive(Match, Commands);
+            HumanSeats = 0xff;
+        }
+        else if (RescueReview.IsActive())
+        {
+            RescueReview.Drive(Match, Commands);
+            HumanSeats = 0xff;
+        }
 #endif
 #if !UE_BUILD_SHIPPING
         static const bool TrackHealing = FParse::Param(FCommandLine::Get(), TEXT("SkirmballHealingReview"));
         const bool WasHealing = TrackHealing && Match.Player(0).Personal.Healing;
 #endif
-        if (Local) { Match.StepLocal(Commands,HumanSeats); }
-        else { Match.Step(Commands,HumanSeats); }
+#if !UE_BUILD_SHIPPING
+        static const bool OrdnanceReview = FParse::Param(FCommandLine::Get(), TEXT("SkirmballOrdnanceReview"));
+        if (OrdnanceReview && (Local ? Match.LocalStepCount() % 360 == 120 : Match.Tick() % 180 == 60) &&
+            (Local || HumanSeats == (1u << Match.NumPlayers()) - 1u))
+        {
+            // The opposition selects the device here. Its throw still travels from its own client.
+            static const bool bReviewDeployment = FParse::Param(FCommandLine::Get(), TEXT("SkirmballNetworkDeployment"));
+            if (bReviewDeployment && !Local && Match.NumPlayers() == 2)
+            {
+                const bool bDrone = (Match.Tick() / 180) % 2 != 0;
+                Setup.Kits[1][0].ReplaceStarting(bDrone ? Skirmball::ECapacity::Drone : Skirmball::ECapacity::Turret);
+                Match.ApplyPreparation(Setup);
+                // The three artillery circles land at y=-2. Keep the throw outside their blast radius.
+                Match.Transport(1, {-3.f, -8.f}, false);
+            }
+            for (int Port = 0; Port < 3; ++Port)
+            {
+                const float X = (Port - 1) * 4.f;
+                Match.WarnArtillery({X - 2.f, 4.f}, {X, -2.f}, Port);
+            }
+            Match.Fire({-4.f, -5.f}, {6.f, 0.f}, 0, .8f, 1, .22f);
+            Match.Fire({4.f, -7.f}, {-6.f, 0.f}, 1, .8f, 1, .22f);
+            Match.Fire({0.f, 2.f}, {6.f, 0.f}, 0, 1.2f);
+            Match.Fire({0.f, 3.f}, {-6.f, 0.f}, 1, 1.2f);
+            Match.Fire({0.f, 0.f}, {5.f, 0.f}, -1, 1.2f, 3, .30f);
+        }
+#endif
+#if UE_SERVER && !UE_BUILD_SHIPPING
+        const double RulesStart = bMeasureTicks ? FPlatformTime::Seconds() : 0.;
+        const double RulesCpu = bMeasureTicks ? FRefereeTiming::ThreadCpuSeconds() : 0.;
+#endif
+        if (Local) { Match.StepLocal(Commands, HumanSeats, &Rig); }
+        else { Match.Step(Commands, HumanSeats, &Rig); }
+#if UE_SERVER && !UE_BUILD_SHIPPING
+        static const bool bTraceDeployment = FParse::Param(FCommandLine::Get(), TEXT("SkirmballNetworkDeployment"));
+        if (bTraceDeployment && Match.NumPlayers() == 2 && (Commands[1].Pressed & Skirmball::Fire))
+        {
+            const auto& Thrower = Match.Player(1);
+            UE_LOG(LogTemp, Display, TEXT("Skirmball referee deployment seat=1 tick=%u kit=%d devices=%d health=%d locker=%d at=%.3f,%.3f"),
+                Match.Tick(), int(Thrower.Kit.Active()), Match.NumEmitters(), int(Thrower.Health), int(Thrower.bInLocker),
+                Thrower.Position.X, Thrower.Position.Y);
+        }
+        if (bMeasureTicks)
+        {
+            Timing.RecordSimulation(FPlatformTime::Seconds() - RulesStart, FRefereeTiming::ThreadCpuSeconds() - RulesCpu);
+        }
+#endif
 #if !UE_BUILD_SHIPPING
         if (TrackHealing && WasHealing != Match.Player(0).Personal.Healing)
         {
@@ -201,8 +316,14 @@ void AArenaGameMode::Tick(float DeltaSeconds)
                 }
             }
         }
+#if UE_SERVER && !UE_BUILD_SHIPPING
+        const double SnapshotStart = bMeasureTicks ? FPlatformTime::Seconds() : 0.;
+#endif
         if (auto* State = GetGameState<AMatchState>()) { State->Capture(Match); }
-        if (Local && Match.IsFinished())
+#if UE_SERVER && !UE_BUILD_SHIPPING
+        if (bMeasureTicks) { Timing.RecordSnapshot(FPlatformTime::Seconds() - SnapshotStart); }
+#endif
+        if (Local && Match.IsFinished() && Match.Tick() - Match.FinishTick() >= Skirmball::FMatchScoreboard::CelebrationTicks)
         {
             Phase = ELocalMatchPhase::Finished;
             UE_LOG(LogTemp, Display, TEXT("Skirmball local full time score=%d-%d seconds=%.3f"), Match.Score(0), Match.Score(1), Match.ElapsedSeconds());

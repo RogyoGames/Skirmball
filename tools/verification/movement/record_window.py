@@ -8,8 +8,6 @@ from pathlib import Path
 import subprocess
 import time
 
-import cv2
-import numpy as np
 
 
 
@@ -40,6 +38,9 @@ def client_window(pid: int) -> int | None:
 
 
 def record(engine: str, game: Path, folder: Path, duration: int) -> None:
+    import cv2
+    import numpy as np
+
     folder.mkdir(parents=True,exist_ok=True)
     env = os.environ.copy()
     if engine == "unity":

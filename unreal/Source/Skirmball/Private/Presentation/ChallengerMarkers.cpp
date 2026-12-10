@@ -1,5 +1,10 @@
 #include "ChallengerMarkers.h"
+#include "Misc/Paths.h"
 #include "GameFramework/HUD.h"
+#include "Engine/Canvas.h"
+#if !UE_SERVER
+#include "GroundDiscs.h"
+#endif
 #include "ImageUtils.h"
 #include "Engine/Texture2D.h"
 #include "UObject/GCObject.h"
@@ -22,7 +27,6 @@ void FChallengerMarkers::Load()
 {
     const FString Root = FPaths::ProjectContentDir() / TEXT("StadiumMedia");
     Disc = FImageUtils::ImportFileAsTexture2D(Root / TEXT("PlayerMarker.png"));
-    Lock = FImageUtils::ImportFileAsTexture2D(Root / TEXT("Lock.png"));
     Ring = FImageUtils::ImportFileAsTexture2D(Root / TEXT("Ring.png"));
 }
 
@@ -30,33 +34,46 @@ void FChallengerMarkers::Collect(FReferenceCollector& Collector)
 {
     Collector.AddReferencedObject(Disc);
     Collector.AddReferencedObject(Ring);
-    Collector.AddReferencedObject(Lock);
 }
 
-void FChallengerMarkers::DrawGround(AHUD& Hud, FVector2D Center, float Scale, int LocalSeat, bool Home) const
+void FChallengerMarkers::DrawRecovery(AHUD& Hud, FVector2D Center, float Scale, float Strength) const
 {
-    if (!Disc) { return; }
-    const FLinearColor Tint = SeatColor(LocalSeat,Home);
-    const float Width = 2.4f * Scale;
-    Hud.DrawTexture(Disc, Center.X - Width*.5f, Center.Y - Width*.5f, Width, Width,
-        2.f/324, 2.f/324, 320.f/324, 320.f/324, Tint);
+    if (!Ring || Strength <= 0.f) { return; }
+    const float Diameter = FMath::Lerp(2.8f,1.7f,Strength)*Scale;
+    Hud.DrawTexture(Ring,Center.X-Diameter*.5f,Center.Y-Diameter*.5f,Diameter,Diameter,0,0,1,1,FLinearColor(.56f,1.f,.74f,Strength));
 }
 
-void FChallengerMarkers::DrawSelection(AHUD& Hud,FVector2D Center,float Scale,float Time,bool Target,bool Receiver) const
+void FChallengerMarkers::DrawGround(UCanvas& Canvas, float Scale, TConstArrayView<FChallengerGroundMarker> Markers) const
 {
-    if (!Lock || (!Target && !Receiver)) { return; }
-    const float Width=1.87f*Scale, Angle=Time*(Target?-74.f:42.f);
-    Hud.DrawTexture(Lock,Center.X-Width*.5f,Center.Y-Width*.5f,Width,Width,0,0,1,1,
-        Receiver?FLinearColor(1,.83f,.32f):FLinearColor(1,.42f,.24f),BLEND_Translucent,1,false,Angle,{.5,.5});
+#if !UE_SERVER
+    if (!Disc || Markers.IsEmpty()) { return; }
+    const float Diameter = 2.4f * Scale;
+    TArray<Skirmball::FGroundDisc, TInlineAllocator<Skirmball::MaxGroundDiscs>> Layer;
+    for (const FChallengerGroundMarker& Marker : Markers)
+    {
+        const FColor Seat = SeatColor(Marker.LocalSeat, Marker.bHome).ToFColorSRGB();
+        const FLinearColor Paint = FMath::Lerp(Seat.ReinterpretAsLinear(), FLinearColor(.73f, 1.f, .82f), Marker.Recovery);
+        // The reference sprite stores its linear paint in an eight-bit vertex colour before rendering.
+        const FColor Vertex = FLinearColor::FromSRGBColor(Paint.ToFColor(false)).ToFColor(false);
+        Layer.Add({Marker.Center, Diameter, FLinearColor::FromSRGBColor(Vertex)});
+    }
+    if (Skirmball::DrawGroundDiscs(Canvas, *Disc, Layer)) { return; }
+    for (const auto& Marker : Layer)
+    {
+        Canvas.K2_DrawTexture(Disc, Marker.Center - FVector2D(Diameter*.5f), FVector2D(Diameter),
+            FVector2D(2.f/324), FVector2D(320.f/324), Marker.Tint, BLEND_Translucent);
+    }
+#endif
 }
+
 
 float FChallengerMarkers::StatusDiameter(float MatchSeconds)
 {
     return 2.12f + .13f * FMath::Sin(MatchSeconds * 7.f);
 }
 
-void FChallengerMarkers::DrawStatus(AHUD& Hud, FVector2D Center, float Width, bool Home, bool Healing) const
+void FChallengerMarkers::DrawCoverRing(AHUD& Hud, FVector2D Center, float Width, bool Home) const
 {
     if (!Ring) { return; }
-    Hud.DrawTexture(Ring,Center.X-Width*.5f,Center.Y-Width*.5f,Width,Width,0,0,1,1,Healing ? FLinearColor::Green : TeamColor(Home));
+    Hud.DrawTexture(Ring, Center.X - Width*.5f, Center.Y - Width*.5f, Width, Width, 0, 0, 1, 1, TeamColor(Home));
 }

@@ -14,6 +14,32 @@ Skirmball::FPoint Meters(FIntPoint Point)
     return {Point.X * .01f, Point.Y * .01f};
 }
 
+Skirmball::FPracticeCourtView ObserveCourt(const FMatchFrame& Frame, int Seat)
+{
+    Skirmball::FPracticeCourtView View;
+    View.Tick = Frame.Tick;
+    View.GoalTick = Frame.LastGoal;
+    View.RestartTeam = Frame.RestartTeam;
+    View.Carrier = Frame.Carrier;
+    View.Ball = Meters(Frame.Ball);
+    if (Frame.Carrier < 0 && !Frame.bWaitingForKickoff && !Frame.BallHistory.IsEmpty())
+    {
+        const auto& Previous = Frame.BallHistory.Last();
+        if (Previous.Carrier < 0 && Previous.Flight == Frame.BallFlight && !Previous.bWaiting)
+        {
+            View.BallVelocity = (View.Ball - Meters(Previous.At)) * 60.f;
+        }
+    }
+    View.Receiver = Frame.Gestures[Seat].Receiver;
+    for (int I = 0; I < 8; ++I)
+    {
+        View.Positions[I] = Meters(Frame.Players[I]);
+        View.Velocities[I] = Meters(Frame.Velocities[I]);
+        View.Active[I] = Frame.Status[I] > 0;
+    }
+    return View;
+}
+
 int StartingSeat()
 {
     int Seat = -1;
@@ -76,12 +102,46 @@ Skirmball::FSeatCommand FPracticeOpponent::TeamCommand(const FMatchFrame& Frame,
     for (int I = 0; I < Frame.RobotViews.Num(); ++I)
     {
         const auto Role = static_cast<EFleetRole>(Frame.RobotViews[I].Role);
-        if (Role != EFleetRole::Cleaner && Role != EFleetRole::Ambulance) { Consider(Meters(Frame.Robots[I])); }
+        if (!(Frame.RobotViews[I].Pose & 4) && Role != EFleetRole::Cleaner && Role != EFleetRole::Ambulance) { Consider(Meters(Frame.Robots[I])); }
     }
-    const FTeamTacticsView View{Players.data(), Frame.HomeSize, Count, Ball, Frame.Tick / 60.f};
+    Ball.PickupTeam = !Frame.bWaitingForKickoff && Frame.PriorityStepsLeft ? Frame.RestartTeam : -1;
+    const bool Delivering = !Frame.bFinished && Frame.bWaitingForKickoff && Frame.RestartStepsLeft <= 150;
+    const FTeamTacticsView View{Players.data(), Frame.HomeSize, Count, Ball, Frame.Tick / 60.f, Delivering};
     View.ReviewRoles(Team, EAiLevel::High, Roles, FSportMatch::StepSeconds);
     return View.ChooseCommand(Seat, EAiLevel::High, Roles, Decision,
         static_cast<ECapacity>(Frame.Equipment[Seat]), Found ? &Threat : nullptr);
+}
+
+void FPracticeOpponent::ChooseThroughPass(const FMatchFrame& Frame, int Seat, Skirmball::FSeatCommand& Command)
+{
+    using namespace Skirmball;
+    if (Frame.Carrier != Seat)
+    {
+        if (Frame.Carrier >= 0) { LastPasser = Frame.Carrier; }
+        ThroughReceiver = -1;
+        return;
+    }
+    if (Command.Pressed & Pass)
+    {
+        const int Mate = Frame.Gestures[Seat].Receiver;
+        ++PassAttempts;
+        // A supporting runner may receive in space. Keep a direct return available to the previous passer.
+        if (PassAttempts % 2 == 1 && Frame.Players.IsValidIndex(Mate) && Mate != LastPasser &&
+            Frame.Status[Mate] && !(Frame.Pose[Mate] & 4))
+        {
+            ThroughReceiver = Mate;
+        }
+    }
+    if (ThroughReceiver < 0) { return; }
+    const FPoint Receiver = Meters(Frame.Players[ThroughReceiver]);
+    const FPoint Lead = Receiver + Meters(Frame.Velocities[ThroughReceiver]) * .28f - Meters(Frame.Players[Seat]);
+    if (Lead.LengthSquared() > .01f) { Command.Move = Lead.Normalized(); }
+    const auto Convert = [](uint8 Buttons) -> uint8 { return (Buttons & Pass) ? uint8((Buttons & ~Pass) | Through) : Buttons; };
+    Command.Held = Convert(Command.Held);
+    Command.Pressed = Convert(Command.Pressed);
+    const bool Completed = (Command.Released & Pass) != 0;
+    Command.Released = Convert(Command.Released);
+    if (Completed) { ThroughReceiver = -1; }
 }
 
 Skirmball::FSeatCommand FPracticeOpponent::DelayedInput(const Skirmball::FSeatCommand& Command, int Seat)
@@ -102,6 +162,37 @@ FSeatSample FPracticeOpponent::Sample(const AMatchState* State, int Seat, uint32
 
     const FMatchFrame& Frame = State->GetFrame();
     if (!Frame.Players.IsValidIndex(Seat) || !Frame.Status.IsValidIndex(Seat)) { return Sample; }
+
+    static const bool VisitLockers = FParse::Param(FCommandLine::Get(), TEXT("SkirmballLockerReview"));
+    if (VisitLockers)
+    {
+        if (Frame.Receipts.Num() != Frame.Players.Num() || Frame.Receipts.Contains(0u)) { return Sample; }
+        const int Team = Seat < Frame.HomeSize ? 0 : 1;
+        if (Seat != (Team == 0 ? 0 : Frame.HomeSize)) { return Sample; }
+        const Skirmball::FLockerRoom Room(Team == 0 ? Frame.HomeSize : Frame.Players.Num() - Frame.HomeSize, Team);
+        const auto Position = Meters(Frame.Players[Seat]);
+        const bool Inside = (Frame.Pose[Seat] & 4) != 0;
+        const bool Sold = ((Team == 0 ? Frame.SoldHome : Frame.SoldAway) & 1u) != 0;
+        bPurchasedInReview |= Inside && Sold;
+        if (bPurchasedInReview && !Inside) { return Sample; }
+        const auto Station = Room.ToLocal(Room.Station(0));
+        const auto Local = Room.ToLocal(Position);
+        const auto Speed = Meters(Frame.Velocities[Seat]);
+        // Approach the front of the console. Cutting through the gap between consoles can trap a late input.
+        bAtReviewStationRow |= Inside && FMath::Abs(Local.Y - Station.Y) < .3f && Speed.LengthSquared() < .6f;
+        const auto Target = bAtReviewStationRow ? Room.Station(0) : Room.ToWorld({0, Station.Y});
+        const auto Waypoint = bPurchasedInReview ? Room.ToWorld({0, -2.5f}) : Target;
+        const auto Move = ((Waypoint - Position) * .55f - Speed * .17f).Limited(.42f);
+        Sample.X = Axis(Move.X);
+        Sample.Y = Axis(Move.Y);
+        if (!bPurchasedInReview && Inside && (Room.Station(0) - Position).LengthSquared() < 2.8f)
+        {
+            Sample.Held = Sequence % 18 < 7 ? Skirmball::Shot : 0;
+            Sample.Pressed = Sequence % 18 == 0 ? Skirmball::Shot : 0;
+            Sample.Released = Sequence % 18 == 7 ? Skirmball::Shot : 0;
+        }
+        return Sample;
+    }
 
     // A hosted practice can wait for the operator's first movement before chasing the ball.
     static const int StartSeat = StartingSeat();
@@ -125,8 +216,25 @@ FSeatSample FPracticeOpponent::Sample(const AMatchState* State, int Seat, uint32
         const Skirmball::FChallengerBotView View{Seat, Team, CarrierTeam, Meters(Frame.Players[Seat]),
             {Team == 0 ? 1.f : -1.f, 0.f}, Ball};
         static const bool bTeamTactics = FParse::Param(FCommandLine::Get(), TEXT("SkirmballTeamTactics"));
-        auto Command = (bTeamTactics || bSimulatedPlayer) ? TeamCommand(Frame, Seat, Ball) : View.ChooseCommand(Skirmball::EAiLevel::Low);
-        if (bSimulatedPlayer) { Command = DelayedInput(Command, Seat); }
+        static const bool bRelay = FParse::Param(FCommandLine::Get(), TEXT("SkirmballRelayExercise"));
+        static const bool bRecovery = FParse::Param(FCommandLine::Get(), TEXT("SkirmballRecoveryExercise"));
+        const bool bExercise = (bRelay || bRecovery) && Frame.Players.Num() == 8 && Frame.HomeSize == 4;
+        Skirmball::FSeatCommand Command;
+        if (bExercise)
+        {
+            const auto Court = ObserveCourt(Frame, Seat);
+            Command = bRecovery ? Recovery.Choose(Court, Seat) : Relay.Choose(Court, Seat);
+        }
+        else
+        {
+            Command = (bTeamTactics || bSimulatedPlayer) ? TeamCommand(Frame, Seat, Ball) : View.ChooseCommand(Skirmball::EAiLevel::Low);
+        }
+        if (bSimulatedPlayer)
+        {
+            static const bool bReviewSituations = FParse::Param(FCommandLine::Get(), TEXT("SkirmballSituationReview"));
+            if (bReviewSituations && !bExercise) { ChooseThroughPass(Frame, Seat, Command); }
+            Command = DelayedInput(Command, Seat);
+        }
         Sample.Focus = Command.Focus;
         Sample.Receiver = Command.Receiver;
         Sample.X = Axis(Command.Move.X);

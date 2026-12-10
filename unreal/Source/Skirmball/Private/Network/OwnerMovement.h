@@ -23,10 +23,14 @@ struct FOwnerMovement
     UPROPERTY() uint8 Exposure = 0;
     UPROPERTY() uint8 DashChain = 0;
     UPROPERTY() uint16 DashRemaining = 0;
+    UPROPERTY() uint16 DashSpeed = 1780;
     UPROPERTY() uint16 DashCooldown = 0;
     UPROPERTY() uint16 DashWindow = 0;
     UPROPERTY() uint16 DashTravel = 0;
     UPROPERTY() uint16 Boost = 0;
+    UPROPERTY() uint16 RecoilRemaining = 0;
+    UPROPERTY() uint16 RecoilScale = 0;
+    UPROPERTY() int16 RecoilDirection = 0;
     UPROPERTY() uint8 Flags = 0;
     UPROPERTY() uint8 Focus = 0;
     UPROPERTY() int8 MoveX = 0;

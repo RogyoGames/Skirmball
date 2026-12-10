@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import time
 
 
@@ -35,7 +36,10 @@ if __name__ == "__main__":
     parser.add_argument("pid", type=int)
     parser.add_argument("executable", type=Path)
     parser.add_argument("--seconds", type=float, default=5.0)
+    parser.add_argument("--wait-stdin", action="store_true", help="Arm before the game starts and sample on a start line")
     options = parser.parse_args()
     if not 1 <= options.seconds <= 600:
         parser.error("--seconds must fall between 1 and 600")
+    if options.wait_stdin and sys.stdin.readline().strip() != "start":
+        sys.exit(0)
     record(options.pid, options.executable, options.seconds)

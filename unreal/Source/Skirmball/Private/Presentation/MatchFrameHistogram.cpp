@@ -1,7 +1,9 @@
 #include "MatchFrameHistogram.h"
+#include "ViewportClockTrace.h"
 
 #if !UE_SERVER
 #include "Fonts/FontMeasure.h"
+#include "Misc/CoreDelegates.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
@@ -29,13 +31,37 @@ void SMatchFrameHistogram::Construct(const FArguments&)
     SetVisibility(EVisibility::HitTestInvisible);
 }
 
-void SMatchFrameHistogram::ResumeSampling()
+SMatchFrameHistogram::~SMatchFrameHistogram()
 {
+    SetSampling(false);
+}
+
+void SMatchFrameHistogram::SetSampling(bool bEnabled)
+{
+    if (bEnabled == FrameStartHandle.IsValid()) { return; }
     PreviousTime = 0.;
+    if (bEnabled)
+    {
+        FrameStartHandle = FCoreDelegates::OnBeginFrame.AddSP(this, &SMatchFrameHistogram::SampleEngineFrame);
+    }
+    else
+    {
+        FCoreDelegates::OnBeginFrame.Remove(FrameStartHandle);
+        FrameStartHandle.Reset();
+    }
 }
 
 void SMatchFrameHistogram::Tick(const FGeometry&, double CurrentTime, float)
 {
+#if PLATFORM_WINDOWS && !UE_BUILD_SHIPPING
+    FViewportClockTrace::SampleHistogram(CurrentTime, PreviousTime);
+#endif
+}
+
+void SMatchFrameHistogram::SampleEngineFrame()
+{
+    // Match the reference game loop sample. Slate can paint earlier or later inside the same engine frame.
+    const double CurrentTime = FPlatformTime::Seconds();
     const double Seconds = CurrentTime - PreviousTime;
     const bool bHasPrevious = PreviousTime > 0.;
     PreviousTime = CurrentTime;
@@ -52,9 +78,11 @@ void SMatchFrameHistogram::Tick(const FGeometry&, double CurrentTime, float)
     if (SinceRedraw >= .1)
     {
         SinceRedraw = 0.;
+        PaintedPeakMs = 0.f;
         for (int I = 0; I < History.ColumnCount; ++I)
         {
             Bars[I] = static_cast<float>(History.ColumnMilliseconds(I));
+            PaintedPeakMs = FMath::Max(PaintedPeakMs, Bars[I]);
         }
         Invalidate(EInvalidateWidgetReason::Paint);
     }

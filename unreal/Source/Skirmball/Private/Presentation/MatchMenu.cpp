@@ -1,5 +1,7 @@
 #include "MatchMenu.h"
 #include "MatchPreparationPanel.h"
+#include "MatchResultPanel.h"
+#include "../Network/MatchState.h"
 #include "GamepadPrompts.h"
 #include "../Network/MatchController.h"
 #if !UE_SERVER
@@ -125,7 +127,13 @@ TSharedPtr<SWidget> FMatchMenu::OpenLocal(AMatchController& Owner)
 #if !UE_SERVER
     auto* Player = Owner.GetLocalPlayer();
     if (!Player || !Player->ViewportClient || !FSlateApplication::IsInitialized()) { return {}; }
-    const auto Panel = SNew(SMatchPreparationPanel).Owner(&Owner);
+    const auto* State = Owner.GetWorld()->GetGameState<AMatchState>();
+    TSharedRef<SWidget> Panel = SNullWidget::NullWidget;
+    if (State && State->GetFrame().bFinished)
+    {
+        Panel = SNew(SMatchResultPanel).Owner(&Owner).Frame(&State->GetFrame());
+    }
+    else { Panel = SNew(SMatchPreparationPanel).Owner(&Owner); }
     Player->ViewportClient->AddViewportWidgetForPlayer(Player, Panel, 20);
     FInputModeGameAndUI Input;
     Input.SetWidgetToFocus(Panel);

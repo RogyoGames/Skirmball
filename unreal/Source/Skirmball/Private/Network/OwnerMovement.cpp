@@ -38,6 +38,10 @@ bool FOwnerMovement::NetSerialize(FArchive &Archive, UPackageMap *, bool &Succes
         DashChain = 0;
         DashTravel = 0;
     }
+    if (Flags & 64) { Archive << DashSpeed; }
+    else if (Archive.IsLoading()) { DashSpeed = 1780; }
+    if (Flags & 16) { Archive << RecoilDirection << RecoilRemaining << RecoilScale; }
+    else if (Archive.IsLoading()) { RecoilDirection = 0; RecoilRemaining = RecoilScale = 0; }
     Archive << Cover;
     if (Cover >= 0)
     {
@@ -71,15 +75,19 @@ void FOwnerMovement::Capture(uint32 At, uint32 Sequence, const Skirmball::FChall
     Exposure = FMath::RoundToInt(Body.Exposure * 255.f);
     DashChain = Body.DashChain;
     DashRemaining = Milliseconds(Body.DashSeconds);
+    DashSpeed = FMath::RoundToInt(Body.DashSpeed * 100.f);
     DashCooldown = Milliseconds(Body.DashCooldown);
     DashWindow = Milliseconds(Body.DashWindow);
     DashTravel = FMath::RoundToInt(Body.DashTravel * 1000.f);
     Boost = Milliseconds(Body.Personal.BoostSeconds);
+    RecoilRemaining = Milliseconds(Body.Recoil.Remaining);
+    RecoilDirection = Bearing(Body.Recoil.Axis);
+    RecoilScale = FMath::Clamp(FMath::RoundToInt(Body.Recoil.Scale * 256.f), 0, 65535);
     Focus = Body.Focus;
     MoveX = FMath::RoundToInt(Body.LastMove.X * 127.f);
     MoveY = FMath::RoundToInt(Body.LastMove.Y * 127.f);
     Flags = (HasBall ? 1 : 0) | (Body.Health && !Body.bInLocker && !Finished ? 2 : 0) | (Body.bPeeking ? 4 : 0) |
-            (Body.bGuard ? 8 : 0);
+            (Body.bGuard ? 8 : 0) | (RecoilRemaining ? 16 : 0) | (Body.Team ? 32 : 0) | (DashRemaining && DashSpeed != 1780 ? 64 : 0);
 }
 
 void FOwnerMovement::Restore(Skirmball::FChallenger &Body) const
@@ -95,11 +103,16 @@ void FOwnerMovement::Restore(Skirmball::FChallenger &Body) const
     Body.CoverStation = CoverStation * .01f;
     Body.Exposure = Exposure / 255.f;
     Body.DashChain = DashChain;
+    Body.Team = (Flags & 32) ? 1 : 0;
     Body.DashSeconds = DashRemaining * .001f;
+    Body.DashSpeed = DashSpeed * .01f;
     Body.DashCooldown = DashCooldown * .001f;
     Body.DashWindow = DashWindow * .001f;
     Body.DashTravel = DashTravel * .001f;
     Body.Personal.BoostSeconds = Boost * .001f;
+    Body.Recoil.Remaining = RecoilRemaining * .001f;
+    Body.Recoil.Scale = RecoilScale / 256.f;
+    Body.Recoil.Axis = Direction(RecoilDirection);
     Body.Focus = Focus;
     Body.LastMove = {MoveX / 127.f, MoveY / 127.f};
     Body.bPeeking = (Flags & 4) != 0;

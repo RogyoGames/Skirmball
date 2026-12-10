@@ -1,4 +1,5 @@
 #include "SportMatch.h"
+#include "RulePoseReplay.h"
 
 #include <chrono>
 #include <cstdio>
@@ -30,29 +31,71 @@ static bool CrossesDash(int Hz, float StartDistance)
     return false;
 }
 
+static void CheckPoseGeometry()
+{
+    FSportMatch Match(1);
+    Match.EnableFleet(false);
+    Match.Transport(0, {}, false);
+    Match.StepLocal({}, 3);
+    const auto& Player = Match.Player(0);
+    Require(Match.Ball().Carrier == 0, "Socket fixture failed to gather");
+    const auto Near = [](FPoint A, FPoint B) { return (A - B).LengthSquared() < .000001f; };
+    const float Now = Match.ElapsedSeconds();
+    const FChallengerSockets Pose{{-.41f, .52f}, {.77f, .36f}, {0, 1}, Now, int(Player.Kit.Active())};
+    Match.CompleteChallengerPose(0, Pose);
+    auto Stale = Pose;
+    Stale.Carry = {};
+    Stale.Seconds = Now - .01f;
+    Match.CompleteChallengerPose(0, Stale);
+    Stale.Seconds = Now + .01f;
+    Match.CompleteChallengerPose(0, Stale);
+    Require(Near(Player.BallCarryPosition(Now + .074f), Player.Position + Pose.Carry), "Fresh carry anchor changed");
+    Require(!Near(Player.BallCarryPosition(Now + .076f), Player.Position + Pose.Carry), "Expired carry anchor used");
+    Require(Near(Player.DeploymentHand(Now + .099f), Player.Position + Pose.Outlet), "Fresh deployment outlet changed");
+    Require(!Player.HasOutlet(Now + .101f), "Expired weapon outlet used");
+
+    auto Commands = std::array<FSeatCommand, FSportMatch::MaxPlayers>{};
+    Commands[0].Held = Fire;
+    Match.StepLocal(Commands, 3);
+    Require(Match.NumShots() && Near(Match.Projectile(0).PreviousPosition, Pose.Outlet), "Shot missed the completed barrel");
+    Require(Near(Match.Ball().Position, Player.Position + Pose.Carry), "Carrier missed the completed hand");
+    Match.CompleteChallengerPose(0, {Pose.Carry, {}, {}, Match.ElapsedSeconds(), -1});
+    Require(!Player.HasOutlet(Match.ElapsedSeconds()), "Stowed weapon supplied an outlet");
+    const auto BeforeKnockout = Player.Position + Pose.Carry;
+    const auto DropVelocity = Player.Velocity * .32f - FPoint{Player.Facing.Y, -Player.Facing.X} * 4.7f;
+    // Each projectile hits the stationary carrier during the same rule step, before the next carry sample.
+    for (int I = 0; I < FPersonalCapacity::MaximumHealth / 15 + 1; ++I) { Match.Fire(Player.Position, {}, 1, 1.f); }
+    Match.StepLocal({}, 3);
+    Require(Player.IsDown() && Match.Ball().Carrier < 0 && Match.Ball().Thrower == 0, "Carrier did not drop on KO");
+    Require(Near(Match.Ball().Position, BeforeKnockout + DropVelocity * FSportMatch::RuleSeconds),
+            "KO ball did not leave the completed hand");
+}
+
 static void CheckPersonalCapacities()
 {
     std::array<FSeatCommand, FSportMatch::MaxPlayers> Commands {};
     FSportMatch Match(1);
     Match.EnableFleet(false);
     const auto& Body = Match.Player(0);
-    Match.Fire(Body.Position, {}, 1, 2, 1.f);
+    Match.Fire(Body.Position, {}, 1, 1.f);
     Commands[0].Pressed = CycleLeft;
     Match.Step(Commands, 3);
-    Require(Body.Health == 4 && Body.Kit.Active() == ECapacity::Heal, "Healing setup");
+    const int Wounded = Body.Health;
+    const int Damage = FPersonalCapacity::MaximumHealth - Wounded;
+    Require(((Damage >= 15 && Damage <= 20) || Damage == 30) && Body.Kit.Active() == ECapacity::Heal, "Healing setup");
     Commands[0].Pressed = 0;
     Commands[0].Held = Fire;
     Commands[0].Focus = 165;
     Match.Step(Commands, 3);
-    Require(!Body.Personal.Healing && Body.Health == 4 && !Match.NumShots(), "Fire or sub-threshold focus activated healing");
+    Require(!Body.Personal.Healing && Body.Health == Wounded && !Match.NumShots(), "Fire or sub-threshold focus activated healing");
     Commands[0].Focus = 166;
     Commands[0].FocusPressed = true;
     Match.Step(Commands, 3);
     Commands[0].FocusPressed = false;
-    for (int I = 1; I < 140; ++I) { Match.Step(Commands, 3); }
-    Require(Body.Personal.Healing && Body.Health == 4, "Healing toggled twice or healed too soon");
-    for (int I = 0; I < 7; ++I) { Match.Step(Commands, 3); }
-    Require(Body.Health == 5, "Healing did not restore one point");
+    for (int I = 1; I < 12; ++I) { Match.Step(Commands, 3); }
+    Require(Body.Personal.Healing && Body.Health == Wounded, "Healing toggled twice or healed too soon");
+    for (int I = 0; I < 3; ++I) { Match.Step(Commands, 3); }
+    Require(Body.Health == Wounded + 1, "Healing did not restore one point");
     Commands[0].Focus = 0;
     Match.Step(Commands, 3);
     Commands[0].Focus = 0; // A complete tap between sends still reaches the referee.
@@ -61,35 +104,53 @@ static void CheckPersonalCapacities()
     Require(!Body.Personal.Healing, "Second focus edge did not deactivate healing");
 
     FPersonalCapacity Personal;
-    int Health = 6;
-    Personal.Toggle(ECapacity::Shield);
-    Personal.Toggle(ECapacity::Reflector);
-    Require(Personal.Absorb(7) && !Personal.Reflector && Personal.Shield == 8, "Reflector priority");
-    Require(Personal.Absorb(3) && Personal.Shield == 5 && Personal.Deflection == 1, "Shield absorption");
-    Personal.Toggle(ECapacity::Boost);
+    int Health = 1;
+    Personal.Toggle(ECapacity::Shield, Health);
+    Personal.Toggle(ECapacity::Reflector, Health);
+    Require(Personal.Absorb(63, true) == 0 && !Personal.Reflector() && Personal.Shield() == 87, "Reflector then shield");
+    Require(Personal.Absorb(3, false) == 0 && Personal.Shield() == 84 && Personal.Deflection == 1, "Shield absorption");
+    Personal.Toggle(ECapacity::Boost, Health);
     Personal.Advance(4.f, false, Health);
-    Personal.Toggle(ECapacity::Boost);
+    Personal.Toggle(ECapacity::Boost, Health);
     Require(Personal.BoostSeconds == 1.f && Personal.Deflection == 0.f, "Boost refresh or impact fade");
     Personal.Advance(12.f, false, Health);
-    Require(!Personal.Shield && !Personal.BoostSeconds && !Personal.Absorb(1), "Capacity expiration");
+    Require(!Personal.Shield() && !Personal.BoostSeconds && Personal.Absorb(1, false) == 1, "Capacity expiration");
+    Personal.Toggle(ECapacity::Boost, Health);
+    Require(Personal.BoostSeconds == 0.f, "Boost recharge");
+    Personal.Toggle(ECapacity::Heal, Health);
+    for (int I = 0; I < 2500; ++I) { Personal.Advance(FSportMatch::RuleSeconds, true, Health); }
+    Require(Health == 91 && !Personal.Healing && !Personal.HealRemaining, "Heal reserve exhausted after 90 points");
 }
 
 static void CheckPreparation()
 {
     FMatchPreparation Setup;
     auto& Kit = Setup.LocalKit(0);
-    Require(Setup.TeamSize == 2 && !Setup.bTogether && Setup.LocalSeat(1)==2, "Starting team layout");
-    Require(Kit.Credits()==12 && Kit.Slots()==3 && Kit.Item(0)==ECapacity::Rifle && Kit.Item(1)==ECapacity::Grenade && Kit.Item(2)==ECapacity::Heal, "Starting equipment");
-    Require(Kit.ReplaceStarting(ECapacity::Sniper) && Kit.Credits()==11, "Starting trade-in");
-    Require(Kit.ReplaceStarting(ECapacity::Heal) && Kit.Item(2)==ECapacity::Sniper && Kit.Credits()==11,"Swap owned equipment");
-    Require(Kit.RemoveStartingSlot() && Kit.Credits()==14 && Kit.Slots()==2,"Remove and refund");
-    Require(Kit.AddStartingSlot() && Kit.Active()==ECapacity::Pistol && Kit.Credits()==12,"Cheapest available slot");
-    Setup.TeamSize=4;
-    Require(Setup.LocalSeat(1)==4 && Setup.LocalKit(0).Active()==ECapacity::Pistol,"Preserve team kit on resize");
-    Setup.bTogether=true;
-    Require(Setup.LocalSeat(1)==1 && Setup.PlayableLocals(4)==4,"Shared team seats");
-    Setup.TeamSize=2;
-    Require(Setup.PlayableLocals(4)==2,"Shared team capacity");
+    Require(Setup.TeamSize == 2 && Setup.LocalSeat(1)==1, "Second controller joins Aqua");
+    Require(Kit.Credits()==0 && Kit.Slots()==3 && Kit.Item(0)==ECapacity::Rifle && Kit.Item(1)==ECapacity::Grenade && Kit.Item(2)==ECapacity::Heal, "Starting equipment");
+    Require(Kit.ReplaceStarting(ECapacity::Sniper) && Kit.Credits()==0, "Starting trade-in");
+    Require(Kit.ReplaceStarting(ECapacity::Heal) && Kit.Item(2)==ECapacity::Sniper && Kit.Credits()==0,"Swap owned equipment");
+    Require(Kit.RemoveStartingSlot() && Kit.Credits()==5 && Kit.Slots()==2,"Remove and refund");
+    Require(Kit.AddStartingSlot() && Kit.Active()==ECapacity::Rifle && Kit.Credits()==0,"First available slot");
+    Setup.SetFormat(4);
+    Require(Setup.LocalSeat(1)==1 && Setup.LocalKit(0).Active()==ECapacity::Rifle,"Preserve team kit on resize");
+    for (uint8_t Mask = 0; Mask < 16; ++Mask)
+    {
+        FMatchPreparation Lineup;
+        Lineup.SetFormat(4);
+        for (int Slot = 0; Slot < 4; ++Slot)
+        {
+            if (Mask & (1u << Slot)) { Require(Lineup.ChangeTeam(Slot, 15), "Choose opposing jersey"); }
+        }
+        for (int Slot = 0; Slot < 4; ++Slot)
+        {
+            Require((Lineup.LocalSeat(Slot) >= 4) == bool(Mask & (1u << Slot)), "Individual couch team");
+        }
+    }
+    Setup.SetFormat(2);
+    Require(Setup.PlayableLocals(4)==4 && !Setup.ChangeTeam(1,15),"Full opposition keeps current seats");
+    Require(Setup.ChangeTeam(1,3) && Setup.LocalSeat(1)==2 && Setup.LocalSeat(0)==0,"Stable controller and jersey");
+    Require(!Setup.ChangeTeam(2,3),"Disconnected controller cannot switch");
     Setup.Fleet.Select(EFleetMode::Reinforced);
     Require(Setup.Fleet.Target(0)==10 && Setup.Fleet.Target(1)==14,"Reinforced draft");
     Setup.Fleet.Clear();
@@ -107,10 +168,10 @@ static void CheckPreparation()
     for (int I=0; I<400; ++I) { Match.Step({},0); }
     Require(Match.Fleet().Count()==2 && Match.Fleet().Unit(1).Role==EFleetRole::Heavy,"Custom referee roster");
     Require(Match.Player(0).Position.X==Start.X && Match.Player(0).Position.Y==Start.Y && !Match.NumShots(),"Inactive AI");
-    Require(Match.Player(0).Kit.Active()==ECapacity::Pistol,"Starting kit applied to referee");
+    Require(Match.Player(0).Kit.Active()==ECapacity::Rifle,"Starting kit applied to referee");
     FSportMatch Fresh(2);
     Fresh.ApplyPreparation(Setup);
-    Require(Fresh.Tick()==0 && Fresh.Score(0)==0 && Fresh.Ball().Carrier==-1 && Fresh.Player(0).Kit.Credits()==12,"Fresh round from saved preparation");
+    Require(Fresh.Tick()==0 && Fresh.Score(0)==0 && Fresh.Ball().Carrier==-1 && Fresh.Player(0).Kit.Credits()==0,"Fresh round from saved preparation");
     FSportMatch Standard;
     for (int I=0; I<299; ++I) { Standard.Step({},15); }
     Require(!Standard.Fleet().Count(),"No automatic robot before five seconds");
@@ -149,6 +210,39 @@ static void CheckTeamPracticeTactics()
     Require((Defend.Held & Through) != 0 && Defend.Move.X < 0.f, "The covering player retreats to defend");
 }
 
+static void CheckRegulation()
+{
+    using FBoard = FMatchScoreboard;
+    constexpr int FinalStep = FBoard::RegulationSeconds * FBoard::StepsPerSecond;
+    FBoard Normal, Equaliser, LastSecondWinner, Practice;
+    Normal.Award(0);
+    Normal.Award(0);
+    Normal.Award(1); // The last scorer is not the winner on time.
+    Equaliser.Award(0);
+    Practice.SetPractice(true);
+    for (int Step = 1; Step <= FinalStep; ++Step)
+    {
+        if (Step == FinalStep)
+        {
+            Equaliser.Award(1);
+            LastSecondWinner.Award(1);
+        }
+        Normal.CompleteStep();
+        Equaliser.CompleteStep();
+        LastSecondWinner.CompleteStep();
+        Practice.CompleteStep();
+        Require(Normal.SecondsLeft() == 300 - Step / 120, "Scoreboard countdown rounding");
+        if (Step < FinalStep) { Require(Normal.Winner() < 0 && !Equaliser.IsGoldenGoal(), "Early horn"); }
+    }
+    Require(Normal.Winner() == 0 && LastSecondWinner.Winner() == 1, "The crossing on the final step precedes the horn");
+    Require(Equaliser.IsGoldenGoal() && Equaliser.Winner() < 0, "A final-step equaliser forces golden goal");
+    Equaliser.Award(1);
+    Require(Equaliser.Winner() == 1, "First overtime goal wins");
+    Equaliser.Award(0);
+    Require(Equaliser.Score(0) == 1, "Final result is immutable");
+    Require(Practice.Winner() < 0 && !Practice.IsGoldenGoal(), "Practice has no horn");
+}
+
 static void CheckEndlessPractice()
 {
     for (bool Endless : {false, true})
@@ -156,14 +250,19 @@ static void CheckEndlessPractice()
         FSportMatch Match(2);
         Match.SetEndlessPractice(Endless);
         Match.EnableFleet(false);
-        const int Goals = Endless ? 4 : 3;
+        const int Goals = FMatchScoreboard::GoalLimit + (Endless ? 1 : 0);
         for (int Goal = 1; Goal <= Goals; ++Goal)
         {
             std::array<FSeatCommand, FSportMatch::MaxPlayers> Input {};
-            Match.Transport(0, {0, 0}, true);
+            if (Goal > 1)
+            {
+                Require(Match.Ball().PickupTeam == 1, "Conceding side owns the restart");
+                for (int I = 0; I <= 270; ++I) { Match.Step(Input, 15); }
+            }
+            Match.Transport(0, {0, 0}, false);
             Match.Step(Input, 15);
             Require(Match.Ball().Carrier == 0, "Training kickoff pickup");
-            Match.Transport(0, {29.f, 0}, true);
+            Match.Transport(0, {24.95f, 0}, false);
             Input[0].Aim = {1, 0};
             Input[0].Pressed = Input[0].Held = Shot;
             Match.Step(Input, 15);
@@ -175,7 +274,7 @@ static void CheckEndlessPractice()
             Input[0] = {};
             for (int I = 0; I < 90 && Match.Score(0) < Goal; ++I) { Match.Step(Input, 15); }
             Require(Match.Score(0) == Goal, "Practice score counts each goal exactly once");
-            Require(Match.IsFinished() == (!Endless && Goal == 3), "Only a regulation match ends at three");
+            Require(Match.IsFinished() == (!Endless && Goal == FMatchScoreboard::GoalLimit), "Only regulation stops at twenty");
             if (!Match.IsFinished())
             {
                 for (int I = 0; I < 210 && Match.WaitingForKickoff(); ++I) { Match.Step(Input, 15); }
@@ -190,17 +289,18 @@ static void CheckLocalPresentation()
     FSportMatch Match;
     Match.EnableFleet(false);
     const FPoint Start {0.f, 0.f};
-    Match.Fire(Start, {12.f, 0.f}, 0, 1, 1.f);
-    Match.Warn({0.f, 6.f}, .1f, FSportMatch::RuleSeconds, -1, 1);
+    Match.Fire(Start, {12.f, 0.f}, 0, 1.f);
+    Match.Warn({0.f, 6.f}, .1f, FSportMatch::RuleSeconds, -1);
     Match.StepLocal({}, 15);
     Require(Match.NumShots() == 1, "Local projectile remains in flight");
     const auto& Shot = Match.Projectile(0);
     const FPoint Middle = Shot.PreviousPosition.InterpolateTo(Shot.Position, .5f);
     Require(Shot.PreviousPosition.X == Start.X && std::abs(Middle.X - .05f) < .00001f, "Local projectile midpoint");
-    Require(Match.NumEffects() == 1 && Match.Effect(0).Kind == 1, "Blast begins at detonation");
+    Require(Match.NumEffects() == 1 && Match.Effect(0).Kind == FCourtEffect::Blast, "Blast begins at detonation");
     const float Born = Match.Effect(0).BornSeconds;
     Require(Born > Shot.BornSeconds, "Projectile and blast carry their own event times");
-    for (int I = 0; I < 83; ++I) { Match.StepLocal({}, 15); }
+    const int FinalBlastStep = static_cast<int>(.46f / FSportMatch::RuleSeconds);
+    for (int I = 0; I < FinalBlastStep; ++I) { Match.StepLocal({}, 15); }
     Require(Match.NumEffects() == 1 && Match.Effect(0).BornSeconds == Born, "Blast retains its final authored frames");
     for (int I = 0; I < 4; ++I) { Match.StepLocal({}, 15); }
     Require(Match.NumEffects() == 0, "Blast expires after the interpolation interval");
@@ -242,20 +342,37 @@ static void Measure(bool Pressure)
         WallMicros[Steps/2], WallMicros[Steps*99/100], WallMicros.back());
 }
 
-int WriteExhibitionTrace(int Steps, const char* Output);
+int WriteRescueTrace(const char* Output, bool Optics = false);
+int CheckRelayPractice();
+int CheckRecoveryPractice();
+int WriteFleetServiceTrace(const char* Output);
+int WriteLockerTrace(const char* Inputs, const char* Output);
 int WriteActionTrace(const char* Cases, const char* Output);
-int WriteBallTrace(const char* Cases, const char* Output);
 int WriteMovementTrace(const char* InputFile, const char* OutputFile);
 
 int main(int Argc, char** Argv)
 {
+#ifdef SKIRMBALL_RIG_REHEARSAL
+    if (Argc == 5 && std::strcmp(Argv[1], "--ball-rig") == 0) { return RunRigRehearsal(false, Argv[2], Argv[3], Argv[4]); }
+    if (Argc == 5 && std::strcmp(Argv[1], "--exhibition-rig") == 0) { return RunRigRehearsal(true, Argv[2], Argv[3], Argv[4]); }
+#endif
+    if (Argc == 2 && std::strcmp(Argv[1], "--relay") == 0) { return CheckRelayPractice(); }
+    if (Argc == 2 && std::strcmp(Argv[1], "--recovery") == 0) { return CheckRecoveryPractice(); }
+    if (Argc == 3 && std::strcmp(Argv[1], "--rescue") == 0) { return WriteRescueTrace(Argv[2]); }
+    if (Argc == 3 && std::strcmp(Argv[1], "--rescue-optics") == 0) { return WriteRescueTrace(Argv[2], true); }
+    if (Argc == 3 && std::strcmp(Argv[1], "--fleet-service") == 0) { return WriteFleetServiceTrace(Argv[2]); }
+    if (Argc == 4 && std::strcmp(Argv[1], "--lockers") == 0) { return WriteLockerTrace(Argv[2], Argv[3]); }
+    if (Argc == 5 && std::strcmp(Argv[1], "--exhibition-shots") == 0) { return WriteExhibitionTrace(std::atoi(Argv[3]), Argv[4], std::atoi(Argv[2])); }
     if (Argc == 4 && std::strcmp(Argv[1], "--exhibition") == 0) { return WriteExhibitionTrace(std::atoi(Argv[2]), Argv[3]); }
     if (Argc == 4 && std::strcmp(Argv[1], "--action-trace") == 0) { return WriteActionTrace(Argv[2], Argv[3]); }
     if (Argc == 4 && std::strcmp(Argv[1], "--ball-trace") == 0) { return WriteBallTrace(Argv[2], Argv[3]); }
+    if (Argc == 4 && std::strcmp(Argv[1], "--ball-geometry") == 0) { return WriteBallTrace(Argv[2], Argv[3], true); }
     if (Argc == 4 && std::strcmp(Argv[1], "--movement-trace") == 0) { return WriteMovementTrace(Argv[2], Argv[3]); }
     if (Argc == 2 && std::strcmp(Argv[1], "--benchmark") == 0) { Measure(false); Measure(true); return 0; }
+    CheckPoseGeometry();
     CheckPersonalCapacities();
     CheckLocalPresentation();
+    CheckRegulation();
     CheckEndlessPractice();
     CheckTeamPracticeTactics();
     int Hits = 0;

@@ -1,6 +1,7 @@
 """Exercise the shipped Windows drawing ABI with the approved sport rig."""
 import argparse
 import ctypes
+import os
 from time import monotonic, sleep
 from hashlib import blake2b
 from pathlib import Path
@@ -12,8 +13,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SIDE = 212
 
 
-def load_worker() -> ctypes.CDLL:
-    worker = ctypes.CDLL(str(ROOT / "unreal/ThirdParty/ChallengerDrawing/Win64/ChallengerDrawing.dll"))
+def load_worker(library: Path | None = None) -> ctypes.CDLL:
+    runtime = ROOT / "unreal/ThirdParty/ChallengerDrawing/Win64"
+    with os.add_dll_directory(str(runtime)):
+        worker = ctypes.CDLL(str(library.resolve() if library else runtime / "ChallengerDrawing.dll"))
     pointer = ctypes.c_void_p
     floats = ctypes.POINTER(ctypes.c_float)
     worker.IlsCreate.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_float]
@@ -92,9 +95,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", type=Path, help="Compare every frame against a previous approved drawing bundle")
     parser.add_argument("--exchange", action="store_true", help="Compare the nonblocking live exchange against every synchronous drawing")
+    parser.add_argument("--library", type=Path, help="Exercise a newly built worker before installing it in the game")
     options = parser.parse_args()
     drawing = (ROOT / "unreal/Content/StadiumMedia/Challenger.txt").read_bytes()
-    native = load_worker()
+    native = load_worker(options.library)
     aqua = draw_team(native, drawing, 0)
     coral = draw_team(native, drawing, 1)
     if any(first == second for first, second in zip(aqua, coral)):
@@ -107,7 +111,9 @@ if __name__ == "__main__":
     if options.reference:
         previous = options.reference.read_bytes()
         for team, current in enumerate((aqua, coral)):
-            if draw_team(native, previous, team) != current:
-                raise RuntimeError(f"Pixels differ from the reference drawing for team {team}")
+            expected = draw_team(native, previous, team)
+            differences = [i for i, (actual, old) in enumerate(zip(current, expected, strict=True)) if actual != old]
+            if differences:
+                raise RuntimeError(f"Team {team} differs on {len(differences)} frames, first indices {differences[:12]}")
         print("PASS all 1,000 reference drawings are pixel-identical")
     print("PASS 1,000 animated frames, 100 equipment/gesture/team combinations, both uniforms and canvas bounds")

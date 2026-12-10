@@ -1,5 +1,4 @@
 import {limit, between, heading} from './athlete.js';
-import {rounded} from './court.js';
 // Both faces of a wing share one rounded spine. Each face has its own travel
 // distance so a step keeps its speed on the inside as well as the outside bend.
 class WingPath {
@@ -43,7 +42,7 @@ class WingWall {
         const tx=prev.tx+next.tx,ty=prev.ty+next.ty,n=Math.hypot(tx,ty);
         return {x:p.x-side*offset*ty/n,y:p.y+side*offset*tx/n};
       }));
-      return {rail,side};
+      return {rail,side,wall:this};
     });
   }
   constrain(body){
@@ -57,17 +56,27 @@ class WingWall {
     const inward=Math.min(0,body.vx*nx+body.vy*ny);
     body.vx-=nx*inward;body.vy-=ny*inward;
   }
-  // Bolts move at most seven units per simulation tick. Also test the span
-  // from body to muzzle so an unusually long barrel cannot bypass the wall.
+  // A sight ray or a moving bolt hits the swept radius of the sampled back.
+  // Cost depends on the number of wall segments, even for long sight lines.
   blocks(a,b){
     if(Math.max(a.x,b.x)<this.minX-this.radius||Math.min(a.x,b.x)>this.maxX+this.radius||
       Math.max(a.y,b.y)<this.minY-this.radius||Math.min(a.y,b.y)>this.maxY+this.radius)return false;
-    const steps=Math.max(1,Math.ceil(between(a,b)/4));
-    for(let n=0;n<=steps;n++){
-      const t=n/steps;
-      if(this.spine.nearest({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}).d<=this.radius)return true;
+    const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy,r2=this.radius*this.radius;
+    const distanceToRay=p=>{
+      const t=len2?limit(((p.x-a.x)*dx+(p.y-a.y)*dy)/len2,0,1):0;
+      return (p.x-a.x-t*dx)**2+(p.y-a.y-t*dy)**2;
+    };
+    if(this.spine.nearest(a).d<=this.radius||this.spine.nearest(b).d<=this.radius)return true;
+    for(const segment of this.spine.segments){
+      const {start,tx,ty,length}=segment;
+      if(distanceToRay(start)<=r2)return true;
+      const det=dx*ty-dy*tx;
+      if(Math.abs(det)<1e-8)continue;
+      const sx=start.x-a.x,sy=start.y-a.y;
+      const t=(sx*ty-sy*tx)/det,u=(sx*dy-sy*dx)/det;
+      if(t>=0&&t<=1&&u>=0&&u<=length)return true;
     }
-    return false;
+    return distanceToRay(this.spine.points.at(-1))<=r2;
   }
 }
 

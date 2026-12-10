@@ -27,7 +27,8 @@ internal static class ActionReference
                     bool on=step>=N(i+1) && step<N(i+2);
                     int action=on ? (int)N(i) : 0;
                     input[axis*2]=new SportInput(Point(12+axis*2), Vector2.Zero, on ? N(22+axis) : 0,
-                        fire:(action&16)!=0, dash:(action&8)!=0);
+                        fire:(action&16)!=0, dash:(action&8)!=0, cross:(action&1)!=0,
+                        square:(action&4)!=0, triangle:(action&2)!=0, clearance:(action&32)!=0);
                 }
                 match.Step(input, human, 1f/120);
                 var values = new List<float> { match.Ball.Owner, match.Combat.Shots.Count, match.Combat.Emitters.Count };

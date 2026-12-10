@@ -34,7 +34,8 @@ def read_trace(path: Path) -> list[tuple[str, int, list[float]]]:
 
 
 class SportDrawing:
-    def __init__(self, directory: Path, source: Path):
+    def __init__(self, directory: Path, source: Path, side: int = SIDE):
+        self.side = side
         self.search_path = os.add_dll_directory(str(directory))
         self.skia = ctypes.CDLL(str(directory / "libSkiaSharp.dll"))
         self.library = ctypes.CDLL(str(directory / "ChallengerDrawing.dll"))
@@ -51,7 +52,7 @@ class SportDrawing:
 
     def start_clip(self) -> None:
         self.finish_clip()
-        self.actor = self.library.IlsCreate(self.program, SIDE, DENSITY)
+        self.actor = self.library.IlsCreate(self.program, self.side, DENSITY)
         if not self.actor:
             raise RuntimeError("Could not initialise the procedural sport rig")
 
@@ -67,14 +68,18 @@ class SportDrawing:
             state[channel] = value
         return self.paint(state)
 
-    def paint(self, state: ctypes.Array[ctypes.c_float]) -> np.ndarray:
+    def draw(self, state: ctypes.Array[ctypes.c_float]) -> tuple[int, tuple[float, ...]]:
         sockets = (ctypes.c_float * 9)()
         self.library.IlsSubmit(self.actor, state, 1, None, 1)
         pixels = self.library.IlsTake(self.actor, sockets)
         if not pixels or sockets[7] != state[0]:
             raise RuntimeError(f"No matching drawing at {state[0]}s")
-        data = ctypes.string_at(pixels, SIDE * SIDE * 4)
-        return np.frombuffer(data, np.uint8).reshape((SIDE, SIDE, 4))[::-1]
+        return pixels, tuple(sockets)
+
+    def paint(self, state: ctypes.Array[ctypes.c_float]) -> np.ndarray:
+        pixels, _ = self.draw(state)
+        data = ctypes.string_at(pixels, self.side * self.side * 4)
+        return np.frombuffer(data, np.uint8).reshape((self.side, self.side, 4))[::-1]
 
 
 def panel(pixels: np.ndarray, pose: list[float], name: str) -> Image.Image:
@@ -90,10 +95,10 @@ def panel(pixels: np.ndarray, pose: list[float], name: str) -> Image.Image:
     return view
 
 
-def compare(reference: Path, evidence: Path) -> None:
+def compare(reference: Path, evidence: Path, player: str) -> None:
     inputs = [read_trace(evidence / f"{engine}-movement.txt") for engine in ("unity", "unreal")]
     pairs = zip(*inputs, strict=True)
-    unity = SportDrawing(reference / "builds/game/skirmball/Skirmball_Data/Plugins/x86_64",
+    unity = SportDrawing(reference / "builds/game" / player / "Skirmball_Data/Plugins/x86_64",
                         reference / "unity/Assets/Resources/Skirmball/Challenger.txt")
     unreal = SportDrawing(ROOT / "unreal/ThirdParty/ChallengerDrawing/Win64",
                          ROOT / "unreal/Content/StadiumMedia/Challenger.txt")
@@ -153,5 +158,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, default=ROOT / "local/validation")
+    parser.add_argument("--player", default="skirmball-result-team-colours", help="Directory under the reference project’s builds/game")
     args = parser.parse_args()
-    compare(args.reference.resolve(), args.evidence.resolve())
+    compare(args.reference.resolve(), args.evidence.resolve(), args.player)

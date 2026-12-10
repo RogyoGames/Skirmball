@@ -1,21 +1,21 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UObject/ObjectPtr.h"
 
 class AHUD;
 class FReferenceCollector;
 class UAudioComponent;
 class USoundWave;
-namespace Skirmball
-{
-class FSportMatch;
-}
+struct FMatchFrame;
 
 class FMatchSound
 {
   public:
     void Load(AHUD &Owner);
-    void Update(AHUD &Owner, const Skirmball::FSportMatch &Match, bool Live);
+    void Update(AHUD& Owner, const FMatchFrame& Frame, int DisplayedCarrier, uint8 DashMask, bool Live);
+    bool IsMuted() const { return bMuted; }
+    void Toggle();
     void Collect(FReferenceCollector &Collector);
 
   private:
@@ -27,7 +27,9 @@ class FMatchSound
         Contact,
         Goal,
         Gate,
-        Neutral,
+        Rapid,
+        Heavy,
+        Plasma,
         Count
     };
     struct FVoiceGroup
@@ -41,9 +43,8 @@ class FMatchSound
     void Play(ECue Cue, double Now, float Level, float Pan, const AHUD &Owner);
     FVoiceGroup Groups[static_cast<int>(ECue::Count)];
     TObjectPtr<UAudioComponent> Crowd;
-    bool Dashing[8]{}, WasLive = false;
-    float PreviousShotAge[8]{};
+    bool WasLive = false, bMuted = false, bInitialized = false;
     int PreviousCarrier = -1, PreviousFleet = 0, PreviousGoals = 0;
-    int64 LastEffectTick = -1;
     uint32 PreviousTick = 0;
+    uint8 PreviousDashes = 0;
 };

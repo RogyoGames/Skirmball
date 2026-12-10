@@ -1,0 +1,31 @@
+#include "/Engine/Private/Common.ush"
+#include "/Project/Private/CanvasDisplay.ush"
+
+Texture2D<float4> Background;
+Texture2D Marker;
+SamplerState MarkerSampler;
+float4 DiscRects[MAX_GROUND_DISCS];
+float4 DiscTints[MAX_GROUND_DISCS];
+int2 CopyOrigin;
+int DiscCount;
+int DisplayEncoded;
+int EncodeOutput;
+
+void MainPS(float4 position : SV_Position, out float4 output : SV_Target0)
+{
+    float4 background = Background.Load(int3(int2(position.xy) - CopyOrigin, 0));
+    float3 light = DisplayEncoded != 0 ? DecodeCanvasColor(background.rgb) : background.rgb;
+    float covered = 0;
+    [loop] for (int i = 0; i < DiscCount; ++i)
+    {
+        float2 local = (position.xy - DiscRects[i].xy) * DiscRects[i].zw;
+        if (all(local >= 0) && all(local < 1))
+        {
+            float alpha = Marker.SampleLevel(MarkerSampler, (2.0 + local * 320.0) / 324.0, 0).a * DiscTints[i].a;
+            light = lerp(light, DiscTints[i].rgb, alpha);
+            covered += alpha;
+        }
+    }
+    if (covered == 0) { discard; }
+    output = float4(EncodeOutput != 0 ? EncodeCanvasColor(light) : light, background.a);
+}

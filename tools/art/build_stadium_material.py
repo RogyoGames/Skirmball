@@ -20,8 +20,10 @@ material.set_editor_property("two_sided", True)
 custom = lib.create_material_expression(material, ue.MaterialExpressionCustom, 0, 0)
 custom.set_editor_property("output_type", ue.CustomMaterialOutputType.CMOT_FLOAT4)
 source = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir())) / "Shaders" / "StadiumLook.hlsl"
-custom.set_editor_property("code", source.read_text(encoding="utf-8"))
-names = ["UV", "Art", "Stage", "Field", "Rect", "CueData", "TeamColor", "Mode"]
+lighting = source.parent / "Private" / "StadiumLighting.ush"
+constituents = (lighting, lighting.with_name("SportSurface.ush"), source)
+custom.set_editor_property("code", "\n".join(part.read_text(encoding="utf-8") for part in constituents))
+names = ["UV", "Art", "Stage", "Field", "Boundary", "Circuits", "Fixtures", "Rect", "CueData", "TeamColor", "Mode", "CentreRadius", "InkRGB", "InkAlpha"]
 ports = []
 for key in names:
     port = ue.CustomInput()
@@ -29,13 +31,18 @@ for key in names:
     ports.append(port)
 custom.set_editor_property("inputs", ports)
 for index, key in enumerate(names):
+    if key in ("InkRGB", "InkAlpha"):
+        vertex = lib.create_material_expression(material, ue.MaterialExpressionVertexColor, -500, index * 130)
+        if not lib.connect_material_expressions(vertex, "A" if key == "InkAlpha" else "", custom, key):
+            raise RuntimeError("Could not connect vertex " + key)
+        continue
     cls = (ue.MaterialExpressionTextureCoordinate if key == "UV" else
-           ue.MaterialExpressionTextureObjectParameter if key in ("Art", "Stage", "Field") else
-           ue.MaterialExpressionScalarParameter if key == "Mode" else ue.MaterialExpressionVectorParameter)
+           ue.MaterialExpressionTextureObjectParameter if key in ("Art", "Stage", "Field", "Boundary", "Circuits", "Fixtures") else
+           ue.MaterialExpressionScalarParameter if key in ("Mode", "CentreRadius") else ue.MaterialExpressionVectorParameter)
     node = lib.create_material_expression(material, cls, -500, index * 130)
     if key != "UV":
         node.set_editor_property("parameter_name", key)
-    if key in ("Art", "Stage", "Field"):
+    if key in ("Art", "Stage", "Field", "Boundary", "Circuits", "Fixtures"):
         node.set_editor_property("texture", ue.load_asset("/Engine/EngineResources/WhiteSquareTexture"))
     output = "RGBA" if key in ("Rect", "CueData") else ""
     if not lib.connect_material_expressions(node, output, custom, key):

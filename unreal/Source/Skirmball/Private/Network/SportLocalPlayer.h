@@ -9,4 +9,8 @@ class USportLocalPlayer : public ULocalPlayer
 public:
     virtual FString GetGameLoginOptions() const override;
     int PreferredTeam = -1;
+    FInputDeviceId MatchPad = INPUTDEVICEID_NONE;
+    bool bCouchActive = true;
+    bool bSimulatedSeat = false;
+    bool bPadMissing = false;
 };

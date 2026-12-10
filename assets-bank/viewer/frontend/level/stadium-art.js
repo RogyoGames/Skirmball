@@ -10,6 +10,10 @@ const xy=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
 const tr=p=>'translate('+xy(p.x,p.y)+') rotate('+p.a.toFixed(2)+')';
 const outline=points=>'M'+points.map(p=>xy(...p)).join('L')+'Z';
 const pose=(node,p)=>node.setAttribute('transform',tr(p));
+// A change of clear opening affects the width only. The sill stays as deep as the wall.
+export function placePortal(node,p,widthScale){
+  node.setAttribute('transform',tr(p)+(widthScale===1?'':' scale('+widthScale+' 1)'));
+}
 const materials=[['#3c8080','#c6ab72'],['#577882','#e4a77d'],['#467764','#d4b77a'],['#646d8a','#c8ae81']];
 
 function structure(svg,stadium){
@@ -120,9 +124,9 @@ function apparatus(svg,stadium){
   for(const child of [...by('ports').children])if(!openIds.has(child.id))child.remove();
   for(const d of [...scene.doors,...scene.exploration]){
     const robot=!d.floors;
-    const node=by((robot?'portal-':'annex-door-')+d.id);pose(node,d);
+    const node=by((robot?'portal-':'annex-door-')+d.id);
     const authored=robot?(['B','D'].includes(d.id)?72:54):42;
-    if(authored!==d.clear)node.setAttribute('transform',tr(d)+' scale('+d.clear/authored+' 1)');
+    placePortal(node,d,d.clear/authored);
   }
   const lamps=by('groundLamps'),washer=by('flush-0').cloneNode(true);
   for(const node of [...lamps.children]){

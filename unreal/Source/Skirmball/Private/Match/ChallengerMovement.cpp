@@ -1,4 +1,5 @@
 #include "SportMatch.h"
+#include "MatchMath.h"
 #include "SportCourt.h"
 
 namespace Skirmball
@@ -90,14 +91,14 @@ void AlongCover(FChallenger &P, FPoint Move, bool Use, FPoint Focus, const FChal
     if (P.bPeeking)
     {
         const FPoint Forward = Outward * (-1.f);
-        const float Angle = std::clamp(std::atan2(Forward.X * Focus.Y - Forward.Y * Focus.X, Forward.Dot(Focus)),
+        const float Angle = std::clamp(MatchMath::Atan2(Forward.X * Focus.Y - Forward.Y * Focus.X, Forward.Dot(Focus)),
                                        -.78539816f, .78539816f);
-        const float Cos = std::cos(Angle), Sin = std::sin(Angle);
+        const float Cos = MatchMath::Cos(Angle), Sin = MatchMath::Sin(Angle);
         P.Facing = {Forward.X * Cos - Forward.Y * Sin, Forward.X * Sin + Forward.Y * Cos};
     }
 }
 
-void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, bool Carrying, const FChallenger *Roster,
+void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, FPoint Look, uint8_t Edges, bool Carrying, const FChallenger *Roster,
                  int Count)
 {
     const FPoint Start = P.Position;
@@ -110,18 +111,42 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, boo
     {
         P.DashChain = 0;
     }
+    const bool FireHeld = (Command.Held & EAction::Fire) != 0;
+    const bool HasLook = Command.Aim.LengthSquared() > .025f;
+    if (!P.bGuard) { P.Sight = Look; }
+    if (P.Recoil.Remaining > 0.f)
+    {
+        const float Remaining = std::max(0.f, P.Recoil.Remaining - HalfStep);
+        const float Travel = P.Recoil.Scale * (P.Recoil.Remaining * P.Recoil.Remaining - Remaining * Remaining);
+        P.Position = FSportCourt::Constrain(P.Position + P.Recoil.Axis * Travel, .49f);
+        P.Recoil.End = P.Position;
+        if (P.bGuard || (!HasLook && Command.Focus < 34 && !FireHeld)) { P.Sight = P.Facing; }
+        P.Recoil.Remaining = Remaining;
+        P.Velocity = Remaining > 0.f ? (P.Position - Start) / HalfStep : FPoint{};
+        return;
+    }
     if ((Edges & Dash) && P.DashCooldown <= 0 && P.DashChain < 3)
     {
         Detach(P);
         P.DashDirection = UnitDirection(Move, P.Facing);
         P.DashSeconds = .235f;
+        P.DashSpeed = 17.8f;
+        const float TeamSign = P.Team == 0 ? 1.f : -1.f;
+        const FPoint FromGoal = P.Position - FPoint{-TeamSign * FSportCourt::AreaCentreX(), 0};
+        if (P.bGuard && FromGoal.X * TeamSign >= 0.f && FromGoal.LengthSquared() <= FSportCourt::AreaRadius() * FSportCourt::AreaRadius()
+            && std::abs(Move.Y) > .3f && std::abs(Move.Y) >= std::abs(Move.X))
+        {
+            const float Lateral = std::copysign(FSportCourt::GoalHalfWidth() - .45f, Move.Y) - P.Position.Y;
+            P.DashDirection = {0, Lateral == 0.f ? 0.f : std::copysign(1.f, Lateral)};
+            P.DashSpeed = std::min(FChallenger::CounterDashSpeedLimit, std::abs(Lateral) / .16f);
+            P.DashSeconds = P.DashSpeed > .01f ? std::abs(Lateral) / P.DashSpeed : 0.f;
+        }
         P.DashCooldown = .215f;
         P.DashWindow = .59f;
         ++P.DashChain;
         P.DashContacts = 0;
         P.DashTravel = 0;
     }
-    const bool FireHeld = (Command.Held & EAction::Fire) != 0;
     if ((Edges & Shot) && !Carrying && !P.bGuard && P.DashSeconds <= 0)
     {
         if (P.Cover >= 0)
@@ -138,10 +163,6 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, boo
         Detach(P);
     }
     const bool Aimed = P.bGuard || Command.Focus > 33 || FireHeld;
-    if (Command.Aim.LengthSquared() > .025f)
-    {
-        P.Sight = UnitDirection(Command.Aim, P.Sight);
-    }
     if (P.Cover >= 0)
     {
         AlongCover(P, Move, Command.Focus > 35 || FireHeld, P.Sight, Roster, Count);
@@ -151,46 +172,79 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, uint8_t Edges, boo
     {
         if (Aimed)
         {
-            P.Facing = UnitDirection(P.Sight, P.Facing);
+            P.Facing = UnitDirection(Look, P.Facing);
         }
         else if (Move.LengthSquared() > .025f)
         {
-            const FPoint To = UnitDirection(Move, P.Facing);
-            P.Facing = UnitDirection(P.Facing + (To - P.Facing) * (1.f - std::exp(-17.f * HalfStep)), To);
+            const FPoint To = Move.Normalized();
+            P.Facing = UnitDirection(P.Facing + (To - P.Facing) * (1.f - MatchMath::Exp(-17.f * HalfStep)), To);
         }
         if (P.DashSeconds > 0)
         {
             P.bAdvancedByDash = true;
             const float Duration = std::min(HalfStep, P.DashSeconds);
-            P.Position = FSportCourt::Constrain(P.Position + P.DashDirection * (17.8f * Duration), .49f);
+            P.Position = FSportCourt::ConstrainRunner(P.Position, P.Position + P.DashDirection * (P.DashSpeed * Duration), P.Team, Carrying);
             P.DashTravel += std::sqrt((P.Position - Start).LengthSquared());
             P.DashSeconds = std::max(0.f, P.DashSeconds - HalfStep);
         }
         else
         {
-            const float Rate = Move.LengthSquared() > .86f * .86f && !Aimed ? 6.1f : 3.85f;
+            const float Rate = P.bGuard ? 4.9f : Move.LengthSquared() > .86f * .86f && !Aimed ? FChallenger::RunningSpeed : 3.85f;
             const FPoint Desired = Move * (Rate * (P.Personal.BoostSeconds > 0.f ? 1.65f : 1.f));
-            P.Velocity = P.Velocity + (Desired - P.Velocity) * (1.f - std::exp(-17.f * HalfStep));
-            P.Position = FSportCourt::Constrain(P.Position + P.Velocity * HalfStep, .49f);
+            P.Velocity = P.Velocity + (Desired - P.Velocity) * (1.f - MatchMath::Exp(-17.f * HalfStep));
+            P.Position = FSportCourt::ConstrainRunner(P.Position, P.Position + P.Velocity * HalfStep, P.Team, Carrying);
         }
-        if (!Aimed && Command.Aim.LengthSquared() < .025f)
+        if (P.bGuard || (!Aimed && Command.Aim.LengthSquared() < .025f))
         {
             P.Sight = P.Facing;
         }
     }
-    P.Velocity = (P.Position - Start) * (1.f / HalfStep);
+    P.Velocity = (P.Position - Start) / HalfStep;
 }
 }
 
-void FSportMatch::AdvanceMovementHalf(FChallenger& Player, const FSeatCommand& Command, bool Carrying, const FChallenger* Roster, int Count)
+void FSportMatch::AdvanceMovementHalf(FChallenger& Player, const FSeatCommand& Command, FPoint Look, bool Carrying, const FChallenger* Roster, int Count)
 {
     Player.Previous = Player.Position;
     Player.bAdvancedByDash = false;
-    StepAt120Hz(Player, Command, Command.Pressed, Carrying, Roster, Count);
+    StepAt120Hz(Player, Command, Look, Command.Pressed, Carrying, Roster, Count);
+}
+
+void FChallenger::Repel(FPoint Edge, FPoint Outward, float Now, ECourtBoundary Boundary)
+{
+    const float Depth = std::max(0.f, (Edge - Position).Dot(Outward));
+    Recoil.Boundary = Boundary;
+    Recoil.Axis = Outward;
+    Recoil.Contact = Edge;
+    Recoil.Start = Recoil.End = Position;
+    Recoil.StartSeconds = Now;
+    Recoil.Remaining = .24f + Depth / 30.f;
+    Recoil.Scale = (Depth + 7.f) / (Recoil.Remaining * Recoil.Remaining);
+    Recoil.TrailUntil = Now + Recoil.Remaining + FBoundaryRecoil::TrailSeconds;
+    Velocity = {};
+    DashSeconds = 0.f;
+    bAdvancedByDash = false;
+    Detach(*this);
+}
+
+void FChallenger::Knock(FPoint Axis, float Speed)
+{
+    Impulse = UnitDirection(Axis, Sight) * Speed;
+    ImpulseSeconds = .19f;
+}
+
+void FChallenger::CrossLockerThreshold(bool Inside)
+{
+    bInLocker = Inside;
+    Detach(*this);
+    bGuard = false;
+    Lock = -1;
+    bGroundAim = bWeaponCursor = bManualCursor = bCursorHeld = bCursorReady = false;
 }
 
 void FChallenger::Place(FPoint At)
 {
+    Recoil = {};
     Position = Previous = At;
     Velocity = {};
     DashSeconds = 0.f;
@@ -204,9 +258,10 @@ void FSportMatch::AdvanceMovement(FChallenger &P, const FSeatCommand &Command, b
     P.Previous = P.Position;
     P.bAdvancedByDash = false;
     // The referee accepts one command at 60 Hz. Integrate the authored movement twice, with edges on the first step.
-    StepAt120Hz(P, Command, Command.Pressed, Carrying, Roster, Count);
+    const FPoint Look = Command.Aim.LengthSquared() > .025f ? Command.Aim.Normalized() : P.Sight;
+    StepAt120Hz(P, Command, Look, Command.Pressed, Carrying, Roster, Count);
     P.HalfPose = FChallengerPose::Read(P);
     P.bHasPosePair = true;
-    StepAt120Hz(P, Command, 0, Carrying, Roster, Count);
+    StepAt120Hz(P, Command, Look, 0, Carrying, Roster, Count);
 }
 }

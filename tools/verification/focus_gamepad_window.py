@@ -27,7 +27,7 @@ def focus(pid: int) -> None:
     while time.monotonic() < until:
         window = client_window(pid)
         if window:
-            if owner(user.GetForegroundWindow()) == pid:
+            if user.GetForegroundWindow() == window:
                 return
             current = ctypes.windll.kernel32.GetCurrentThreadId()
             threads = {user.GetWindowThreadProcessId(user.GetForegroundWindow(), None),
@@ -39,7 +39,7 @@ def focus(pid: int) -> None:
             finally:
                 for thread in attached:
                     user.AttachThreadInput(current, thread, False)
-            if owner(user.GetForegroundWindow()) == pid:
+            if user.GetForegroundWindow() == window:
                 return
             # A title-bar click gives focus without selecting an in-game action.
             bounds = wintypes.RECT()
@@ -49,11 +49,35 @@ def focus(pid: int) -> None:
                 user.SetCursorPos(point.x, point.y)
                 user.mouse_event(2, 0, 0, 0, 0)
                 user.mouse_event(4, 0, 0, 0, 0)
-                if owner(user.GetForegroundWindow()) == pid:
+                if user.GetForegroundWindow() == window:
                     return
         time.sleep(.15)
-    raise RuntimeError("The test game could not obtain the Windows foreground.")
+    raise TimeoutError("The test game could not obtain the Windows foreground.")
+
+
+def maintain(pid: int) -> None:
+    kernel = ctypes.windll.kernel32
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    process = kernel.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+    if not process:
+        raise OSError("Could not monitor the match client")
+    try:
+        # A foreground change invalidates the in-game frame interval; reacquire for a fresh interval.
+        while kernel.WaitForSingleObject(process, 500) == 258:  # WAIT_TIMEOUT
+            try:
+                focus(pid)
+            except TimeoutError as error:
+                # The game discards interrupted intervals and needs a fresh foreground interval.
+                print(error, file=sys.stderr, flush=True)
+    finally:
+        kernel.CloseHandle(process)
 
 
 if __name__ == "__main__":
-    focus(int(sys.argv[1]))
+    if "--hold" in sys.argv:
+        maintain(int(sys.argv[1]))
+    else:
+        focus(int(sys.argv[1]))

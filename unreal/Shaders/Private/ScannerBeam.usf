@@ -1,0 +1,29 @@
+#include "/Engine/Private/Common.ush"
+#include "/Project/Private/CanvasDisplay.ush"
+
+Texture2D<float4> Background;
+Texture2D Art;
+SamplerState ArtSampler;
+float2 Lens;
+float4 BarycentricRows;
+float Opacity;
+int2 CopyOrigin;
+int DisplayEncoded;
+int EncodeOutput;
+
+void MainPS(float4 position : SV_Position, out float4 output : SV_Target0)
+{
+    float2 delta = position.xy - Lens;
+    float left = dot(BarycentricRows.xy, delta);
+    float right = dot(BarycentricRows.zw, delta);
+    float tip = 1 - left - right;
+    if (min(tip, min(left, right)) < 0) { discard; }
+
+    float4 ink = Art.SampleLevel(ArtSampler, float2(.5 * tip + right, tip), 0);
+    float alpha = ink.a * Opacity;
+    if (alpha <= 0) { discard; }
+    float4 background = Background.Load(int3(int2(position.xy) - CopyOrigin, 0));
+    float3 light = DisplayEncoded != 0 ? DecodeCanvasColor(background.rgb) : background.rgb;
+    light = lerp(light, ink.rgb, alpha);
+    output = float4(EncodeOutput != 0 ? EncodeCanvasColor(light) : light, alpha + background.a * (1 - alpha));
+}

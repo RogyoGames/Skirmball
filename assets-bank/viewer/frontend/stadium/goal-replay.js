@@ -102,14 +102,14 @@ export class StadiumGoalReplay {
   }
   play(side,onScore){
     this.stop();
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){onScore();this.onDelivery();return;}
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){onScore();this.onDelivery(side);return;}
     const index=this.ordinal[side]++%rehearsals.length;
     this.playing={side,index,onScore,time:0,last:null};
     this.prepare(index);this.resize();this.schedule();
   }
   playArrival(side,arrival){
     this.stop();
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){this.onDelivery();return;}
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){this.onDelivery(side);return;}
     const key='match';this.clips.delete(key);
     this.playing={key,side,time:0,last:null};
     const message={opening:this.opening,mode:key,power:75,arrival};
@@ -147,8 +147,8 @@ export class StadiumGoalReplay {
     if(active)this.resize();
   }
   finish(){
-    const score=this.playing?.onScore;
-    this.stop();score?.();this.onDelivery();
+    const {side,onScore}=this.playing;
+    this.stop();onScore?.();this.onDelivery(side);
   }
   dispose(){
     this.stop();this.worker?.terminate();this.net=null;

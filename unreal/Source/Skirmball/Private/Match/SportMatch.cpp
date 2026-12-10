@@ -1,5 +1,8 @@
 #include "SportMatch.h"
+#include "MatchMath.h"
 #include "SportCourt.h"
+#include "WeaponDefinition.h"
+#include <bitset>
 #include <limits>
 
 namespace Skirmball
@@ -12,9 +15,11 @@ float AttackSign(int Team) { return Team == 0 ? 1.f : -1.f; }
 
 FSportMatch::FSportMatch(int TeamSize) : FSportMatch(TeamSize, TeamSize) {}
 
-FSportMatch::FSportMatch(int Home, int Away) : HomeSize(std::clamp(Home, 1, 4)), PlayerCount(HomeSize + std::clamp(Away, 1, 4))
+FSportMatch::FSportMatch(int Home, int Away, int GoalsToWin)
+    : Scoreboard(std::max(1, GoalsToWin)), HomeSize(std::clamp(Home, 1, 4)), PlayerCount(HomeSize + std::clamp(Away, 1, 4))
 {
-    Rooms = {FLockerRoom(TeamCount(0)), FLockerRoom(TeamCount(1))};
+    FadingShots.reserve(64);
+    Rooms = {FLockerRoom(TeamCount(0), 0), FLockerRoom(TeamCount(1), 1)};
     Kickoff();
 }
 
@@ -81,7 +86,7 @@ FSeatCommand FChallengerBotView::ChooseCommand(EAiLevel Level) const
     return Result;
 }
 
-void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command)
+void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command, bool Human)
 {
     auto& Player = Players[Index];
     const bool FireEdge = (Command.Held & EAction::Fire) && !Player.bFireHeld;
@@ -91,76 +96,152 @@ void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command)
     Player.Previous = Player.Position;
     if (!Player.bInLocker) { Player.Personal.Advance(RuleSeconds, !Player.IsDown(), Player.Health); }
     Player.Focus = Command.Focus;
-    if (Player.IsDown()) { return; }
-    Player.RoomDelay = std::max(0.f, Player.RoomDelay - RuleSeconds);
-    if (Command.Pressed & CycleLeft) { Player.Kit.Cycle(-1); }
-    if (Command.Pressed & CycleRight) { Player.Kit.Cycle(1); }
+    if (Player.IsDown())
+    {
+        if (!Player.bTransported && Player.DownAge < .39f)
+        {
+            const auto FallPhase = [](float Age) {
+                const float T = std::clamp((Age - .045f) / .30f, 0.f, 1.f);
+                return T * (T * (3.f - 2.f * T));
+            };
+            const float Slide = .22f * (FallPhase(Player.DownAge + RuleSeconds) - FallPhase(Player.DownAge));
+            PushPlayer(Index, Player.FallDirection * Slide);
+        }
+        Player.DownAge += RuleSeconds;
+        return;
+    }
+    Player.DownAge = 0.f;
+    Player.SwitchCooldown = std::max(0.f, Player.SwitchCooldown - RuleSeconds);
+    if ((Player.bInLocker || Player.SwitchCooldown <= 0.f) && (Command.Pressed & (CycleLeft | CycleRight)) && (Player.bInLocker || !(Command.Held & EAction::Fire)))
+    {
+        if (Command.Pressed & CycleLeft) { Player.Kit.Cycle(-1); }
+        if (Command.Pressed & CycleRight) { Player.Kit.Cycle(1); }
+        Player.SwitchCooldown = .12f;
+    }
     if (Player.bInLocker) { VisitLocker(Index, Command); return; }
     Player.bGuard = MatchBall.Carrier != Index && (Command.Held & Through) && (MatchBall.Thrower != Index || !MatchBall.bRequireRelease);
-    const auto OriginalSight = Player.Sight;
-    FSeatCommand Movement = Command;
+    if (Player.Kit.Active() == ECapacity::Drone && Command.FocusPressed)
+    {
+        Player.DroneMode = (Player.DroneMode + 1) % 3;
+    }
+    FPoint Look;
     if (Player.bGuard)
     {
         Player.Lock = -1;
-        Movement.Aim = MatchBall.Carrier >= 0 && Players[MatchBall.Carrier].Team != Player.Team
-            ? UnitDirection(Players[MatchBall.Carrier].Position-Player.Position, OriginalSight) : OriginalSight;
+        const FPoint BallAt = DeliveringBall() ? FPoint{} : MatchBall.Position;
+        const FPoint Facing = Player.Facing, Target = UnitDirection(BallAt - Player.Position, Facing);
+        const float Turn = MatchMath::Atan2(Facing.X * Target.Y - Facing.Y * Target.X, Facing.Dot(Target))
+            * (1.f - MatchMath::Exp(-17.f * RuleSeconds));
+        Look = {Facing.X * MatchMath::Cos(Turn) - Facing.Y * MatchMath::Sin(Turn), Facing.X * MatchMath::Sin(Turn) + Facing.Y * MatchMath::Cos(Turn)};
+        Player.bGroundAim = Player.bWeaponCursor = Player.bCursorHeld = Player.bManualCursor = Player.bAimFlick = false;
     }
-    else { AimAtOpponent(Index, Movement); }
-    AdvanceMovementHalf(Player, Movement, MatchBall.Carrier == Index, Players.data(), PlayerCount);
-    if (Player.bGuard && Player.Cover < 0) { Player.Sight = OriginalSight; }
+    else { Look = ResolveAimDirection(Index, Command, Human); }
+    AdvanceMovementHalf(Player, Command, Look, MatchBall.Carrier == Index, Players.data(), PlayerCount);
     if (Player.ImpulseSeconds > 0)
     {
         Player.Position = FSportCourt::Constrain(Player.Position + Player.Impulse * RuleSeconds, .49f);
         Player.ImpulseSeconds -= RuleSeconds;
     }
+    EnforceGoalArea(Index);
     if (VisitLocker(Index, Command) || Player.bGuard) { return; }
     const auto Capacity = Player.Kit.Active();
-    if (Command.FocusPressed) { Player.Personal.Toggle(Capacity); }
+    if (Command.FocusPressed) { Player.Personal.Toggle(Capacity, Player.Health); }
     if (Capacity == ECapacity::Turret || Capacity == ECapacity::Drone) { UseEmitter(Index, Command, FireEdge); return; }
-    const bool IsGun = Capacity == ECapacity::Rifle || Capacity == ECapacity::Pistol ||
-                       Capacity == ECapacity::Grenade || Capacity == ECapacity::Sniper;
-    const float Cadence = Capacity==ECapacity::Rifle ? .14f : Capacity==ECapacity::Pistol ? .29f : .72f;
-    if (IsGun && (Player.Cover < 0 || Player.bPeeking) && (Command.Held & EAction::Fire) && Player.WeaponAge >= Cadence && ShotCount < MaxShots)
+    const auto* Weapon = FWeaponDefinition::For(Capacity);
+    if (!Weapon || !(Command.Held & EAction::Fire) || (Player.Cover >= 0 && !Player.bPeeking)
+        || FSportCourt::IsInsideCamp(Player.Position) || ShotCount == MaxShots) { return; }
+    const float Cadence = Capacity == ECapacity::Rifle ? Weapon->Interval : Capacity == ECapacity::Pistol ? .29f : .72f;
+    if (Player.WeaponAge < Cadence) { return; }
+    ResolveChallengerSockets(Index);
+    FPoint Muzzle, Direction, LockedPoint;
+    if (Player.HasOutlet(SimulationSeconds) && Player.Sockets.Direction.LengthSquared() > .99f)
     {
-        Player.WeaponTick = TickNumber;
-        const int Style = Capacity==ECapacity::Grenade ? 1 : Capacity==ECapacity::Sniper ? 2 : Capacity==ECapacity::Pistol ? 6 : 0;
-        const float Speed = Style==1 ? 10.f : Style==2 ? 30.f : 17.f;
-        const int Damage = Style==2 ? 3 : Style==6 ? 2 : 1;
-        Fire(Player.Position+Player.Sight*.97f,Player.Sight*Speed,Player.Team,Damage,Style==1?.8f:1.5f,Style,Style==6?.13f:.19f);
-        Player.WeaponAge = 0.f;
+        Muzzle = Player.Position + Player.Sockets.Outlet;
+        Direction = Player.Sockets.Direction;
     }
+    else
+    {
+        Weapon->Barrel(Player.Position, Player.Sight, Player.WeaponAge, Muzzle, Direction);
+    }
+    const float MuzzleHit = FSportCourt::FirstShotContact(Player.Position, Muzzle);
+    if (MuzzleHit <= 1.f) { Muzzle = Player.Position.InterpolateTo(Muzzle, MuzzleHit); }
+    if (Player.bWeaponCursor) { Direction = UnitDirection(Player.WeaponCursor - Muzzle, Direction); }
+    else if (TargetPoint(Index, Player.Lock, LockedPoint)) { Direction = UnitDirection(LockedPoint - Muzzle, Direction); }
+    if (Capacity == ECapacity::Grenade)
+    {
+        const FPoint Target = Player.bGroundAim ? Player.GroundPoint : Player.Position + Direction * 4.59f;
+        const FPoint Travel = Target - Muzzle;
+        const float Duration = .23f + std::sqrt(Travel.LengthSquared()) / 19.35f;
+        Fire(Muzzle, Travel * (1.f / Duration), Player.Team, Duration, Weapon->Style, .19f, Index, -1, MuzzleHit <= 1.f);
+    }
+    else
+    {
+        const float Life = std::max(18.f, Weapon->Range * 1.35f) / Weapon->Speed;
+        Fire(Muzzle, Direction * Weapon->Speed, Player.Team, Life, Weapon->Style, Capacity == ECapacity::Pistol ? .13f : .19f, Index, -1, MuzzleHit <= 1.f);
+    }
+    Player.WeaponTick = TickNumber;
+    Player.WeaponAge = 0.f;
+    Player.LastDischarge = Capacity;
+}
+
+void FProjectile::Trace(bool StoppedAtMuzzle)
+{
+    const FPoint End = Position + Velocity * (Life - Age);
+    const float Contact = StoppedAtMuzzle ? 0.f : FSportCourt::FirstShotContact(Position, End);
+    bBoundary = Contact <= 1.f;
+    const float Fraction = bBoundary ? Contact : 1.f;
+    Landing = Position.InterpolateTo(End, Fraction);
+    StopAge = Age + (Life - Age) * Fraction;
 }
 
 void FSportMatch::AdvanceShots()
 {
+    for (int I = static_cast<int>(FadingShots.size()) - 1; I >= 0; --I)
+    {
+        auto& Shot = FadingShots[I];
+        Shot.PreviousPosition = Shot.Position;
+        Shot.Position = Shot.Position + Shot.Velocity * std::clamp(Shot.StopAge - Shot.Age, 0.f, RuleSeconds);
+        Shot.Age += RuleSeconds;
+        if (Shot.Age >= Shot.StopAge) { Shot = FadingShots.back(); FadingShots.pop_back(); }
+    }
+    std::bitset<MaxShots> Consumed;
+    int FirstConsumed = ShotCount;
     for (int I = ShotCount - 1; I >= 0; --I)
     {
         auto& ShotState = Shots[I];
         ShotState.PreviousPosition = ShotState.Position;
-        const FPoint End = ShotState.Position + ShotState.Velocity * RuleSeconds;
+        const FPoint End = ShotState.Position + ShotState.Velocity * std::clamp(ShotState.StopAge - ShotState.Age, 0.f, RuleSeconds);
+        ShotState.Age += RuleSeconds;
         float First = 2.f;
-        const FPoint Clip=FSportCourt::Clip(End,.12f);
-        const bool Stopped=ShotState.SecondsLeft<=RuleSeconds || FSportCourt::Blocked(ShotState.Position,End) || (Clip-End).LengthSquared()>0;
         int Hit = -1;
         for (int J = 0; J < PlayerCount; ++J)
         {
             const auto& Player = Players[J];
             float At;
-            if (!Stopped && !Player.IsDown() && !Player.bInLocker && Player.Team != ShotState.Team &&
-                FirstContact(ShotState.Position, End, Player.Position, Player.Position, .48f+ShotState.Radius, At) && At < First)
+            if (ShotState.SourceSeat == J)
+            {
+                const float Clearance = (ShotState.bReflected ? FChallenger::ReflectorRadius : .48f) + ShotState.Radius + .005f;
+                if ((ShotState.Position - Player.Position).LengthSquared() <= Clearance * Clearance) { continue; }
+                ShotState.SourceSeat = -1;
+            }
+            const bool FacingField = Player.Personal.Reflector() > 0 && Player.Sight.Dot(UnitDirection(ShotState.Velocity, Player.Sight) * -1.f) >= .24f;
+            const float BodyRadius = FacingField ? FChallenger::ReflectorRadius : Player.Personal.Shield() > 0 ? 1.08f : .48f;
+            if (!Player.IsDown() && !Player.bInLocker && !FSportCourt::IsInsideCamp(Player.Position) &&
+                FirstContact(ShotState.Position, End, Player.Position, Player.Position, BodyRadius + ShotState.Radius, At) && At < First)
             {
                 Hit = J;
                 First = At;
             }
         }
         int RobotHit = -1;
-        if (!Stopped && ShotState.Team >= 0)
+        if (ShotState.Team >= 0)
         {
             for (int J = 0; J < Robots.Count(); ++J)
             {
                 const auto& Robot = Robots.Unit(J);
                 float At;
-                if (Robot.Health > 0 && FirstContact(ShotState.Position, End, Robot.Position, Robot.Position, .66f+ShotState.Radius, At) && At < First)
+                if (Robot.Health > 0 && !Robot.bWaitingForGate && !FSportCourt::IsInsideCamp(Robot.Position) &&
+                    FirstContact(ShotState.Position, End, Robot.Position, Robot.Position, .66f+ShotState.Radius, At) && At < First)
                 {
                     Hit = -1; RobotHit = J; First = At;
                 }
@@ -168,64 +249,172 @@ void FSportMatch::AdvanceShots()
         }
         if (Hit >= 0)
         {
-            const bool Reflected = Players[Hit].Personal.Reflector > 0;
-            const int Before=Players[Hit].Health;
-            DamagePlayer(Hit, ShotState.Damage);
-            AddEffect(End,.72f,0,Before!=Players[Hit].Health ? ShotState.Damage : 0);
+            const bool Reflected = Players[Hit].Personal.Reflector() > 0 &&
+                Players[Hit].Sight.Dot(UnitDirection(ShotState.Velocity, Players[Hit].Sight) * -1.f) >= .24f;
+            HitPlayer(Hit, ShotState.Position.InterpolateTo(End, First), ShotState.CreditedSeat, Reflected);
             if (Reflected)
             {
                 ShotState.Team = Players[Hit].Team;
-                ShotState.Velocity = ShotState.Velocity * -1.f;
-                ShotState.SecondsLeft -= RuleSeconds;
+                ShotState.SourceSeat = ShotState.CreditedSeat = Hit;
+                ShotState.bReflected = true;
+                ShotState.Position = ShotState.Position.InterpolateTo(End, First);
+                ShotState.Velocity = Players[Hit].Sight * std::clamp(std::sqrt(ShotState.Velocity.LengthSquared()) * 1.6f, 10.35f, 60.f);
+                ShotState.Trace();
                 continue;
             }
         }
         if (RobotHit >= 0)
         {
-            const int Before=Robots.Unit(RobotHit).Health;
-            Robots.Hit(RobotHit, ShotState.Damage);
-            AddEffect(End,.72f,0,Before!=Robots.Unit(RobotHit).Health ? ShotState.Damage : 0);
+            HitRobot(RobotHit, ShotState.Position.InterpolateTo(End, First), Robots.Unit(RobotHit).Blocks(ShotState.Velocity));
         }
-        ShotState.Position = End;
-        ShotState.SecondsLeft -= RuleSeconds;
-        if (Hit >= 0 || RobotHit >= 0 || Stopped)
+        if (Hit < 0 && RobotHit < 0 && ShotState.Age < ShotState.StopAge)
         {
-            if (ShotState.Style==1) { Blast(End,3.8f,ShotState.Team); }
-            Shots[I] = Shots[--ShotCount];
+            ShotState.Position = End;
+            continue;
         }
+        const bool HitActor = Hit >= 0 || RobotHit >= 0;
+        const FPoint Contact = HitActor ? ShotState.Position.InterpolateTo(End, First) : ShotState.Landing;
+        if (ShotState.Style == 1) { Blast(Contact, 3.8f, ShotState.Team, ShotState.CreditedSeat, Hit, RobotHit); }
+        else if (!HitActor && ShotState.bBoundary)
+        {
+            AddEffect(Contact, ShotState.Radius, FCourtEffect::SurfaceContact, ShotState.Style, ShotState.Team);
+        }
+        else if (!HitActor && FadingShots.size() < MaxShots)
+        {
+            const FPoint FadeEnd = Contact + ShotState.Velocity * ProjectileFadeSeconds;
+            const float Fraction = std::min(1.f, FSportCourt::FirstShotContact(Contact, FadeEnd));
+            ShotState.StopAge = ShotState.Life + ProjectileFadeSeconds * Fraction;
+            ShotState.Position = Contact + ShotState.Velocity * std::clamp(ShotState.Age - ShotState.Life, 0.f, ProjectileFadeSeconds * Fraction);
+            if (ShotState.Age < ShotState.StopAge) { FadingShots.push_back(ShotState); }
+        }
+        Consumed.set(I);
+        FirstConsumed = I;
+    }
+    // Preserve insertion order: simultaneous hits consume the damage sequence newest first.
+    int Kept = FirstConsumed;
+    for (int I = FirstConsumed + 1; I < ShotCount; ++I)
+    {
+        if (!Consumed.test(I)) { Shots[Kept++] = Shots[I]; }
+    }
+    ShotCount = Kept;
+}
+
+void FSportMatch::Fire(FPoint Start, FPoint Velocity, int Team, float Life, int Style, float Radius, int SourceSeat, int Deployer, bool StoppedAtMuzzle)
+{
+    if (ShotCount >= MaxShots) { return; }
+    auto& Round = Shots[ShotCount++];
+    Round = {};
+    Round.PreviousPosition = Round.Position = Start;
+    Round.Velocity = Velocity;
+    Round.Team = Team;
+    Round.Life = Life;
+    Round.Radius = Radius;
+    Round.Id = NextShotId++;
+    Round.Born = TickNumber;
+    Round.BornSeconds = SimulationSeconds;
+    Round.Style = static_cast<uint8_t>(Style);
+    Round.SourceSeat = SourceSeat;
+    Round.CreditedSeat = Deployer >= 0 ? Deployer : SourceSeat;
+    Round.Trace(StoppedAtMuzzle);
+}
+
+void FSportMatch::Warn(FPoint At, float Radius, float Delay, int Team)
+{
+    if (!FSportCourt::IsInsideCamp(At) && WarningCount < static_cast<int>(Warnings.size()))
+    {
+        Warnings[WarningCount++] = {At, Radius, Delay, Team, Delay, At};
     }
 }
 
-void FSportMatch::Fire(FPoint Start, FPoint Velocity, int Team, int Damage, float Life, int Style, float Radius)
+void FSportMatch::WarnArtillery(FPoint Launch, FPoint Target, int Port)
 {
-    if (ShotCount < MaxShots) { Shots[ShotCount++] = {Start,Velocity,Team,Life,Damage,NextShotId++,TickNumber,static_cast<uint8_t>(Style),Radius,Start,SimulationSeconds}; }
+    if (WarningCount >= static_cast<int>(Warnings.size())) { return; }
+    const float Contact = FSportCourt::FirstShotContact(Launch, Target);
+    if (Contact == 0.f) { return; }
+    float Delay = .95f;
+    if (Contact <= 1.f)
+    {
+        Target = Launch.InterpolateTo(Target, Contact);
+        Delay = std::max(.001f, Delay * Contact);
+    }
+    Warnings[WarningCount++] = {Target, 1.5f, Delay, -1, Delay, Launch, static_cast<uint8_t>(Port), true};
 }
 
-void FSportMatch::Warn(FPoint At, float Radius, float Delay, int Team, int Damage)
+int FSportMatch::RollDamage()
 {
-    if (WarningCount < static_cast<int>(Warnings.size())) { Warnings[WarningCount++] = {At, Radius, Delay, Team, Damage, Delay}; }
+    return DamageRandom.Below(100) < 10 ? 30 : 15 + DamageRandom.Below(6);
 }
 
-void FSportMatch::DamagePlayer(int Seat, int Damage)
+void FSportMatch::HitRobot(int Index, FPoint Contact, bool Blocked)
+{
+    const int Damage = RollDamage();
+    const int Before = Robots.Unit(Index).Health;
+    Robots.Hit(Index, Blocked ? 0 : Damage);
+    const int Removed = Before - Robots.Unit(Index).Health;
+    AddEffect(Contact, .72f, Removed > 0 && Damage == 30 ? FCourtEffect::CriticalImpact : FCourtEffect::Impact, Removed);
+}
+
+void FSportMatch::HitPlayer(int Seat, FPoint Contact, int CreditedSeat, bool FacingReflector)
 {
     auto& Player = Players[Seat];
-    if (Player.IsDown() || Player.Personal.Absorb(Damage)) { return; }
-    Player.Health = std::max(0, Player.Health - Damage);
-    if (Player.IsDown()) { Player.Personal.Healing = false; Player.bGuard = false; Player.Cover = Player.Lock = -1; Player.bPeeking = false; }
+    if (Player.IsDown() || Player.bInLocker) { return; }
+    const int Roll = RollDamage();
+    const int Removed = ApplyDamage(Seat, Roll, CreditedSeat, FacingReflector);
+    AddEffect(Contact, .72f, Removed > 0 && Roll == 30 ? FCourtEffect::CriticalImpact : FCourtEffect::Impact, Removed);
+}
+
+int FSportMatch::ApplyDamage(int Seat, int Amount, int CreditedSeat, bool FacingReflector)
+{
+    if (Seat < 0 || Seat >= PlayerCount || Amount <= 0) { return 0; }
+    auto& Player = Players[Seat];
+    if (Player.IsDown() || Player.bInLocker) { return 0; }
+    const int Removed = std::min(Player.Health, Player.Personal.Absorb(Amount, FacingReflector));
+    if (Removed == 0) { return 0; }
+    Player.Health -= Removed;
+    if (Player.IsDown())
+    {
+        Player.FallDirection = UnitDirection(Player.Velocity, Player.Facing);
+        Player.KnockoutTick = TickNumber;
+        Player.KnockoutPosition = Player.Position;
+        Player.KnockoutFacing = Player.Facing;
+        Player.DownAge = 0.f;
+        Player.Personal.Healing = Player.bGuard = Player.bPeeking = false;
+        Player.bGroundAim = Player.bWeaponCursor = Player.bManualCursor = Player.bCursorHeld = false;
+        Player.Cover = Player.Lock = -1;
+        ++Player.Stats.TimesKnockedOut;
+        if (CreditedSeat >= 0 && CreditedSeat < PlayerCount && Players[CreditedSeat].Team != Player.Team)
+        {
+            ++Players[CreditedSeat].Stats.OpponentsKnockedOut;
+        }
+    }
     if (Player.IsDown() && MatchBall.Carrier == Seat)
     {
         MatchBall = {};
-        MatchBall.Position = Player.BallCarryPosition();
-        MatchBall.OrientationRadians = std::atan2(Player.Facing.Y, Player.Facing.X);
+        ResolveChallengerSockets(Seat);
+        MatchBall.Position = Player.BallCarryPosition(LastCarrySeconds);
+        MatchBall.OrientationRadians = MatchMath::Atan2(Player.Facing.Y, Player.Facing.X) + .35f;
+        MatchBall.SpinRadiansPerSecond = 3.45f;
+        MatchBall.Velocity = Player.Velocity * .32f - FPoint{Player.Facing.Y, -Player.Facing.X} * 4.7f;
         MatchBall.Thrower = Seat;
         MatchBall.FlightAge = 0.f;
     }
+    return Removed;
 }
 
 void FSportMatch::PushPlayer(int Seat,FPoint Offset)
 {
     auto& Player=Players[Seat];
     Player.Position=FSportCourt::Constrain(Player.Position+Offset,.49f);
+}
+
+bool FSportMatch::SetLockerApproach(int Seat)
+{
+    if (Seat < 0 || Seat >= PlayerCount || Players[Seat].IsDown() || MatchBall.Carrier == Seat) { return false; }
+    FChallenger& Player = Players[Seat];
+    const int Gate = 4 + Player.Team;
+    Player.Place(FSportCourt::Gate(Gate) + FSportCourt::Inward(Gate) * 2.4f);
+    Player.CrossLockerThreshold(false);
+    return true;
 }
 
 void FSportMatch::Transport(int Seat, FPoint Position, bool bArrived)
@@ -235,18 +424,19 @@ void FSportMatch::Transport(int Seat, FPoint Position, bool bArrived)
     if (bArrived)
     {
         Player.bTransported = false;
-        Player.Health = 6;
+        Player.Health = 1;
+        Player.RescueTransfer = 0.f;
         Player.Personal.Recover();
         Player.ImpulseSeconds = 0;
         Player.LastMove = {};
     }
 }
 
-void FSportMatch::RideAmbulance(int Seat, FPoint Position, float Progress)
+void FSportMatch::RideAmbulance(int Seat, FPoint Position)
 {
     auto& Patient = Players[Seat];
     Patient.bTransported = true;
-    Patient.Health = std::max(Patient.Health, std::clamp(static_cast<int>(Progress*6.f), 0, 5));
+    Patient.Health = 0;
     Transport(Seat, Position, false);
 }
 
@@ -257,7 +447,7 @@ void FSportMatch::AdvanceWarnings()
         auto& Warning = Warnings[I];
         Warning.Delay -= RuleSeconds;
         if (Warning.Delay > 0.f) { continue; }
-        Blast(Warning.Center,Warning.Radius,Warning.Team);
+        Blast(Warning.Center, Warning.Radius, Warning.Team, -1, -1, -1, Warning.bArtillery ? Warning.Port : -1);
         Warnings[I] = Warnings[--WarningCount];
     }
 }
@@ -271,52 +461,69 @@ bool FSportMatch::VisitLocker(int Seat, const FSeatCommand& Command)
 {
     auto& Player = Players[Seat];
     auto& Room = Rooms[Player.Team];
-    const FPoint Door = FSportCourt::Gate(4 + Player.Team);
-    const FPoint Inward = FSportCourt::Inward(4 + Player.Team);
     if (Player.bInLocker)
     {
-        Player.Place(Room.Walk(Player.Position + Command.Move.Limited() * (5.f * RuleSeconds)));
-        if (Command.Pressed & Pass) { Room.Buy(Seat - TeamStart(Player.Team), Player.Position, Player.Kit); }
-        if (Player.RoomDelay <= 0.f && std::abs(Player.Position.X) < 1.3f &&
-            Player.Position.Y < -.5f * Room.Height() + .85f && Command.Move.Y < -.2f)
+        const FPoint Move = Command.Move;
+        const float Blend = 1.f - MatchMath::Exp(-17.f * RuleSeconds);
+        Player.DashSeconds = 0.f;
+        Player.bAdvancedByDash = false;
+        if (Move.LengthSquared() > .025f)
         {
-            Player.bInLocker = false;
-            LockerDoorUntil[Player.Team] = SimulationSeconds + .65f;
-            Player.Place(Door + Inward * 3.1f);
-            Player.bGuard = false;
-            Player.Lock = -1;
-            Player.RoomDelay = .6f;
+            Player.Facing = UnitDirection(Player.Facing.InterpolateTo(Move.Normalized(), Blend), Move);
+        }
+        Player.Sight = Player.Facing;
+        Player.Velocity = Player.Velocity.InterpolateTo(Move * 5.f, Blend);
+        Player.Position = Room.Walk(Player.Previous + Player.Velocity * RuleSeconds);
+        Player.Velocity = (Player.Position - Player.Previous) / RuleSeconds;
+        const float Depth = Room.ToLocal(Player.Position).Y;
+        if (Depth < 2.9f)
+        {
+            LockerDoorUntil[Player.Team] = SimulationSeconds + .4f;
+            if (Depth < -.12f) { Player.CrossLockerThreshold(false); }
         }
         return true;
     }
-    if (FSportCourt::NearHomeStation(Player.Position, Player.Team))
+    const FPoint Local = Room.ToLocal(Player.Position);
+    if (MatchBall.Carrier != Seat && std::abs(Local.X) < 1.86f && Local.Y > -2.9f && Local.Y < .5f)
     {
-        Player.StationSeconds += RuleSeconds;
-        if (Player.StationSeconds >= 1.f)
+        LockerDoorUntil[Player.Team] = SimulationSeconds + .4f;
+        if (Local.Y >= 0.f)
         {
-            Player.Health = std::min(6, Player.Health+1);
-            Player.StationSeconds -= 1.f;
+            Player.CrossLockerThreshold(true);
+            return true;
         }
     }
-    else { Player.StationSeconds = 0; }
-    const FPoint Delta = Player.Position - Door;
-    const float Normal = Delta.Dot(Inward);
-    const float Tangent = Delta.Dot({-Inward.Y, Inward.X});
-    const bool Eligible = MatchBall.Carrier != Seat && std::abs(Tangent) < 1.85f && Normal >= 0.f && Normal < 2.9f;
-    if (Eligible) { LockerDoorUntil[Player.Team] = SimulationSeconds + .4f; }
-    if (Eligible && Player.RoomDelay <= 0.f &&
-        ((Command.Pressed & Pass) || (Normal < 1.6f && Command.Move.Dot(Inward) < -.2f)))
+    if (Player.Health < FPersonalCapacity::MaximumHealth && FSportCourt::NearHomeStation(Player.Position, Player.Team))
     {
-        Player.bInLocker = true;
-        Player.Place({0, -.5f * Room.Height() + 1.6f});
-        Player.bGuard = false;
-        Player.Lock = -1;
-        Player.RoomDelay = .55f;
-        return true;
+        Player.LastRecoveryStation = FSportCourt::NearestHomeStation(Player.Position, Player.Team);
+        Player.LastRecoveryTime = SimulationSeconds;
+        Player.RecoveryTick = TickNumber;
+        Player.Health = FPersonalCapacity::MaximumHealth;
     }
     return false;
 }
 
+
+void FSportMatch::UpdateLeadingDefender()
+{
+    const auto Points = [this](int Seat) -> uint64_t {
+        if (Seat < 0 || Seat == MatchBall.Carrier) { return 0; }
+        const auto& Player = Players[Seat];
+        if (Player.IsDown() || Player.bInLocker) { return 0; }
+        return Player.Stats.Steals + 3ull * Player.Stats.Saves;
+    };
+    uint64_t Best = Points(DefensiveLeader);
+    if (!Best) { DefensiveLeader = -1; }
+    for (int Seat = 0; Seat < PlayerCount; ++Seat)
+    {
+        const uint64_t Score = Points(Seat);
+        if (Score > Best)
+        {
+            DefensiveLeader = Seat;
+            Best = Score;
+        }
+    }
+}
 
 void FSportMatch::ResolveContacts()
 {
@@ -338,66 +545,30 @@ void FSportMatch::ResolveContacts()
     }
 }
 
-void FSportMatch::AimAtOpponent(int Seat,FSeatCommand& Command)
+void FSportMatch::AddEffect(FPoint At, float Radius, FCourtEffect::EKind Kind, int Value, int Team)
 {
-    auto& P=Players[Seat];
-    const bool Flick=std::abs(Command.Aim.X)>.68f;
-    const int Change=Flick && !P.bAimFlick ? (Command.Aim.X>0 ? 1 : -1) : 0;
-    P.bAimFlick=Flick;
-    if (Command.Focus<248) { P.Lock=-1; return; }
-    if (P.Lock<0 && Command.Aim.LengthSquared()>.025f) { P.Sight=UnitDirection(Command.Aim,P.Sight); }
-    const auto Capacity=P.Kit.Active();
-    const float Range=Capacity==ECapacity::Sniper ? 26.f : Capacity==ECapacity::Pistol ? 13.f : 18.f;
-    float Best=std::numeric_limits<float>::max();
-    int Chosen=-1;
-    FPoint Aim=P.Sight;
-    const auto Consider=[&](int Id,FPoint Target)
+    if (EffectCount < static_cast<int>(Effects.size()))
     {
-        const auto Delta=Target-P.Position;
-        const float D=std::sqrt(Delta.LengthSquared());
-        if (D<.01f || D>Range) { return; }
-        const auto Axis=Delta*(1.f/D);
-        const float Dot=Axis.Dot(P.Sight), Side=Axis.Dot({P.Sight.Y,-P.Sight.X});
-        if ((Id!=P.Lock && Dot<(Change ? .15f : .77f)) || FSportCourt::Blocked(P.Position,Target)) { return; }
-        const float Rank=Id==P.Lock ? (Change?4.f:-1.f) : 1.f-Dot+D*.008f+(Change && ((Side>0)-(Side<0))!=Change ? 2.f:0.f);
-        if (Rank<Best) { Best=Rank; Chosen=Id; Aim=Axis; }
-    };
-    for (int I=0; I<PlayerCount; ++I)
-    {
-        const auto& Q=Players[I];
-        if (Q.Team!=P.Team && !Q.IsDown() && !Q.bInLocker) { Consider(I,Q.Position); }
+        Effects[EffectCount++] = {At, Radius, TickNumber, Kind, static_cast<uint8_t>(Value), static_cast<int8_t>(Team), SimulationSeconds};
     }
-    for (int I=0; I<Robots.Count(); ++I)
-    {
-        const auto& Unit=Robots.Unit(I);
-        if (Unit.Health && Unit.Role!=EFleetRole::Ambulance && Unit.Role!=EFleetRole::Cleaner) { Consider(Unit.Id,Unit.Position); }
-    }
-    P.Lock=Chosen;
-    Command.Aim=Aim;
 }
 
-void FSportMatch::AddEffect(FPoint At,float Radius,int Kind,int Value)
+void FSportMatch::Blast(FPoint At, float Radius, int Team, int CreditedSeat, int DirectPlayer, int DirectRobot, int ArtilleryPort)
 {
-    if (EffectCount < static_cast<int>(Effects.size())) { Effects[EffectCount++]={At,Radius,TickNumber,static_cast<uint8_t>(Kind),static_cast<uint8_t>(Value),SimulationSeconds}; }
-}
-
-void FSportMatch::Blast(FPoint At,float Radius,int Team)
-{
-    AddEffect(At,Radius,1,0);
+    AddEffect(At, Radius, ArtilleryPort < 0 ? FCourtEffect::Blast : FCourtEffect::ArtilleryLanding, std::max(0, ArtilleryPort), Team);
     for (int I=0; I<PlayerCount; ++I)
     {
         auto& P=Players[I];
         const float D=std::sqrt((P.Position-At).LengthSquared());
-        if (P.IsDown() || P.bInLocker || P.Team==Team || D>Radius) { continue; }
-        P.Impulse=UnitDirection(P.Position-At,P.Sight)*((1.f-D/Radius)*13.f+4.f);
-        P.ImpulseSeconds=.19f;
-        const int Before=P.Health;
-        DamagePlayer(I,2);
-        AddEffect(P.Position,.72f,0,Before!=P.Health ? 2 : 0);
+        if (P.IsDown() || P.bInLocker || D>Radius || !FSportCourt::AcceptsBlast(P.Position)) { continue; }
+        P.Knock(P.Position - At, (1.f - D / Radius) * 13.f + 4.f);
+        if (I != DirectPlayer) { HitPlayer(I, P.Position, CreditedSeat); }
     }
     for (int I=0; Team>=0 && I<Robots.Count(); ++I)
     {
-        if ((Robots.Unit(I).Position-At).LengthSquared()<=Radius*Radius) { Robots.Hit(I,3); }
+        const auto& Robot = Robots.Unit(I);
+        if (I != DirectRobot && Robot.Health > 0 && !Robot.bWaitingForGate && !Robot.IsService() && (Robot.Position - At).LengthSquared() <= Radius * Radius &&
+            FSportCourt::AcceptsBlast(Robot.Position)) { HitRobot(I, Robot.Position); }
     }
 }
 
@@ -407,7 +578,7 @@ void FSportMatch::PreparePressure()
     while (ShotCount < 510)
     {
         const int I = ShotCount;
-        Fire({-28.f + (I % 47) * 1.2f, -16.f + (I % 35) * .9f}, {1.f, .2f}, -1, 1, 2.3f);
+        Fire({-28.f + (I % 47) * 1.2f, -16.f + (I % 35) * .9f}, {1.f, .2f}, -1, 2.3f);
     }
 }
 
@@ -424,7 +595,7 @@ FBall FSportMatch::SampleLocalBall(float Fraction) const
     return Sample;
 }
 
-void FSportMatch::StepLocal(const std::array<FSeatCommand, MaxPlayers>& Input, uint8_t HumanSeats)
+void FSportMatch::StepLocal(const std::array<FSeatCommand, MaxPlayers>& Input, uint8_t HumanSeats, IMatchPoseEvaluator* Poses)
 {
     PreviousBall = MatchBall;
     bBallWasWaiting = WaitingForKickoff();
@@ -435,14 +606,14 @@ void FSportMatch::StepLocal(const std::array<FSeatCommand, MaxPlayers>& Input, u
         Players[I].StartPose=FChallengerPose::Read(Players[I]);
         Players[I].bHasPosePair=true;
     }
-    AdvanceRules(Input,HumanSeats);
+    AdvanceRules(Input,HumanSeats,Poses);
 }
 
-void FSportMatch::Step(const std::array<FSeatCommand, MaxPlayers>& Input, uint8_t HumanSeats)
+void FSportMatch::Step(const std::array<FSeatCommand, MaxPlayers>& Input, uint8_t HumanSeats, IMatchPoseEvaluator* Poses)
 {
     ++TickNumber;
     for (int I=0; I<PlayerCount; ++I) { Players[I].StartPose=FChallengerPose::Read(Players[I]); }
-    AdvanceRules(Input,HumanSeats);
+    AdvanceRules(Input,HumanSeats,Poses);
     for (int I=0; I<PlayerCount; ++I)
     {
         Players[I].HalfPose=FChallengerPose::Read(Players[I]);
@@ -450,16 +621,18 @@ void FSportMatch::Step(const std::array<FSeatCommand, MaxPlayers>& Input, uint8_
     }
     auto Continuous=Input;
     for (auto& Command : Continuous) { Command.Pressed=Command.Released=0; Command.FocusPressed=false; }
-    AdvanceRules(Continuous,HumanSeats);
+    AdvanceRules(Continuous,HumanSeats,Poses);
 }
 
-void FSportMatch::AdvanceRules(const std::array<FSeatCommand,MaxPlayers>& Input,uint8_t HumanSeats)
+void FSportMatch::AdvanceRules(const std::array<FSeatCommand,MaxPlayers>& Input,uint8_t HumanSeats, IMatchPoseEvaluator* Poses)
 {
     SimulationSeconds+=RuleSeconds;
     if (IsFinished()) { return; }
+    ActivePoses = Poses;
     if (static_cast<int>(SimulationSeconds / 30.f) > OfferRevision)
     {
         ++OfferRevision;
+        OfferTick = TickNumber;
         for (auto& Room : Rooms) { Room.Refresh(); }
     }
     for (int Team=0; Team<2; ++Team) { ReviewRoles(Team); }
@@ -470,11 +643,24 @@ void FSportMatch::AdvanceRules(const std::array<FSeatCommand,MaxPlayers>& Input,
     }
     for (int I=0; I<PlayerCount; ++I)
     {
-        MovePlayer(I, Commands[I]);
+        auto& Player = Players[I];
+        auto& Command = Commands[I];
+        if (!(Command.Held & Shot) && !(Command.Pressed & Shot)) { Player.bShopActionHeld = false; }
+        if (Player.bInLocker && !Player.IsDown() && (Command.Pressed & Shot))
+        {
+            Rooms[Player.Team].Buy(I - TeamStart(Player.Team), Player.Position, Player.Facing, Player.Kit);
+            Player.bShopActionHeld = true;
+        }
+        if (Player.bShopActionHeld)
+        {
+            Command.Pressed &= ~Shot;
+            Command.Held &= ~Shot;
+        }
+        MovePlayer(I, Command, (HumanSeats & (1u << I)) != 0);
     }
     for (int I=EffectCount-1; I>=0; --I)
     {
-        if (SimulationSeconds - Effects[I].BornSeconds >= (Effects[I].Kind ? .7f : .52f) + RuleSeconds) { Effects[I]=Effects[--EffectCount]; }
+        if (SimulationSeconds - Effects[I].BornSeconds >= Effects[I].Duration() + RuleSeconds) { Effects[I]=Effects[--EffectCount]; }
     }
     AdvanceWarnings();
     AdvanceEmitters();
@@ -483,14 +669,30 @@ void FSportMatch::AdvanceRules(const std::array<FSeatCommand,MaxPlayers>& Input,
     if (WaitingForKickoff())
     {
         RestartRemaining -= RuleSeconds;
-        if (RestartRemaining <= 0.f) { MatchBall = {}; }
+        if (RestartRemaining <= 0.f)
+        {
+            MatchBall = {};
+            MatchBall.PickupTeam = RestartPickupTeam;
+            MatchBall.PrioritySeconds = RestartPickupTeam >= 0 ? 4.5f : 0.f;
+        }
     }
     else { AdvanceBall(Commands); }
+    UpdateLeadingDefender();
     ResolveContacts();
     for (int I=0; I<PlayerCount; ++I)
     {
+        EnforceGoalArea(I);
+        EnforceRestartCircle(Players[I]);
         Players[I].bThroughHeld = (Commands[I].Held & Through) != 0;
         Players[I].LastMove = Commands[I].Move;
+    }
+    Scoreboard.CompleteStep();
+    if (Poses) { Poses->CompleteStep(*this); }
+    ActivePoses = nullptr;
+    if (IsFinished())
+    {
+        FinishedAtTick = TickNumber;
+        RestartRemaining = 0.f;
     }
 }
 }

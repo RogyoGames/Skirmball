@@ -1,5 +1,5 @@
 // Frames, pivots and durations from the approved Challenger ordnance and field deliveries.
-constexpr const TCHAR* PageFiles[] = {TEXT("ordnance-atlas-0.png"), TEXT("field-atlas-0.png"), TEXT("field-atlas-1.png")};
+constexpr const TCHAR* PageFiles[] = {TEXT("ordnance-atlas-0.png"), TEXT("field-atlas-0.png"), TEXT("field-atlas-1.png"), TEXT("folded-drone-atlas-0.png")};
 constexpr FEffectFrame Frames[] = {
     {0, 0.9082031f, 0.5592692f, 0.0224609f, 0.0111408f, 0.1796875f, 0.1953125f, 0.0000000f, 0.0312500f, 0.0140000f},
     {0, 0.5507813f, 0.5530303f, 0.0224609f, 0.0173797f, 0.1796875f, 0.3046875f, 0.0000000f, -0.0234375f, 0.0280000f},
@@ -135,7 +135,10 @@ constexpr FEffectFrame Frames[] = {
     {1, 0.4946289f, 0.3168945f, 0.1584473f, 0.1621094f, 5.0703125f, 5.1875000f, 0.3593750f, -0.0273438f, 0.6500000f},
     {1, 0.0004883f, 0.3210449f, 0.1584473f, 0.1621094f, 5.0703125f, 5.1875000f, 0.3593750f, -0.0273438f, 0.6666667f},
     {1, 0.1708984f, 0.3178711f, 0.1584473f, 0.1621094f, 5.0703125f, 5.1875000f, 0.3593750f, -0.0273438f, 0.6833333f},
-    {1, 0.3354492f, 0.3166504f, 0.1582031f, 0.1623535f, 5.0625000f, 5.1953125f, 0.3632813f, -0.0234375f, 0.7000000f}
+    {1, 0.3354492f, 0.3166504f, 0.1582031f, 0.1623535f, 5.0625000f, 5.1953125f, 0.3632813f, -0.0234375f, 0.7000000f},
+    {1, 0.7587891f, 0.7509766f, 0.0300293f, 0.0297852f, 0.9609375f, 0.9531250f, -0.0234375f, 0.0039063f, 1.0000000f},
+    {1, 0.8708496f, 0.2810059f, 0.0192871f, 0.0329590f, 0.6171875f, 1.0546875f, -0.0078125f, 0.2578125f, 1.0000000f},
+    {3, 0.3405172f, 0.3409091f, 0.3146552f, 0.3136364f, 0.5703125f, 0.5390625f, 0.0039063f, -0.0039063f, 1.0000000f}
 };
 constexpr FEffectClip Clips[] = {
     {TEXT("rifle"), 0, 8},
@@ -190,5 +193,8 @@ constexpr FEffectClip Clips[] = {
     {TEXT("plasma-port"), 90, 1},
     {TEXT("flight-shadow"), 91, 1},
     {TEXT("diffuser-field"), 92, 1},
-    {TEXT("blast"), 93, 42}
+    {TEXT("blast"), 93, 42},
+    {TEXT("turret-base-0"), 135, 1},
+    {TEXT("turret-head-0"), 136, 1},
+    {TEXT("folded-drone"), 137, 1}
 };

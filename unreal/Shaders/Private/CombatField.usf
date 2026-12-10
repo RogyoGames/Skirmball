@@ -1,0 +1,20 @@
+#include "/Engine/Private/Common.ush"
+#include "/Project/Private/StadiumLighting.ush"
+
+Texture2D Art;
+Texture2D Boundary;
+SamplerState ArtSampler;
+SamplerState BoundarySampler;
+float4 ScreenToMask;
+
+// The reference material uses the same floor mask, vertex ink and SDR transfer for mode 8.
+void MainPS(float2 UV : TEXCOORD0, float4 Ink : TEXCOORD1, float4 HitProxyId : TEXCOORD2,
+    float4 Position : SV_POSITION, out float4 Result : SV_Target0)
+{
+    FStadiumLook Look;
+    float coverage = Boundary.Sample(BoundarySampler, ScreenToMask.xy + Position.xy * ScreenToMask.zw).a;
+    float4 lit = Art.Sample(ArtSampler, UV) * float4(Look.Linear(Ink.rgb), Ink.a * coverage);
+    float3 light = max(0, lit.rgb);
+    float3 encoded = lerp(12.92 * light, 1.055 * pow(light, 1.0 / 2.4) - 0.055, step(0.0031308, light));
+    Result = float4(encoded, lit.a);
+}

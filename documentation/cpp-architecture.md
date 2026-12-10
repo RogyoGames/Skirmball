@@ -2,6 +2,8 @@
 
 The offline game, online client and authoritative server ship from one codebase on main. A platform fix and its regression test land together. Release tags identify the exact sources used for a submission. A short-lived release branch can carry a correction while a candidate is in certification.
 
+Shared rule angles and decay use `MatchMath.h`. Its small-angle paths make repeated movement updates comparable across the Windows and Linux math libraries. Preserve the threshold, coefficient precision and final conversion when changing those paths. The packaged exhibition checks both a 120 Hz match-state signature and an independently stepped 60 Hz referee signature. Regenerate the expected values from the approved Mono trace with `tools/verification/movement/compare_exhibition.py --signatures`. A signature covers only the channels listed in the exhibition trace. Test visual and input changes through their owning systems.
+
 ## Files and ownership
 
 Organize unreal/Source/Skirmball by gameplay responsibility. Keep a domain type beside its implementation. Use a matching PascalCase .h and .cpp name with a descriptive noun. Put implementation-only classes under Private. Export a type under Public only when another module needs its interface. Add a module when there is a concrete dependency or build boundary, including platform SDK calls. Keep Build.cs and Target.cs limited to compilation decisions. Product targets are Game, Editor and Server. Package Windows once per required distribution profile, the Xbox Series family, PS5 and the Linux server into their respective builds directories.
@@ -18,13 +20,23 @@ Construct valid objects and keep mutations behind operations that enforce their 
 
 Advance authoritative rules in fixed steps. A network tick limit controls engine pacing and must be measured independently of simulation steps. Express short input edges and timestamps independently of display frames. Preallocate bounded collections for recurring shots and commands when profiling demonstrates a need. Tie identifiers to match or seat lifetimes. Rejoining a seat must not confer control over another seat. Apply duplicate commands once, handle a stale connection explicitly and retain sequence information for replay.
 
+Compile shared match rules and client prediction with precise floating-point semantics. The Skirmball module sets UnrealBuildTool's `FPSemanticsMode.Precise`. The standalone harness requests `/fp:precise` on MSVC and disables contraction on GCC and Clang. Preserve the reference units and operation order across interpolation, recoil, normalization and ball contacts. Verify affected short fixtures against the released player's Mono runtime. Run `Skirmball.Reference.Exhibition` inside the packaged Windows game and the packaged Linux referee to catch compiler and math-library differences that a standalone build can miss. Record the first divergent event as well as the final score.
+
+The module's private precompiled header contains CoreMinimal. Each renderer translation unit includes the engine declarations it uses directly. Keep UObject reference types and texture-resource conversions explicit in their owning header or implementation so separate Windows and Linux builds compile the same sources.
+
 ## UI, stores and profiles
+
+Match preparation, results and the in-game roster share the three Barlow faces in `UMatchFonts`. The client game instance owns the font cache. Slate and Canvas consume the same font assets and pixel-to-point conversion. The local seat uses upright Condensed Bold on the result sheet and ExtraBold Italic beside player health. Snap Canvas text anchors in physical pixels so a centred line can sample its atlas without filtering neighbouring texels. The dedicated server has no UI font cache.
 
 Use logical actions for controls. Resolve the actual binding, local player's focus owner and controller family separately. Resolve a mouse click and a focused gamepad activation to the same button action. Render prompts per seat. Keep time-critical input independent of textures, layout and animation. Handle storefront identity, invitations, suspend/resume and permissions behind narrow integrations. Store-specific settings and packaging profiles remain versioned independently of generated artifacts.
 
 ## Authoritative state and visible effects
 
 A replicated interval has a single referee tick and a complete set of values for that tick. Consumers must never see a partially updated frame. Commands carry continuous axes separately from one-shot input edges. Redundant command history and acknowledgement identify a physical action across retransmissions. Timers, absorption, recovery and returned projectiles are referee decisions. The clients select the bank artwork, layer, orientation, colour and animation time from that state. Use the original rig as soon as the field is presented on screen.
+
+The authoritative match advances the authored gait history on the 120 Hz rules clock. Evaluate a hand, weapon or equipment outlet only when a game rule reads that socket. The dedicated target uses the same rig and fixed-step rules as the local game. It requires no sprite textures or graphics device. An owning client can reuse a predicted pose across camera, reticle and drawing requests for the same input sequence and authority state. Discard its prediction after reconciliation.
+
+Keep three clocks explicit in presentation code. The local input drives the owner's first movement and dash trail. Received ball, charge, possession and combat transitions follow the confirmed referee timeline. A separate bounded gait clock can animate an opponent while the network is late. Protocol 21 adds the observed samples immediately before and after ball phase changes over the prior 31 ticks, alongside seven dense recent samples. A newer packet may repair a previously missed pass before it plays. Never synthesize a confirmed catch, hit or goal to fill a gap.
 
 ## Review and delivery
 

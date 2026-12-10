@@ -1,11 +1,15 @@
 #include "MatchController.h"
+#include "Engine/World.h"
 #include "MatchState.h"
 #include "PracticeOpponent.h"
+#include "NetworkInputClock.h"
+#include "RefereeInputPlayout.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "../Presentation/MatchMenu.h"
 #include "../Presentation/ArenaHud.h"
 #include "Misc/App.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 
@@ -49,9 +53,12 @@ void AMatchController::ToggleMenu()
 void AMatchController::ClearRoundInput()
 {
     History.Reset();
+    PredictedStep.bValid = false;
     Pending.Reset();
     Continuous = {};
+    CameraStick = FVector2D::ZeroVector;
     SendAccumulator = 0;
+    LastInputWallTime = 0;
     Held = Pressed = Released = 0;
     FocusWasDown = PendingFocusPress = false;
     QuietTicks = 0;
@@ -65,6 +72,7 @@ void AMatchController::SyncLocalMenu()
     const auto* Mode = GetWorld()->GetAuthGameMode<AArenaGameMode>();
     if (!Mode || GetNetMode() != NM_Standalone) { return; }
     const auto Phase = Mode->LocalPhase();
+    if (Phase == ELocalMatchPhase::Finished || Phase == ELocalMatchPhase::Preparation) { DebugOverlay.CloseCouchLab(*this); }
     if (DisplayedLocalPhase == static_cast<int>(Phase)) { return; }
     if (Menu) { FMatchMenu::Close(*this, Menu); }
     if (Phase != ELocalMatchPhase::Playing)
@@ -86,6 +94,28 @@ void AMatchController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
     if (!IsLocalController()) { return; }
+    if (GetNetMode() == NM_Client && GetLocalPlayer() && GetLocalPlayer()->GetIndexInGameInstance() == 0)
+    {
+        const auto* State = GetWorld()->GetGameState<AMatchState>();
+        if (State && State->GetFrame().ShowsResultAt(State->LastViewportTick()))
+        {
+            if (DisplayedLocalPhase != static_cast<int>(ELocalMatchPhase::Finished))
+            {
+                if (Menu) { FMatchMenu::Close(*this, Menu); }
+                Menu = FMatchMenu::OpenLocal(*this);
+                if (Menu)
+                {
+                    DisplayedLocalPhase = static_cast<int>(ELocalMatchPhase::Finished);
+#if !UE_BUILD_SHIPPING
+                    const auto& Finished = State->GetFrame();
+                    UE_LOG(LogTemp, Display, TEXT("Skirmball remote result displayed tick=%.3f latest=%u finished=%u score=%u-%u rows=%d"),
+                           State->LastViewportTick(), Finished.Tick, Finished.FinishedAtTick, Finished.Home, Finished.Away, Finished.Results.Num());
+#endif
+                }
+            }
+            return;
+        }
+    }
     if (!Menu && WasInputKeyJustPressed(EKeys::F1)) { ToggleHelp(); }
     if (GetNetMode() == NM_Standalone)
     {
@@ -99,7 +129,9 @@ void AMatchController::PlayerTick(float DeltaSeconds)
             if (Mode->LocalPhase() != ELocalMatchPhase::Playing) { return; }
         }
     }
-    if (Seat < 0) { return; }
+    const auto* LocalMode = GetNetMode() == NM_Standalone ? GetWorld()->GetAuthGameMode<AArenaGameMode>() : nullptr;
+    const int ControlSeat = LocalMode ? LocalMode->LocalControlSeat(*this) : Seat;
+    if (ControlSeat < 0) { return; }
 #if !UE_BUILD_SHIPPING
     if (!bSeatProbeStarted && GetLocalPlayer() && GetLocalPlayer()->GetIndexInGameInstance() == 0)
     {
@@ -131,21 +163,22 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     }
     FVector2D Aim(GetInputAnalogKeyState(EKeys::Gamepad_RightX), GetInputAnalogKeyState(EKeys::Gamepad_RightY));
     Aim += FVector2D(IsInputKeyDown(EKeys::L) - IsInputKeyDown(EKeys::J), IsInputKeyDown(EKeys::I) - IsInputKeyDown(EKeys::K));
-    float Focus = IsInputKeyDown(EKeys::V) || IsInputKeyDown(EKeys::RightMouseButton) ? 1.f : GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis);
-    if (!Menu && (IsInputKeyDown(EKeys::LeftMouseButton) || IsInputKeyDown(EKeys::RightMouseButton)))
+    const bool BlockMouse = DebugOverlay.BlocksCouchPointer();
+    float Focus = IsInputKeyDown(EKeys::V) || (!BlockMouse && IsInputKeyDown(EKeys::RightMouseButton)) ? 1.f : GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis);
+    if (!Menu && !BlockMouse && (IsInputKeyDown(EKeys::LeftMouseButton) || IsInputKeyDown(EKeys::RightMouseButton)))
     {
         const auto* State = GetWorld()->GetGameState<AMatchState>();
         int Width = 0, Height = 0;
         float MouseX = 0, MouseY = 0;
         GetViewportSize(Width, Height);
-        if (State && Width && Height && GetMousePosition(MouseX, MouseY) && State->GetFrame().Players.IsValidIndex(Seat))
+        if (State && Width && Height && GetMousePosition(MouseX, MouseY) && State->GetFrame().Players.IsValidIndex(ControlSeat))
         {
             if (const auto* Hud = AArenaHud::SharedViewport(*this))
             {
                 const FVector2D Cursor = Hud->ScreenToCourt({MouseX,MouseY});
                 Skirmball::FChallengerPose Pose;
                 const FVector2D Athlete = PredictLocalPose(Pose) ? FVector2D(Pose.Position.X,Pose.Position.Y)
-                    : FVector2D(State->GetFrame().Players[Seat])*.01;
+                    : FVector2D(State->GetFrame().Players[ControlSeat])*.01;
                 Aim = (Cursor-Athlete).GetSafeNormal();
             }
         }
@@ -166,9 +199,10 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     uint8 Now = 0;
     for (const FBinding& Binding : Bindings)
     {
-        if (IsInputKeyDown(Binding.Key) || IsInputKeyDown(Binding.Pad)) { Now |= Binding.Action; }
-        if (WasInputKeyJustPressed(Binding.Key) || WasInputKeyJustPressed(Binding.Pad)) { Pressed |= Binding.Action; }
-        if (WasInputKeyJustReleased(Binding.Key) || WasInputKeyJustReleased(Binding.Pad)) { Released |= Binding.Action; }
+        const bool UseKey = !BlockMouse || Binding.Key != EKeys::LeftMouseButton;
+        if ((UseKey && IsInputKeyDown(Binding.Key)) || IsInputKeyDown(Binding.Pad)) { Now |= Binding.Action; }
+        if ((UseKey && WasInputKeyJustPressed(Binding.Key)) || WasInputKeyJustPressed(Binding.Pad)) { Pressed |= Binding.Action; }
+        if ((UseKey && WasInputKeyJustReleased(Binding.Key)) || WasInputKeyJustReleased(Binding.Pad)) { Released |= Binding.Action; }
     }
     if (IsInputKeyDown(EKeys::C)) { Now |= Skirmball::Fire; }
     if (WasInputKeyJustPressed(EKeys::C)) { Pressed |= Skirmball::Fire; }
@@ -184,7 +218,6 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     }
     if (HealingReview && Seat == 0)
     {
-        if (NextSequence == 90) { Now |= Skirmball::CycleLeft; }
         const uint32 Phase = NextSequence % 420;
         Focus = (Phase >= 170 && Phase < 185) || (Phase >= 310 && Phase < 325) ? 1.f : 0.f;
         Y = Phase >= 195 && Phase < 255 ? 65.f / 127.f : 0.f;
@@ -193,7 +226,7 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     if (Menu.IsValid()) { Aim = {}; Focus = 0; X = 0; Y = 0; Now = 0; Pressed = 0; Released = 0; }
     const bool FocusDown = Focus > .65f;
     if (Menu.IsValid()) { PendingFocusPress = false; }
-    else if (!FocusWasDown && (FocusDown || WasInputKeyJustPressed(EKeys::V) || WasInputKeyJustPressed(EKeys::RightMouseButton)))
+    else if (!FocusWasDown && (FocusDown || WasInputKeyJustPressed(EKeys::V) || (!BlockMouse && WasInputKeyJustPressed(EKeys::RightMouseButton))))
     {
         PendingFocusPress = true;
     }
@@ -201,10 +234,25 @@ void AMatchController::PlayerTick(float DeltaSeconds)
     Pressed |= Now & ~Held;
     Released |= Held & ~Now;
     Held = Now;
-    SendAccumulator += DeltaSeconds;
-    const double InputPeriod = GetNetMode()==NM_Standalone ? 1.0/120.0 : 1.0/60.0;
-    if (SendAccumulator < InputPeriod) { return; }
-    SendAccumulator = FMath::Fmod(SendAccumulator, InputPeriod);
+    const bool Networked = GetNetMode() != NM_Standalone;
+    const double InputPeriod = Networked ? Skirmball::FSportMatch::StepSeconds : Skirmball::FSportMatch::RuleSeconds;
+    if (Networked)
+    {
+        // Network commands follow the referee clock even when Unreal clamps a very short render delta.
+        const double WallTime = FPlatformTime::Seconds();
+        SendAccumulator += LastInputWallTime > 0. ? WallTime - LastInputWallTime : InputPeriod;
+        LastInputWallTime = WallTime;
+    }
+    else { SendAccumulator += DeltaSeconds; }
+    if (Networked)
+    {
+        if (!Skirmball::SpendNetworkInputPeriod(SendAccumulator, InputPeriod)) { return; }
+    }
+    else
+    {
+        if (SendAccumulator < InputPeriod) { return; }
+        SendAccumulator = FMath::Fmod(SendAccumulator, InputPeriod);
+    }
     FSeatSample Sample;
     Sample.Sequence = NextSequence++;
     Sample.AimX = FMath::RoundToInt(FMath::Clamp(Aim.X, -1.0, 1.0) * 127.0);
@@ -247,10 +295,16 @@ void AMatchController::PlayerTick(float DeltaSeconds)
             if (Sample.Sequence % 120 == 30) { Pressed |= Skirmball::Dash; }
             if (Sample.Sequence % 120 == 31) { Released |= Skirmball::Dash; }
         }
+        static const bool bMeasureMatchInputs = FParse::Param(FCommandLine::Get(), TEXT("SkirmballMeasureMatchInputs"));
+        if (bMeasureMatchInputs && Sample.Sequence % 30 == 0)
+        {
+            UE_LOG(LogTemp, Display, TEXT("Skirmball input sample seat=%d seq=%u"), Seat, Sample.Sequence);
+        }
         if (Sample.Sequence % 120 == 0)
         {
             const auto* State = GetWorld()->GetGameState<AMatchState>();
-            UE_LOG(LogTemp, Display, TEXT("Skirmball probe seat=%d sequence=%u ack=%u tick=%u"), Seat, Sample.Sequence, Acknowledged, State ? State->GetFrame().Tick : 0u);
+            UE_LOG(LogTemp, Display, TEXT("Skirmball probe seat=%d sequence=%u ack=%u tick=%u clock=%.6f"),
+                Seat, Sample.Sequence, Acknowledged, State ? State->GetFrame().Tick : 0u, LastInputWallTime);
         }
     }
 #endif
@@ -265,7 +319,43 @@ void AMatchController::PlayerTick(float DeltaSeconds)
         Sample = PracticeOpponent.Sample(State, Seat, Sample.Sequence);
     }
 #endif
+#if !UE_BUILD_SHIPPING
+    static const bool bDeploymentReview = FParse::Param(FCommandLine::Get(), TEXT("SkirmballNetworkDeployment"));
+    if (bDeploymentReview && GetNetMode() == NM_Client)
+    {
+        const auto* State = GetWorld()->GetGameState<AMatchState>();
+        const uint32 Sequence = Sample.Sequence;
+        Sample = {};
+        Sample.Sequence = Sequence;
+        if (State && Seat == 1)
+        {
+            const auto& Frame = State->GetFrame();
+            const uint32 Tick = Frame.Tick;
+            const bool bEquipped = Frame.Equipment.IsValidIndex(Seat) &&
+                (Frame.Equipment[Seat] == uint8(Skirmball::ECapacity::Turret) || Frame.Equipment[Seat] == uint8(Skirmball::ECapacity::Drone));
+            const bool bFire = bEquipped && Tick % 180 >= 108 && Tick % 180 < 128;
+            Sample.AimX = 127;
+            Sample.Held = bFire ? Skirmball::Fire : 0;
+            Sample.Pressed = bFire && !bDeploymentFireHeld ? Skirmball::Fire : 0;
+            Sample.Released = !bFire && bDeploymentFireHeld ? Skirmball::Fire : 0;
+            if (Sample.Pressed)
+            {
+                UE_LOG(LogTemp, Display, TEXT("Skirmball deployment input seat=%d tick=%u seq=%u"), Seat, Tick, Sample.Sequence);
+            }
+            bDeploymentFireHeld = bFire;
+        }
+    }
+    static const bool bReviewOwner = FParse::Param(FCommandLine::Get(), TEXT("SkirmballOwnerReview"));
+    if (bReviewOwner && (Sample.Pressed || Sample.Sequence % 12 == 0))
+    {
+        const double Stamp = double(FPlatformTime::Cycles64()) * FPlatformTime::GetSecondsPerCycle64();
+        UE_LOG(LogTemp, Display, TEXT("Skirmball owner input seq=%u pressed=%u qpc=%.7f"), Sample.Sequence, uint32(Sample.Pressed), Stamp);
+    }
+#endif
+    TRACE_CPUPROFILER_EVENT_SCOPE(Skirmball_SendOwnerInput);
     Pressed = Released = 0;
+    CameraStick = FVector2D(Sample.X, Sample.Y) / 127.;
+    PredictedStep.bValid = false;
     ServerCommands(History.Record(Sample, Acknowledged));
 }
 
@@ -282,9 +372,19 @@ const TArray<FSeatSample>& FOwnerCommandHistory::Record(const FSeatSample& Sampl
 
 void AMatchController::ServerCommands_Implementation(const TArray<FSeatSample>& Samples)
 {
-    if (Seat < 0 || Samples.Num() > FOwnerCommandHistory::PacketCapacity) { return; }
+    if (Samples.Num() > FOwnerCommandHistory::PacketCapacity) { return; }
+    if (Seat < 0)
+    {
+        const auto* LocalMode = GetNetMode() == NM_Standalone ? GetWorld()->GetAuthGameMode<AArenaGameMode>() : nullptr;
+        if (!LocalMode || LocalMode->LocalControlSeat(*this) < 0) { return; }
+    }
     // A disconnected link can advance the client input clock while the referee holds the seat.
     // Only the elapsed referee ticks expand the accepted jump; the queue and execution rate stay bounded.
+#if UE_SERVER && !UE_BUILD_SHIPPING
+    auto* Mode = GetWorld()->GetAuthGameMode<AArenaGameMode>();
+    auto* Timing = Mode ? Mode->GetTimingProbe() : nullptr;
+    const double ReceivedAt = Timing ? FPlatformTime::Seconds() : 0.;
+#endif
     const uint32 ForwardLimit = 1024u + QuietTicks;
     for (const auto& Sample : Samples)
     {
@@ -294,9 +394,19 @@ void AMatchController::ServerCommands_Implementation(const TArray<FSeatSample>& 
             { return Other.Sequence == Sample.Sequence; }))
         {
             Pending.Add(Sample);
+#if !UE_BUILD_SHIPPING
+            static const bool bTraceQueue = FParse::Param(FCommandLine::Get(), TEXT("SkirmballRefereeInputTrace"));
+            if (bTraceQueue && Sample.Sequence % 12 == 0)
+            {
+                UE_LOG(LogTemp, Display, TEXT("Skirmball referee input arrival seat=%d seq=%u stamp=%.7f"), Seat, Sample.Sequence, FPlatformTime::Seconds());
+            }
+#endif
         }
     }
     Pending.Sort([this](const FSeatSample& A, const FSeatSample& B) { return A.Sequence - Acknowledged < B.Sequence - Acknowledged; });
+#if UE_SERVER && !UE_BUILD_SHIPPING
+    if (Timing) { Timing->RecordPacket(ReceivedAt, Samples.Num()); }
+#endif
 }
 
 FSeatSample AMatchController::Consume()
@@ -305,8 +415,24 @@ FSeatSample AMatchController::Consume()
     Continuous.FocusPressed = false;
     if (!Pending.IsEmpty())
     {
-        Continuous = Pending[0];
-        Pending.RemoveAt(0, 1, EAllowShrinking::No);
+        const ENetMode NetMode = GetNetMode();
+        bool bRemoteSeat = NetMode == NM_DedicatedServer || (NetMode == NM_ListenServer && !IsLocalController());
+#if !UE_BUILD_SHIPPING
+        static const bool bKeepRepeated = FParse::Param(FCommandLine::Get(), TEXT("SkirmballKeepRepeatedInputs"));
+        bRemoteSeat &= !bKeepRepeated;
+#endif
+        const int32 Selected = bRemoteSeat ? Skirmball::RefereeInputPlayout::Select(Pending, Continuous) : 0;
+#if !UE_BUILD_SHIPPING
+        static const bool bTraceQueue = FParse::Param(FCommandLine::Get(), TEXT("SkirmballRefereeInputTrace"));
+        if (bTraceQueue && (Selected || Pending[Selected].Sequence % 12 == 0))
+        {
+            const auto* Mode = GetWorld()->GetAuthGameMode<AArenaGameMode>();
+            UE_LOG(LogTemp, Display, TEXT("Skirmball referee input applied seat=%d seq=%u depth=%d retired=%d tick=%u stamp=%.7f"),
+                Seat, Pending[Selected].Sequence, Pending.Num(), Selected, Mode->GetMatch().Tick(), FPlatformTime::Seconds());
+        }
+#endif
+        Continuous = Pending[Selected];
+        Pending.RemoveAt(0, Selected + 1, EAllowShrinking::No);
         Acknowledged = Continuous.Sequence;
         QuietTicks = 0;
     }
@@ -332,16 +458,22 @@ void AMatchController::CaptureCorrection(uint32 Tick, const Skirmball::FChalleng
 
 void AMatchController::OnRep_Correction()
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(Skirmball_ReceiveOwnerCorrection);
+#if !UE_BUILD_SHIPPING
+    static const bool bReviewOwner = FParse::Param(FCommandLine::Get(), TEXT("SkirmballOwnerReview"));
+    if (bReviewOwner && Acknowledged != Correction.Receipt)
+    {
+        const double Stamp = double(FPlatformTime::Cycles64()) * FPlatformTime::GetSecondsPerCycle64();
+        UE_LOG(LogTemp, Display, TEXT("Skirmball owner correction receipt=%u qpc=%.7f tick=%u"), Correction.Receipt, Stamp, Correction.Tick);
+    }
+#endif
     Acknowledged = Correction.Receipt;
+    PredictedStep.bValid = false;
 }
 
-bool AMatchController::PredictLocalPose(Skirmball::FChallengerPose& Pose, float* MatchSeconds) const
+void AMatchController::RebuildPredictedStep() const
 {
-    if (HasAuthority() || !Correction.Tick || !IsLocalController())
-    {
-        return false;
-    }
-
+    TRACE_CPUPROFILER_EVENT_SCOPE(Skirmball_ReplayOwnerInput);
     Skirmball::FChallenger Body;
     Correction.Restore(Body);
     uint32 PredictedTick = Correction.Tick;
@@ -358,13 +490,26 @@ bool AMatchController::PredictLocalPose(Skirmball::FChallengerPose& Pose, float*
         }
     }
 
+    PredictedStep.Start = Body.StartPose;
+    PredictedStep.Half = Body.HalfPose;
+    PredictedStep.End = Skirmball::FChallengerPose::Read(Body);
+    PredictedStep.Tick = PredictedTick;
+    PredictedStep.bHasPair = Body.bHasPosePair;
+    PredictedStep.bValid = true;
+}
+
+bool AMatchController::PredictLocalPose(Skirmball::FChallengerPose& Pose, float* MatchSeconds) const
+{
+    if (HasAuthority() || !Correction.Tick || !IsLocalController()) { return false; }
+    // Camera, reticle and rig sample the same replay. Only a new command or correction changes its fixed steps.
+    if (!PredictedStep.bValid) { RebuildPredictedStep(); }
     const float Fraction = FMath::Clamp(float(SendAccumulator * 60.), 0.f, 1.f);
-    if (MatchSeconds) { *MatchSeconds = float((double(PredictedTick) - (Body.bHasPosePair ? 1. - Fraction : 0.)) / 60.); }
-    Pose=Skirmball::FChallengerPose::Read(Body);
-    if (Body.bHasPosePair)
+    if (MatchSeconds) { *MatchSeconds = float((double(PredictedStep.Tick) - (PredictedStep.bHasPair ? 1. - Fraction : 0.)) / 60.); }
+    Pose = PredictedStep.End;
+    if (PredictedStep.bHasPair)
     {
-        Pose=Fraction<.5f ? Skirmball::FChallengerPose::Sample(Body.StartPose,Body.HalfPose,Fraction*2.f)
-            : Skirmball::FChallengerPose::Sample(Body.HalfPose,Pose,(Fraction-.5f)*2.f);
+        Pose = Fraction < .5f ? Skirmball::FChallengerPose::Sample(PredictedStep.Start, PredictedStep.Half, Fraction * 2.f)
+            : Skirmball::FChallengerPose::Sample(PredictedStep.Half, PredictedStep.End, (Fraction - .5f) * 2.f);
     }
     return true;
 }

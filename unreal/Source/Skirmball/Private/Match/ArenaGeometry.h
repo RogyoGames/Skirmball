@@ -13,7 +13,9 @@ struct FPoint
     FPoint operator+(FPoint Other) const { return {X + Other.X, Y + Other.Y}; }
     FPoint operator-(FPoint Other) const { return {X - Other.X, Y - Other.Y}; }
     FPoint operator*(float Scale) const { return {X * Scale, Y * Scale}; }
+    FPoint operator/(float Divisor) const { return {X / Divisor, Y / Divisor}; }
     FPoint InterpolateTo(FPoint Target, float Fraction) const { return *this + (Target - *this) * Fraction; }
+    FPoint Normalized() const { return *this * (1.f / std::sqrt(LengthSquared())); }
     float Dot(FPoint Other) const { return X * Other.X + Y * Other.Y; }
     float LengthSquared() const { return Dot(*this); }
     FPoint Limited(float Maximum = 1.f) const;
@@ -22,7 +24,9 @@ struct FPoint
 inline FPoint UnitDirection(FPoint Delta, FPoint Fallback = {})
 {
     const float Squared = Delta.LengthSquared();
-    return Squared > .00001f ? Delta * (1.f / std::sqrt(Squared)) : Fallback;
+    if (Squared <= .00001f) { return Fallback; }
+    const float Length = std::sqrt(Squared);
+    return {Delta.X / Length, Delta.Y / Length};
 }
 
 // Returns the first normalized instant of contact. Works for two moving discs.

@@ -2,7 +2,10 @@ import {readFile, writeFile} from 'node:fs/promises';
 
 const art = new URL('../../unreal/Content/StadiumMedia/', import.meta.url);
 const destination = new URL('../../unreal/Source/Skirmball/Private/Presentation/FleetFrames.inl', import.meta.url);
-const {clips} = JSON.parse(await readFile(new URL('Graphite.json', art), 'utf8'));
+const artilleryRecords = new URL('Artillery.json', art);
+const graphite = JSON.parse(await readFile(new URL('Graphite.json', art), 'utf8'));
+const artillery = JSON.parse(await readFile(artilleryRecords, 'utf8'));
+const clips = [...graphite.clips, ...artillery.clips];
 const number = value => {
     if (!Number.isFinite(value)) throw new Error('Invalid animation coordinate');
     return value.toFixed(7) + 'f';
@@ -26,7 +29,7 @@ const lookup = roles.map(role => {
     if (index('move') < 0) throw new Error('Missing movement for '+role);
     return '    {'+poses.map(pose => index(pose) >= 0 ? index(pose) : index('move')).join(', ')+'},';
 });
-await writeFile(destination, ['// Generated from Graphite.json by tools/art/export-fleet-frames.mjs.',
+await writeFile(destination, ['// Generated from Graphite.json and Artillery.json by tools/art/export-fleet-frames.mjs.',
     'enum class EFleetClip : uint8 { '+clips.map(c => c.id.split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join('')).join(', ')+' };',
     'constexpr FFleetFrame Frames[] = {',...frames,'};','constexpr FFleetClip Clips[] = {',...ranges,'};',
     'constexpr uint8 RolePoses[][5] = {',...lookup,'};',''].join('\n'));

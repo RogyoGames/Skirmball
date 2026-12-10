@@ -4,59 +4,55 @@ namespace Skirmball
 {
 void FPersonalCapacity::Advance(float Seconds, bool OnCourt, int& Health)
 {
-    BoostSeconds = std::max(0.f, BoostSeconds - Seconds);
-    Deflection = std::max(0.f, Deflection - Seconds * 3.f);
-    ShieldLife -= Seconds;
-    ReflectorLife -= Seconds;
-    if (ShieldLife <= 0.f) { Shield = 0; }
-    if (ReflectorLife <= 0.f) { Reflector = 0; }
-    if (OnCourt && Healing)
+    if (BoostSeconds > 0.f)
     {
-        HealAge += Seconds;
-        if (HealAge >= 2.4f)
-        {
-            Health = std::min(6, Health + 1);
-            HealAge = 0;
-        }
+        BoostSeconds = std::max(0.f, BoostSeconds - Seconds);
+        if (BoostSeconds == 0.f) { BoostRecharge = 10.f; }
+    }
+    else { BoostRecharge = std::max(0.f, BoostRecharge - Seconds); }
+    Deflection = std::max(0.f, Deflection - Seconds * 3.f);
+    ShieldModule.Step(Seconds);
+    ReflectorModule.Step(Seconds);
+    if (!OnCourt) { return; }
+    HealMount = std::clamp(HealMount + (Healing ? Seconds : -Seconds) / .23f, 0.f, 1.f);
+    if (Healing)
+    {
+        HealAge += Seconds * 4.5f;
+        const int Points = std::min({static_cast<int>(HealAge), HealRemaining, MaximumHealth - Health});
+        HealAge -= Points;
+        HealRemaining -= Points;
+        Health += Points;
+        Healing = Health < MaximumHealth && HealRemaining > 0;
     }
 }
 
-void FPersonalCapacity::Toggle(ECapacity Selected)
+void FPersonalCapacity::Toggle(ECapacity Selected, int Health)
 {
     switch (Selected)
     {
         case ECapacity::Heal:
-            Healing = !Healing;
+            Healing = !Healing && Health < MaximumHealth && HealRemaining > 0;
+            HealAge = 0.f;
             break;
         case ECapacity::Boost:
-            if (BoostSeconds <= 0) { BoostSeconds = 5.f; }
+            if (BoostSeconds <= 0.f && BoostRecharge <= 0.f) { BoostSeconds = 5.f; }
             break;
-        case ECapacity::Shield:
-            Shield = Shield ? 0 : 8;
-            ShieldLife = 16.f;
-            break;
-        case ECapacity::Reflector:
-            Reflector = Reflector ? 0 : 6;
-            ReflectorLife = 13.f;
-            break;
-        default:
-            break;
+        case ECapacity::Shield: ShieldModule.Toggle(); break;
+        case ECapacity::Reflector: ReflectorModule.Toggle(); break;
+        default: break;
     }
 }
 
 void FPersonalCapacity::Recover()
 {
-    BoostSeconds = 0;
-    Shield = 0;
-    Reflector = 0;
+    *this = FPersonalCapacity{};
 }
 
-bool FPersonalCapacity::Absorb(int Damage)
+int FPersonalCapacity::Absorb(int Damage, bool FacingReflector)
 {
-    if (Reflector > 0) { Reflector = std::max(0,Reflector-Damage); }
-    else if (Shield > 0) { Shield = std::max(0,Shield-Damage); }
-    else { return false; }
-    Deflection = 1.f;
-    return true;
+    int Remaining = FacingReflector ? ReflectorModule.Absorb(Damage) : Damage;
+    Remaining = ShieldModule.Absorb(Remaining);
+    if (Remaining < Damage) { Deflection = 1.f; }
+    return Remaining;
 }
 }

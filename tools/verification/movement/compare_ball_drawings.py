@@ -11,9 +11,13 @@ from PIL import Image, ImageDraw
 from compare_drawings import ROOT, SIDE, SportDrawing
 
 
-def compare(reference: Path, evidence: Path) -> None:
+def compare(reference: Path, evidence: Path, player: str, scenarios: list[Path]) -> None:
+    expected = [line.split()[0] for source in scenarios for line in source.read_text().splitlines()
+                if line.strip() and not line.lstrip().startswith("#")]
+    if not expected or len(set(expected)) != len(expected):
+        raise ValueError("The fixture manifests must name each scenario exactly once")
     runtimes = [
-        SportDrawing(reference / "builds/game/skirmball/Skirmball_Data/Plugins/x86_64",
+        SportDrawing(reference / "builds/game" / player / "Skirmball_Data/Plugins/x86_64",
                      reference / "unity/Assets/Resources/Skirmball/Challenger.txt"),
         SportDrawing(ROOT / "unreal/ThirdParty/ChallengerDrawing/Win64",
                      ROOT / "unreal/Content/StadiumMedia/Challenger.txt"),
@@ -51,6 +55,8 @@ def compare(reference: Path, evidence: Path) -> None:
                         examples.append((step, frames))
             if report["drawings"] != 760:
                 raise ValueError(f"Incomplete replay for {name}")
+            if name in results:
+                raise ValueError(f"Duplicated scenario in animation trace: {name}")
             results[name] = report
     finally:
         for runtime in runtimes:
@@ -63,9 +69,12 @@ def compare(reference: Path, evidence: Path) -> None:
             x, y = SIDE * i, (SIDE + 30) * row
             sample.paste(sprite, (x, y + 22), sprite.getchannel("A"))
             pen.text((x+5, y+5), ("Unity" if row == 0 else "Unreal") + f" | {(step+1)/120:.3f} s")
-    sample.save(evidence / "ball-shot-poses.png")
+    if examples:
+        sample.save(evidence / "ball-shot-poses.png")
     (evidence / "ball-drawing-results.json").write_text(json.dumps(results, indent=2))
-    if len(results) != 10 or any(v["max_channel_delta"] > .0001 or v["min_silhouette_iou"] < .99 for v in results.values()):
+    if set(expected) != set(results):
+        raise ValueError(f"Scenario mismatch: {sorted(set(expected) ^ set(results))}")
+    if any(v["max_channel_delta"] > .0001 or v["min_silhouette_iou"] < .99 for v in results.values()):
         raise SystemExit("Ball pose regression")
 
 
@@ -73,5 +82,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, default=ROOT / "local/validation")
+    parser.add_argument("--player", default="skirmball-result-team-colours", help="Directory under the reference project’s builds/game")
+    parser.add_argument("--scenarios", type=Path, nargs="+", default=[Path(__file__).with_name("ball-scenarios.txt")],
+                        help="Scenario manifests corresponding to the paired pose traces")
     args = parser.parse_args()
-    compare(args.reference.resolve(), args.evidence.resolve())
+    compare(args.reference.resolve(), args.evidence.resolve(), args.player, args.scenarios)

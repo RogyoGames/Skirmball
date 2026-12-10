@@ -1,0 +1,5 @@
+# Two mirrored keepers dash towards their posts, then ordinary dashes outside the arc and on a forward input.
+opposite-posts 75 0 0 -29 -1 -12 7 29 1 15 -7 0 1 0 -1 10 5 41 10 5 41 0 0
+near-posts 75 0 0 -29 2.2 -12 7 29 -2.2 15 -7 0.1 1 -0.1 -1 10 0 38 10 0 38 0 0
+outside-arcs 75 0 0 -21 -1 -12 7 21 1 15 -7 0 1 0 -1 10 5 41 10 5 41 0 0
+forward-dash 75 0 0 -29 -1 -12 7 29 1 15 -7 1 0 -1 0 10 5 41 10 5 41 0 0

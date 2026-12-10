@@ -1,4 +1,5 @@
 #include "MatchPreparationPanel.h"
+#include "Engine/World.h"
 #include "CapacityNames.h"
 #if !UE_SERVER
 #include "ArenaHud.h"
@@ -7,11 +8,11 @@
 #include "../Match/ArenaGameMode.h"
 #include "../Network/MatchController.h"
 #include "Engine/Texture2D.h"
-#include "Fonts/CompositeFont.h"
+#include "MatchFonts.h"
+#include "Engine/GameInstance.h"
 #include "Fonts/SlateFontInfo.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
-#include "Misc/Paths.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
@@ -21,6 +22,7 @@
 #include "Widgets/Layout/SConstraintCanvas.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SOverlay.h"
+#include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -44,26 +46,14 @@ void SMatchPreparationPanel::NextLocal() { Mode->SelectedLocal = (Mode->Selected
 
 FSlateFontInfo SMatchPreparationPanel::Font(float Size, int Face) const
 {
-    return FSlateFontInfo(Fonts[Face], Size * .75f);
+    return Fonts->Font(static_cast<EMatchFace>(Face), Size);
 }
 
 void SMatchPreparationPanel::Construct(const FArguments& Args)
 {
     Owner = Args._Owner;
     Mode = Owner->GetWorld()->GetAuthGameMode<AArenaGameMode>();
-    const TCHAR* Faces[] = {TEXT("Barlow-SemiBold.ttf"),TEXT("BarlowCondensed-Bold.ttf"),TEXT("BarlowCondensed-ExtraBoldItalic.ttf")};
-    for (int I = 0; I < 3; ++I)
-    {
-        Fonts[I] = MakeShared<FCompositeFont>(NAME_None, FPaths::ProjectContentDir() / TEXT("StadiumMedia/Fonts") / Faces[I],
-            EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
-    }
-    // Barlow does not contain the direction arrows or the controller button outlines.
-    FCompositeSubFont& Symbols = Fonts[0]->SubTypefaces.AddDefaulted_GetRef();
-    Symbols.Typeface.Fonts.Emplace(NAME_None, FPaths::EngineContentDir() / TEXT("Slate/Fonts/DroidSansFallback.ttf"),
-        EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
-    Symbols.CharacterRanges.Add(FInt32Range::Inclusive(0x2190, 0x2193));
-    Symbols.CharacterRanges.Add(FInt32Range::Inclusive(0x25A1, 0x25A1));
-    Symbols.CharacterRanges.Add(FInt32Range::Inclusive(0x25B3, 0x25B3));
+    Fonts = Owner->GetGameInstance()->GetSubsystem<UMatchFonts>();
     const FSlateRoundedBoxBrush Shape(FLinearColor::White, 5.f);
     Buttons.SetNormal(Shape).SetHovered(Shape).SetPressed(Shape).SetDisabled(Shape);
     FSlateRoundedBoxBrush Handle(FLinearColor(FColor(125, 132, 131)), 3.f);
@@ -81,8 +71,11 @@ void SMatchPreparationPanel::Construct(const FArguments& Args)
             SNew(SBox).WidthOverride(320).HeightOverride(115)
             [ SNew(SBorder).BorderImage(&PanelBrush).BorderBackgroundColor(Ink).Padding(0)[SAssignNew(Canvas,SConstraintCanvas)] ]
         ];
-        Label(18,8,290,35,FText::FromString(Title),24);
-        Button(18,58,284,36,Caption(bFinished ? TEXT("Rejouer") : TEXT("Reprendre")),[this] { Mode->ToggleLocalPause(); });
+        Label(18,8,290,35,FCaption::CreateLambda([this,Title] {
+            return Mode->HasMissingLocalPad() ? Caption(TEXT("Manette déconnectée")) : FText::FromString(Title);
+        }),24);
+        Button(18,58,284,36,Caption(bFinished ? TEXT("Rejouer") : TEXT("Reprendre")),[this] { Mode->ToggleLocalPause(); },
+            false,FTest::CreateLambda([this,bFinished] { return bFinished || !Mode->HasMissingLocalPad(); }));
         return;
     }
     ChildSlot
@@ -103,6 +96,10 @@ void SMatchPreparationPanel::Construct(const FArguments& Args)
     Label(40,10,248,56,Caption(TEXT("SKIRMBALL")),40);
     Label(258,22,250,32,Caption(TEXT("Préparation du match")),16);
     Box(22,72,1036,1,Rail);
+    Button(878,20,180,36,FCaption::CreateLambda([this] {
+        const auto* Hud = AArenaHud::SharedViewport(*Owner.Get());
+        return Caption(Hud && Hud->IsSoundMuted() ? TEXT("Son coupé · Ctrl + M") : TEXT("Son activé · Ctrl + M"));
+    }), [this] { if (auto* Hud = AArenaHud::SharedViewport(*Owner.Get())) { Hud->ToggleSound(); } });
     DrawTeam();
     DrawFleet();
     DrawAi();
@@ -129,7 +126,7 @@ void SMatchPreparationPanel::Label(float X,float Y,float W,float H,FCaption Text
         .Font(Font(Size,Size >= 35 ? 2 : Size >= 22 ? 1 : 0)).ColorAndOpacity(bMuted ? Muted : Paper)]);
 }
 
-TSharedRef<SWidget> SMatchPreparationPanel::Button(float X,float Y,float W,float H,FCaption Text,FAction Action,FTest Selected,FTest Enabled)
+TSharedRef<SButton> SMatchPreparationPanel::Button(float X,float Y,float W,float H,FCaption Text,FAction Action,FTest Selected,FTest Enabled)
 {
     const auto Control = SNew(SButton).ButtonStyle(&Buttons).IsEnabled(Enabled).HAlign(HAlign_Center).VAlign(VAlign_Center)
         .ContentPadding(0).OnClicked_Lambda([Action = MoveTemp(Action)] { Action(); return FReply::Handled(); })
@@ -146,6 +143,38 @@ TSharedRef<SWidget> SMatchPreparationPanel::Button(float X,float Y,float W,float
     return Control;
 }
 
+void SMatchPreparationPanel::SetCapacityContent(const TSharedRef<SButton>& ButtonWidget, TAttribute<int32> Item, FTest Selected, bool InSlot)
+{
+    const auto Icon = SNew(SBox).WidthOverride(39).HeightOverride(31)
+        [ SNew(SImage).Image_Lambda([this,Item]() -> const FSlateBrush* {
+            const int Index = Item.Get();
+            if (Index < 0 || Index >= UE_ARRAY_COUNT(CapacityBrushes)) { return nullptr; }
+            auto& Brush = CapacityBrushes[Index];
+            if (!Brush.GetResourceObject())
+            {
+                const auto* Hud = AArenaHud::SharedViewport(*Owner.Get());
+                if (!Hud || !Hud->CapacitySheet()) { return nullptr; }
+                Brush.SetResourceObject(Hud->CapacitySheet());
+                const FVector2f Start((Index % 5) * .2f, (Index / 5) * .5f);
+                Brush.SetUVRegion(FBox2f(Start, Start + FVector2f(.2f,.5f)));
+            }
+            return &Brush;
+        }) ];
+    const auto Name = SNew(STextBlock).Font(Font(13,0))
+        .Text_Lambda([Item] { const int Index = Item.Get(); return Index >= 0 ? Caption(Skirmball::CapacityLabels[Index]) : FText::GetEmpty(); })
+        .ColorAndOpacity_Lambda([Selected] { return FSlateColor(Selected.Get() ? Ink : Paper); });
+    if (InSlot)
+    {
+        ButtonWidget->SetContent(SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Icon]
+            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(3,0)[Name]);
+    }
+    else
+    {
+        ButtonWidget->SetContent(SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Icon]
+            + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Name]);
+    }
+}
+
 void SMatchPreparationPanel::DrawTeam()
 {
     using namespace Skirmball;
@@ -156,14 +185,17 @@ void SMatchPreparationPanel::DrawTeam()
         Button(26+116*I,120,110,32,Caption(I ? TEXT("4 contre 4") : TEXT("2 contre 2")),[this,Size] { Mode->ChooseFormat(Size); },
             FTest::CreateLambda([this,Size] { return Draft().TeamSize == Size; }));
     }
-    Button(260,120,224,32,FCaption::CreateLambda([this] { return Caption(Draft().bTogether ? TEXT("Manettes ensemble") : TEXT("Manettes alternées")); }),
-        [this] { Mode->SwapLocalTeams(); });
+    Button(262,120,222,32,FCaption::CreateLambda([this] {
+        const bool Xbox = FGamepadPrompts::Family(Owner->GetLocalPlayer()) == ESportGamepadFamily::Xbox;
+        return FText::FromString(FString::Printf(TEXT("%s Changer de camp · J%d"), Xbox ? TEXT("Y") : TEXT("△"), Mode->SelectedLocal + 1));
+    }), [this] { Mode->ChangeLocalTeam(); },
+        false, FTest::CreateLambda([this] { return Mode->CanChangeLocalTeam(); }));
     Label(26,172,375,30,Caption(TEXT("Équipement de départ")),24);
     Place(26,215,8,18,SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity_Lambda([this]
     {
         return FSlateColor(FChallengerMarkers::SeatColor(Mode->SelectedLocal,Draft().LocalSeat(Mode->SelectedLocal)<Draft().TeamSize));
     }));
-    Label(44,208,292,32,FCaption::CreateLambda([this] { return FText::FromString(FString::Printf(TEXT("J%d  ·  %s  ·  %d crédits"),
+    Label(44,208,292,32,FCaption::CreateLambda([this] { return FText::FromString(FString::Printf(TEXT("J%d  ·  %s  ·  %d / 15 crédits"),
         Mode->SelectedLocal+1,Draft().LocalSeat(Mode->SelectedLocal) < Draft().TeamSize ? TEXT("Aqua") : TEXT("Corail"),Kit().Credits())); }),16);
     Button(336,208,148,29,Caption(TEXT("Joueur suivant")),[this] { NextLocal(); },false,FTest::CreateLambda([this] { return Mode->LocalCount()>1; }));
     for (int I = 0; I < 3; ++I)
@@ -171,20 +203,23 @@ void SMatchPreparationPanel::DrawTeam()
         const auto SlotButton = Button(26+154*I,250,148,38,FCaption::CreateLambda([this,I] { return I < Kit().Slots() ? Caption(Skirmball::CapacityLabels[int(Kit().Item(I))]) : FText::GetEmpty(); }),
             [this,I] { Kit().Select(I); }, FTest::CreateLambda([this,I] { return Kit().Selection()==I; }),
             FTest::CreateLambda([this,I] { return I < Kit().Slots(); }));
+        SetCapacityContent(SlotButton,TAttribute<int32>::CreateLambda([this,I] { return I < Kit().Slots() ? int(Kit().Item(I)) : -1; }),
+                           FTest::CreateLambda([this,I] { return Kit().Selection() == I; }),true);
         SlotButton->SetVisibility(TAttribute<EVisibility>::CreateLambda(
             [this,I] { return I < Kit().Slots() ? EVisibility::Visible : EVisibility::Collapsed; }));
     }
-    Label(26,296,460,22,Caption(TEXT("Remplacer la capacité sélectionnée")),13,true);
+    Label(26,296,460,22,Caption(TEXT("Remplacer la sélection   ·   5 crédits par capacité")),13,true);
     for (int I = 0; I < 10; ++I)
     {
         const auto Item = static_cast<ECapacity>(I);
         const int Cost = FLoadout::Price(Item);
-        Button(26+(I%5)*92,323+(I/5)*50,87,45,FText::FromString(FString::Printf(TEXT("%s\n%d cr."),Skirmball::CapacityLabels[I],Cost)),
+        const auto Choice = Button(26+(I%5)*92,318+(I/5)*64,87,60,FText::GetEmpty(),
             [this,Item] { Kit().ReplaceStarting(Item); }, FTest::CreateLambda([this,Item] { return Kit().Active()==Item; }),
             FTest::CreateLambda([this,Cost] { return Cost <= Kit().Credits() + FLoadout::Price(Kit().Active()); }));
+        SetCapacityContent(Choice,I,FTest::CreateLambda([this,Item] { return Kit().Active()==Item; }),false);
     }
-    Button(26,429,219,31,Caption(TEXT("Retirer un emplacement")),[this] { Kit().RemoveStartingSlot(); },false,FTest::CreateLambda([this] { return Kit().Slots()>1; }));
-    Button(253,429,231,31,Caption(TEXT("Ajouter un emplacement")),[this] { Kit().AddStartingSlot(); },false,FTest::CreateLambda([this] { return Kit().Slots()<3; }));
+    Button(26,452,219,31,Caption(TEXT("Retirer un emplacement")),[this] { Kit().RemoveStartingSlot(); },false,FTest::CreateLambda([this] { return Kit().Slots()>1; }));
+    Button(253,452,231,31,Caption(TEXT("Ajouter un emplacement")),[this] { Kit().AddStartingSlot(); },false,FTest::CreateLambda([this] { return Kit().Slots()<3; }));
     Label(26,484,480,21,FCaption::CreateLambda([this] { return Caption(
         FGamepadPrompts::Family(Owner->GetLocalPlayer()) == ESportGamepadFamily::Xbox
         ? TEXT("Manette  ·  ↑↓ format   ·   ←→ capacité   ·   LB/RB emplacement")
@@ -210,9 +245,9 @@ void SMatchPreparationPanel::DrawFleet()
     }
     Label(530,159,530,24,FCaption::CreateLambda([this] { return Caption(Draft().Fleet.Mode()==EFleetMode::Custom
         ? TEXT("Effectif visé sur le terrain · renforts par les portes") : TEXT("Arrivées automatiques · modifier une quantité passe en mode Sur mesure")); }),13,true);
-    for (int Role = 0; Role < FFleetComposition::RoleCount; ++Role)
+    for (int Role = 0; Role < FFleetComposition::CombatRoleCount; ++Role)
     {
-        const float Y = Role < 7 ? 185 + 32*Role : 432 + 32*(Role-7);
+        const float Y = 185 + 32*Role;
         Place(530,Y,528,29,SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush"))
             .ColorAndOpacity_Lambda([this,Role] { return FSlateColor(bFleetModifier && Owner->SelectedFleetRow == Role ? Rail : Surface); }));
         const auto* Hud = AArenaHud::SharedViewport(*Owner.Get());
@@ -242,9 +277,7 @@ void SMatchPreparationPanel::DrawFleet()
         Button(1007,Y+2,46,25,Caption(TEXT("+")),[this,Role] { Draft().Fleet.Edit(Role,Draft().Fleet.Target(Role)+1); },
             false,FTest::CreateLambda([this,Role,Limit] { return Draft().Fleet.Target(Role)<Limit; }));
     }
-    Label(530,410,520,20,Caption(TEXT("Services · maximum simultané, selon les besoins")),13,true);
-    Label(530,505,528,21,FCaption::CreateLambda([this] { return Caption(Draft().Fleet.Mode()==EFleetMode::Custom && Draft().Fleet.Target(8)==0
-        ? TEXT("Sans ambulance, un K.O. renvoie directement au camp.") : FGamepadPrompts::Family(Owner->GetLocalPlayer()) == ESportGamepadFamily::Xbox
+    Label(530,505,528,21,FCaption::CreateLambda([this] { return Caption(FGamepadPrompts::Family(Owner->GetLocalPlayer()) == ESportGamepadFamily::Xbox
         ? TEXT("Manette · maintenir LT, ↑↓ type, ←→ quantité") : TEXT("Manette · maintenir L2, ↑↓ type, ←→ quantité")); }),13,true);
 }
 
@@ -287,12 +320,17 @@ FReply SMatchPreparationPanel::OnPreviewKeyDown(const FGeometry&, const FKeyEven
     if (Key == EKeys::Escape) { Mode->ReturnToPreparation(); return FReply::Handled(); }
     if (Mode->LocalPhase() != ELocalMatchPhase::Preparation)
     {
-        if (Key == EKeys::Gamepad_Special_Right || Key == EKeys::Enter) { Mode->ToggleLocalPause(); return FReply::Handled(); }
+        if (Key == EKeys::Gamepad_Special_Right || Key == EKeys::Enter ||
+            (Mode->LocalPhase() == ELocalMatchPhase::Finished && Key == EKeys::Gamepad_FaceButton_Bottom))
+        {
+            Mode->ToggleLocalPause();
+            return FReply::Handled();
+        }
         return FReply::Unhandled();
     }
     if (Key == EKeys::Gamepad_LeftTrigger) { bFleetModifier = true; }
     else if (Key == EKeys::Enter || Key == EKeys::Gamepad_Special_Right) { Mode->StartLocalRound(false); }
-    else if (Key == EKeys::Gamepad_FaceButton_Top) { Mode->SwapLocalTeams(); }
+    else if (Key == EKeys::Gamepad_FaceButton_Top) { Mode->ChangeLocalTeam(); }
     else if (Key == EKeys::Gamepad_FaceButton_Left) { NextLocal(); }
     else if (Key == EKeys::Gamepad_FaceButton_Bottom) { Kit().RemoveStartingSlot(); }
     else if (Key == EKeys::Gamepad_RightThumbstick) { Kit().AddStartingSlot(); }
@@ -309,7 +347,7 @@ FReply SMatchPreparationPanel::OnPreviewKeyDown(const FGeometry&, const FKeyEven
         const int Delta = int(Key==EKeys::Gamepad_DPad_Right)-int(Key==EKeys::Gamepad_DPad_Left);
         if (bFleetModifier || Owner->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > .5f)
         {
-            Owner->SelectedFleetRow = (Owner->SelectedFleetRow + Row + FFleetComposition::RoleCount) % FFleetComposition::RoleCount;
+            Owner->SelectedFleetRow = (Owner->SelectedFleetRow + Row + FFleetComposition::CombatRoleCount) % FFleetComposition::CombatRoleCount;
             if (Delta) { Draft().Fleet.Edit(Owner->SelectedFleetRow,Draft().Fleet.Target(Owner->SelectedFleetRow)+Delta); }
         }
         else if (Row) { Mode->ChooseFormat(Row < 0 ? 4 : 2); }

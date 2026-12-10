@@ -1,5 +1,9 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "StadiumLibrary.h"
+#include "UObject/ObjectPtr.h"
+
+class FReferenceCollector;
 
 class UCanvas;
 class FStadiumLight;
@@ -13,10 +17,10 @@ public:
     ~FStadiumAudience();
     void Load();
     void Collect(FReferenceCollector& Collector);
-    const float* AdvanceCues(const FMatchFrame& Match,float Delta);
+    const float* AdvanceCues(const FMatchFrame& Match, FVector2D Ball, float Delta, float& SampleSeconds);
     void Draw(UCanvas& Canvas, FStadiumLight& Light, FVector2D Center, float Scale);
 private:
-    void* Library = nullptr;
+    FStadiumLibrary Library;
     void* Show = nullptr;
     float* Buffer = nullptr;
     int (*Advance)(void*) = nullptr;

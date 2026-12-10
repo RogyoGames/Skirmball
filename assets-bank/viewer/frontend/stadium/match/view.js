@@ -38,8 +38,8 @@ class CourtView {
     c.lineJoin=c.lineCap='round';
     const focus=m.players[m.focus],b=m.ball;
     if(frame.room){frame.room(c);this.player(focus,m,null);return;}
-    for(const p of m.players){
-      if(p.inLocker)continue;
+    const visible=m.players.filter(p=>!p.inLocker&&(p.team===focus.team||!m.concealedFrom(focus,p)));
+    for(const p of visible){
       if(!p.cover.face)continue;
       const {rail,side}=p.cover.face,at=rail.at(p.cover.anchor);
       const x=at.x+at.ty*side*12,y=at.y-at.tx*side*12;
@@ -47,12 +47,11 @@ class CourtView {
     }
     const owner=m.players[b.owner];
     if(owner&&(!owner.charge||owner.charge.key==='pass')&&(!owner.throwMotion||owner.throwMotion.kind==='pass')){
-      const q=m.target(owner);if(q)this.mark(q,'#a4ffe1',m.time);
+      const q=m.target(owner);if(q&&visible.includes(q))this.mark(q,'#a4ffe1',m.time);
     }
-    if(b.kind==='flight'&&b.move==='pass'&&m.players[b.target])this.mark(m.players[b.target],'#a4ffe1',m.time);
-    const locked=m.players[focus.lock];if(locked)this.mark(locked,'#ffb19b',m.time,true);
-    for(const p of m.players){
-      if(p.inLocker)continue;
+    if(b.kind==='flight'&&b.move==='pass'&&visible.includes(m.players[b.target]))this.mark(m.players[b.target],'#a4ffe1',m.time);
+    const locked=m.players[focus.lock];if(locked&&visible.includes(locked))this.mark(locked,'#ffb19b',m.time,true);
+    for(const p of visible){
       for(const trail of p.dash.trails){if(trail.points.length<2)continue;
         c.save();c.globalAlpha=p.dash.opacity(trail)*.7;
         for(const n of [-7,6])pathLine(c,trail.points.map(q=>[q.x+trail.nx*n,q.y+trail.ny*n]),palette[p.team],n<0?2:1.1);c.restore();}
@@ -72,8 +71,7 @@ class CourtView {
       if(ground)BallArt.draw(c,point);
     }
     for(const disc of m.turrets)if(disc.age>=0)this.turret(disc);
-    for(const p of [...m.players].sort((a,b)=>a.y-b.y)){
-      if(p.inLocker)continue;
+    for(const p of [...visible].sort((a,b)=>a.y-b.y)){
       this.player(p,m,p===flightLayer?point:gathering&&p===owner?owner.socket(m):null);
     }
     for(const bolt of m.bolts){const a=Math.atan2(bolt.vy,bolt.vx);c.save();c.translate(bolt.x,bolt.y);c.rotate(a);
@@ -139,6 +137,13 @@ class CourtView {
   effect(e){
     const c=this.c,t=e.age;if(e.type==='goal'){c.save();c.globalAlpha=limit(1-t/1.3)*.65;c.strokeStyle=palette[e.team];c.lineWidth=2;
       for(let i=0;i<3;i++){c.beginPath();c.arc(e.x,e.y,8+t*175+i*9,0,Math.PI*2);c.stroke();}c.restore();return;}
+    if(e.type==='boundary'){
+      if(t>=.18)return;
+      c.save();c.translate(e.x,e.y);c.rotate(e.angle);c.globalAlpha=1-t/.18;
+      const span=3+t*68;
+      pathLine(c,[[-span,0],[span,0]],palette[e.team],3);
+      pathLine(c,[[-span*.55,0],[span*.55,0]],'#fff4dc',1.25);c.restore();return;
+    }
     if(!['steal','blast','hit','drop','land','wide'].includes(e.type))return;
     c.save();c.globalAlpha=limit(1-t/.46);c.translate(e.x,e.y);
     const impact=e.type==='blast',color=impact?'#ffa361':e.type==='hit'?'#ff968b':'#ffe19b';

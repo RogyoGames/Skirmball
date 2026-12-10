@@ -15,12 +15,27 @@ mkdir -p "$project/Saved/Cooked/LinuxServer"
 rsync -a "$cook/" "$project/Saved/Cooked/LinuxServer/"
 
 cd "$engine"
+archive="$root/builds/server/linux-x64/$config/$id"
+archive_args=()
 container_args=(-nopak -noIoStore)
 if [[ "$config" == Shipping ]]; then
     Engine/Build/BatchFiles/Linux/Build.sh UnrealPak Linux Development -MaxParallelActions=4
     container_args=(-pak -noIoStore)
+    archive_args=(-archive "-archivedirectory=$archive")
 fi
 Engine/Build/BatchFiles/RunUAT.sh BuildCookRun "-project=$project/Skirmball.uproject" \
     -server -noclient -serverplatform=Linux "-serverconfig=$config" -skipbuild -skipcook \
-    -stage "${container_args[@]}" -nop4 -unattended -utf8output -archive \
-    "-archivedirectory=$root/builds/server/linux-x64/$config/$id"
+    -stage "${container_args[@]}" -nop4 -unattended -utf8output "${archive_args[@]}"
+
+if [[ "$config" == Development ]]; then
+    # Keep Unreal staging on the native filesystem. An interrupted development mirror can resume file by file.
+    staged="$project/Saved/StagedBuilds/LinuxServer"
+    test -x "$staged/Skirmball/Binaries/Linux/SkirmballServer"
+    if [[ "${SKIRMBALL_NATIVE_STAGE_ONLY:-0}" == 1 ]]; then
+        echo "Staged development referee: $staged/Skirmball/Binaries/Linux/SkirmballServer"
+        exit 0
+    fi
+    mkdir -p "$archive"
+    rsync -rtp --delay-updates "$staged/" "$archive/"
+    cmp "$staged/Skirmball/Binaries/Linux/SkirmballServer" "$archive/Skirmball/Binaries/Linux/SkirmballServer"
+fi

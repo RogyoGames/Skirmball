@@ -13,12 +13,28 @@ SportMatch CreateMatch(int size) => new SportMatch(court, size);
 var assets = Directory.GetParent(courtPath)!.Parent!.Parent!;
 using var designStream = File.OpenRead(Path.Combine(assets.FullName, "BigCrimeToon", "Resources", "Shutout", "Challenger.json"));
 var design = BigCrimeToon.Runtime.Gameplay.Challenger.ChallengerDesign.Read(designStream);
+#if SEEDED_SPORT_MATCH
+SportMatch CreateMatch(int size) => new SportMatch(court, size, design, seed: 0);
+#else
 SportMatch CreateMatch(int size) => new SportMatch(court, size, design);
+#endif
 #endif
 switch (args.Length, args[1])
 {
     case (2, "--capacities"): CapacityReference.Verify(CreateMatch); return;
     case (2, "--preparation"): PreparationReference.Verify(CreateMatch); return;
+#if SEEDED_SPORT_MATCH
+    case (4, "--ball-drawn"): BallReference.Record(CreateMatch, args[2], args[3], Path.Combine(Path.GetDirectoryName(courtPath)!, "Challenger.txt")); return;
+    case (4, "--exhibition-drawn"): ExhibitionReference.Record(CreateMatch, int.Parse(args[2]), args[3], drawingProgram: Path.Combine(Path.GetDirectoryName(courtPath)!, "Challenger.txt")); return;
+    case (3, "--placement"): PlacementReference.Record(CreateMatch, args[2]); return;
+    case (4, "--placement"): PlacementReference.Record(CreateMatch, args[2], args[3].Split(',').Select(int.Parse).ToArray()); return;
+    case (3, "--rescue"): RescueReference.Record(CreateMatch, args[2]); return;
+    case (3, "--rescue-optics"): RescueReference.Record(CreateMatch, args[2], optics: true); return;
+    case (3, "--lockers"): LockerReference.Record(CreateMatch, args[2]); return;
+    case (4, "--portal-views"): PortalReference.Record(args[2], args[3]); return;
+    case (3, "--fleet-service"): FleetServiceReference.Record(CreateMatch, args[2]); return;
+#endif
+    case (5, "--exhibition-shots"): ExhibitionReference.Record(CreateMatch, int.Parse(args[3]), args[4], int.Parse(args[2])); return;
     case (4, "--exhibition"): ExhibitionReference.Record(CreateMatch, int.Parse(args[2]), args[3]); return;
     case (4, "--actions"): ActionReference.Record(CreateMatch, args[2], args[3]); return;
     case (4, "--ball"): BallReference.Record(CreateMatch, args[2], args[3]); return;

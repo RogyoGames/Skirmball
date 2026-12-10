@@ -88,7 +88,7 @@ int WriteActionTrace(const char *Cases, const char *Output)
                 const auto &P = Match.Player(I);
                 Trace << ' ' << P.Position.X << ' ' << P.Position.Y << ' ' << P.Health << ' ' << P.Sight.X << ' '
                       << P.Sight.Y << ' ' << P.DashTravel << ' ' << (P.DashSeconds > 0) << ' ' << P.bGuard << ' '
-                      << P.Personal.Shield << ' ' << P.Personal.Reflector;
+                      << P.Personal.Shield() << ' ' << P.Personal.Reflector();
             }
             std::vector<std::array<float, 5>> Shots;
             for (int I = 0; I < Match.NumShots(); ++I)

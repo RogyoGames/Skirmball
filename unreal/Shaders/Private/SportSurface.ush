@@ -1,0 +1,75 @@
+// Full-court colour for the sport venue. The authored desk mixes the resin and wall
+// tubes in display space, then returns linear light to the scene compositor.
+struct FSportSurface
+{
+    float3 DisplayColor(float3 linearColor)
+    {
+        return max(0, 1.055 * pow(max(0, linearColor), 1.0 / 2.4) - .055);
+    }
+
+    float3 Wall(float3 base, float4 circuit, float3 fixture, float2 world, Texture2D stage)
+    {
+        FStadiumLook look;
+        float core = circuit.r, halo = fixture.r, pin = fixture.g;
+        float station = core > .02 ? circuit.g / core : fixture.b / max(.001, halo);
+        float4 cue = look.Cue(stage, 129);
+        float goalLine = look.Cue(stage, 130).x;
+        float progress = saturate(.5 - .5 * world.x * cue.w / max(1, goalLine));
+        float crest = 1 - smoothstep(.015, .18, abs(progress - cue.z));
+        float4 clock = look.Cue(stage, 18);
+        float parade = .5 + .5 * cos(6.283185 * (3 * station - .58 * clock.x));
+        float power = lerp(look.Neon(stage, 0, station), .30 + .70 * crest, cue.x);
+        power = lerp(power, .38 + .62 * parade, cue.y);
+
+        float3 color = DisplayColor(base) * (1 - core * .44 * (1 - power));
+        float4 rail = look.Cue(stage, 2);
+        color = lerp(color, rail.rgb, saturate((core + halo * clock.y * .32) * rail.a * power));
+        color = lerp(color, float3(1,.96,.85), core * pow(saturate(power), 3) * .75);
+        int lamp = clamp((int)round(15 * fixture.b / max(.001, pin)), 0, 14);
+        float pulse = look.Cue(stage, 125 + lamp / 4)[lamp % 4];
+        float pinGain = lerp(.32 + .54 * pulse, .34 + .66 * crest, cue.x);
+        pinGain = lerp(pinGain, .48 + .52 * pulse, cue.y);
+        float4 lens = look.Cue(stage, 3);
+        color = lerp(color, lens.rgb, pin * pinGain * lens.a);
+        color = lerp(color, float3(1,.88,.72), pin * pow(pinGain, 4) * .55);
+        return look.Linear(color);
+    }
+
+    float4 Paint(float2 world, float4 tile, float4 circuit, float3 fixture, float4 field, Texture2D stage)
+    {
+        FStadiumLook look;
+        float court = saturate((circuit.a - 128.0 / 255.0) * (255.0 / 127.0));
+        float4 ambient = lerp(look.Cue(stage,1), look.Cue(stage,0), court);
+        float3 base = DisplayColor(tile.rgb) * ambient.rgb * sqrt(saturate(ambient.a));
+        float3 spill = saturate(look.Incident(stage, world, field.b, min(13,(int)round(field.r * 255))).rgb);
+        float3 lit = look.Linear(base + (1 - base) * spill);
+        if (fixture.r + fixture.g + circuit.r > .001) { lit = Wall(lit, circuit, fixture, world, stage); }
+        if (circuit.b > 0)
+        {
+            float gain = .1 + .60 * look.Cue(stage,18).y;
+            float4 marking = look.Cue(stage,7);
+            lit += look.Linear(marking.rgb) * gain * circuit.b * marking.a * look.Neon(stage,1,atan2(world.y,world.x)/6.283185);
+            if (abs(world.x) > look.Cue(stage,130).y)
+            {
+                float3 team = world.x < 0 ? float3(.25,.89,.92) : float3(1,.39,.30);
+                lit = lerp(lit, team * (.80 + .16 * gain), circuit.b);
+            }
+        }
+        return float4(lit, tile.a);
+    }
+
+    float4 Sample(float2 uv, float4 rect, Texture2D art, SamplerState artSampler, Texture2D stage,
+        Texture2D field, SamplerState fieldSampler, Texture2D boundary, SamplerState boundarySampler,
+        Texture2D circuits, SamplerState circuitsSampler, Texture2D fixtures, SamplerState fixturesSampler)
+    {
+        FStadiumLook look;
+        float2 world = rect.xy + uv * rect.zw;
+        float2 fieldUV = (world + float2(50.6666667,32.6666667)) / float2(101.3333333,65.3333333);
+        // Keep painted type legible at the opening camera distance while the zoom crosses mip levels.
+        float4 lit = Paint(world, Texture2DSampleBias(art, artSampler, uv, -1.5),
+            Texture2DSample(circuits, circuitsSampler, uv), Texture2DSample(fixtures, fixturesSampler, uv).rgb,
+            Texture2DSampleLevel(field, fieldSampler, fieldUV, 0), stage);
+        lit.rgb += look.BoundaryLight(uv, world, stage, boundary, boundarySampler);
+        return lit;
+    }
+};

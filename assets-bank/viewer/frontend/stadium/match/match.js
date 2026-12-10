@@ -27,6 +27,20 @@ class BallMatch {
     this.events.push({time:this.time,type,label,id:p?.id});if(this.events.length>80)this.events.shift();
     if(point)this.effects.push({type,x:point.x,y:point.y,age:0,team:p?.team??0});
   }
+  protectedAt(p){return Boolean(this.scene.protectedAt?.(p));}
+  concealedFrom(observer,target){
+    const cover=target.cover;
+    return Boolean(cover?.face&&cover.exposure===0&&cover.face.wall.blocks(observer,target));
+  }
+  canTarget(observer,target){
+    return !target.inLocker&&target.down<=0&&!this.protectedAt(target)&&!this.concealedFrom(observer,target);
+  }
+  interceptCamp(from,to){
+    const hit=this.scene.campHit?.(from,to);
+    if(!hit)return false;
+    this.effects.push({...hit,type:'boundary',age:0});
+    return true;
+  }
   targets(p){
     return this.players.filter(q=>!q.inLocker&&q!==p&&q.team===p.team&&q.down<=0&&between(q,p)<=Court.pass);
   }
@@ -131,35 +145,42 @@ class BallMatch {
     p.charge=null;
   }
   fire(p){
+    if(p.inLocker||this.protectedAt(p))return false;
     const r=p.pose(this).solvedRig,a=r.weaponAngle+p.motor.yaw,item=p.carry.item;
     const dx=Math.sin(a),dy=-Math.cos(a);
     if(item==='turret'){
       // The disc leaves the throwing glove at the release key on its own board.
       this.turrets=this.turrets.filter(d=>d.owner!==p.id||d.age>=.48);
       this.turrets.push({owner:p.id,team:p.team,x:p.x,y:p.y,age:-.155,yaw:a,cooldown:0});
-      this.tell('deploy','Tourelle lancée',p,null);return;
+      this.tell('deploy','Tourelle lancée',p,null);return true;
     }
     const tip=p.world(r.muzzle),impulse=item==='grenade',speed=impulse?375:item==='sniper'?735:item==='pistol'?425:565;
-    if(this.walls.some(w=>w.blocks(p,tip)))return;
+    if(this.walls.some(w=>w.blocks(p,tip))||this.interceptCamp(p,tip))return true;
     this.bolts.push({x:tip.x,y:tip.y,vx:dx*speed,vy:dy*speed,team:p.team,age:0,item,impulse});
     if(!this.events.some(e=>e.type==='fire'&&this.time-e.time<.6))
       this.tell('fire',CapacityPoses.profiles[item].short+' · tir',p,null);
+    return true;
   }
   updateTurrets(dt){
     for(const disc of this.turrets){
       const age=disc.age;disc.age+=dt;
-      if(disc.age<0)continue;
+      if(disc.retired||disc.age<0)continue;
       if(age<0){
         const owner=this.players[disc.owner],r=owner.pose(this).solvedRig;
-        const tip=owner.world(r.grip);disc.start=tip;disc.yaw=owner.motor.yaw+r.weaponAngle;disc.launchYaw=disc.yaw;
+        const tip=owner.world(r.grip);if(this.protectedAt(owner)||this.interceptCamp(owner,tip)){disc.retired=true;continue;}
+        disc.start=tip;disc.yaw=owner.motor.yaw+r.weaponAngle;disc.launchYaw=disc.yaw;
         disc.end={x:limit(tip.x+Math.sin(disc.yaw)*81,bounds.left,bounds.right),y:limit(tip.y-Math.cos(disc.yaw)*81,bounds.top,bounds.bottom)};
       }
       const t=limit(disc.age/.48);
-      disc.x=Handling.mix(disc.start.x,disc.end.x,t);disc.y=Handling.mix(disc.start.y,disc.end.y,t);
+      const next={x:Handling.mix(disc.start.x,disc.end.x,t),y:Handling.mix(disc.start.y,disc.end.y,t)};
+      if(t<1||age<.48){
+        if(this.interceptCamp(age<0?disc.start:disc,next)){disc.retired=true;continue;}
+      }
+      Object.assign(disc,next);
       if(t<1){disc.yaw=disc.launchYaw+t*3.26;continue;}
       if(age<.48)for(const other of this.turrets)if(other!==disc&&other.owner===disc.owner&&other.age>disc.age)other.retired=true;
       disc.cooldown-=dt;
-      const enemy=this.players.filter(q=>!q.inLocker&&q.team!==disc.team&&q.down<=0&&between(q,disc)<165)
+      const enemy=this.players.filter(q=>q.team!==disc.team&&this.canTarget(disc,q)&&between(q,disc)<165)
         .sort((a,b)=>between(a,disc)-between(b,disc))[0];
       if(!enemy||disc.retired)continue;
       disc.yaw=heading(enemy.x-disc.x,enemy.y-disc.y);
@@ -172,7 +193,7 @@ class BallMatch {
   }
   blast(b){
     this.effects.push({type:'blast',x:b.x,y:b.y,age:0,team:b.team});
-    for(const a of this.players){const d=between(a,b);if(a.inLocker||a.team===b.team||a.down>0||d>81)continue;
+    for(const a of this.players){const d=between(a,b);if(a.inLocker||this.protectedAt(a)||this.scene.campHit?.(b,a)||a.team===b.team||a.down>0||d>81)continue;
       const ux=d>2?(a.x-b.x)/d:Math.sign(b.vx),uy=d>2?(a.y-b.y)/d:0;
       a.kick={x:ux*(485-d*2),y:uy*(485-d*2)};}
   }
@@ -180,9 +201,10 @@ class BallMatch {
     this.bolts=this.bolts.filter(b=>{
       b.yaw=(b.yaw??-.85)+Math.min(3,Math.hypot(b.vx,b.vy)*.022)*dt;
       const end={x:b.x+b.vx*dt,y:b.y+b.vy*dt};
+      if(this.protectedAt(b)||this.interceptCamp(b,end))return false;
       if(this.walls.some(w=>w.blocks(b,end))){if(b.impulse)this.blast(b);return false;}
       b.x=end.x;b.y=end.y;b.age+=dt;
-      const hit=this.players.find(p=>!p.inLocker&&p.team!==b.team&&p.down<=0&&between(p,b)<(b.impulse?23:16));
+      const hit=this.players.find(p=>!p.inLocker&&!this.protectedAt(p)&&p.team!==b.team&&p.down<=0&&between(p,b)<(b.impulse?23:16));
       if(b.impulse&&(hit||b.age>.54)){this.blast(b);return false;}
       if(hit){
         this.effects.push({type:'hit',x:b.x,y:b.y,age:0,team:b.team});hit.health-=b.item==='sniper'?2:1;
@@ -203,6 +225,11 @@ class BallMatch {
     this.ball={kind:'loose',owner:null,x,y,z,vx,vy,vz,yaw:last.yaw??-.85,lift:0,
       move:['through','clear'].includes(last.move)?last.move:undefined,profile:last.profile};
   }
+  restartAtCentre(team){
+    const [x,y]=this.scene.loose;
+    this.loose(x,y,0,0,0);
+    this.ball.pickupTeam=team;
+  }
   goal(team,b){
     this.trail.length=0;
     this.score[team]++;this.scene.goal(team,b);this.ball={kind:'goal',owner:null,x:b.x,y:b.y,z:0,yaw:b.yaw,lift:b.lift};
@@ -222,6 +249,7 @@ class BallMatch {
     let first=null;
     for(const p of this.players){
       if(p.inLocker||p.down>0||p.id===ball.thrower&&ball.age<.19)continue;
+      if(ball.pickupTeam!=null&&p.team!==ball.pickupTeam)continue;
       const ox=from.x-p.x,oy=from.y-p.y,c=ox*ox+oy*oy-radius*radius;
       let t=low;
       if(length2){

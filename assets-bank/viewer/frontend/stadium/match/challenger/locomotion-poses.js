@@ -16,14 +16,24 @@ const TrialLocomotion = (() => {
       const b = (next[j] - v) / (next[0] - row[0]);
       return a * b > 0 ? 2 * a * b / (a + b) : 0;
     }));
+    const segments = rows.slice(0, -1).map((start, i) => {
+      const end = rows[i + 1];
+      return {
+        start, endTime: end[0], width: end[0] - start[0],
+        delta: end.map((value, j) => value - start[j]),
+        slopeIn: slopes[i], slopeOut: slopes[i + 1]
+      };
+    });
     return function sample(phase, result) {
       let i = 0;
-      while (i < rows.length - 2 && phase > rows[i + 1][0]) i++;
-      const a = rows[i], b = rows[i + 1], width = b[0] - a[0];
-      const t = clamp((phase - a[0]) / width), v = 1 - t;
-      for (let j = 1; j < a.length; j++) {
-        result[j - 1] = mix(a[j], b[j], t * t * (3 - 2 * t))
-          + width * t * v * (v * slopes[i][j] - t * slopes[i + 1][j]);
+      while (i < segments.length - 1 && phase > segments[i].endTime) i++;
+      const segment = segments[i];
+      const t = clamp((phase - segment.start[0]) / segment.width), v = 1 - t;
+      const ease = t * t * (3 - 2 * t), tangentScale = segment.width * t * v;
+      const {start, delta, slopeIn, slopeOut} = segment;
+      for (let j = 1; j < start.length; j++) {
+        result[j - 1] = start[j] + delta[j] * ease
+          + tangentScale * (v * slopeIn[j] - t * slopeOut[j]);
       }
       return result;
     };
@@ -84,8 +94,10 @@ const TrialLocomotion = (() => {
     [.86,-.04,-.11,.25,.07,.02,.04],[1,0,0,0,0,0,0]
   ]);
   const legFields = ['arm','elbow','drive','load','fold','reach'];
+  const legNames = ['Left','Right'].map(side => legFields.map(field => field + side));
+  const restingCut = cut(1, []);
   const bodyFields = ['roll','belt','balanceArm','outsideKnee','shoulder','drop','shift','cutLean','openLeft','openRight','plantLeft','plantRight','twist'];
-  const fields = [...bodyFields, ...['Left','Right'].flatMap(side => legFields.map(f => f + side))];
+  const fields = [...bodyFields, ...legNames[0], ...legNames[1]];
   const neutral = () => Object.fromEntries(fields.map(key => [key,0]));
   const degrees = Math.PI / 180;
 
@@ -146,9 +158,9 @@ const TrialLocomotion = (() => {
       const loaded=supportingFoot && !supportingFoot.air ? clamp(supportingFoot.contact/.042) : 0;
       const planted=event ? (event.support*2-1)*loaded : 0;
       bend(Math.abs(body.bank),this.bendKey);
-      cut(event ? event.age/event.duration : 1,this.cutKey);
+      const cutPose = event ? cut(event.age/event.duration, this.cutKey) : restingCut;
       const [lean,belt,arm,knee,shoulder] = this.bendKey;
-      const [drop,shift,redirect,open,load,twist] = this.cutKey;
+      const [drop,shift,redirect,open,load,twist] = cutPose;
       const sign = Math.sign(body.bank), banking = mix(.48,1,gait);
       t.roll = sign*lean*banking;
       t.belt = sign*belt*banking;
@@ -156,7 +168,8 @@ const TrialLocomotion = (() => {
       t.shoulder = sign*shoulder*banking;
       t.drop=drop*amplitude; t.shift=shift*planted*amplitude;
       t.cutLean=turn*redirect*amplitude; t.twist=turn*twist*amplitude;
-      for (const [i, foot] of body.feet.feet.entries()) {
+      for (let i = 0; i < body.feet.feet.length; i++) {
+        const foot = body.feet.feet[i], names = legNames[i];
         const side = i ? 'Right' : 'Left', outside = (i*2-1) === -turn;
         const air = foot.air;
         // A shortened catch keeps its incoming drawing phase. The foot
@@ -178,9 +191,9 @@ const TrialLocomotion = (() => {
         }
         walk(this.legTime[i],this.walkKey); run(this.legTime[i],this.runKey);
         forwardRun(this.legTime[i],this.forwardKey);
-        for (let j=0;j<legFields.length;j++) {
+        for (let j=0;j<names.length;j++) {
           const running=mix(this.runKey[j],this.forwardKey[j],body.forwardRun);
-          t[legFields[j]+side]=moving*mix(this.walkKey[j],running,gait);
+          t[names[j]]=moving*mix(this.walkKey[j],running,gait);
         }
         t['open'+side]=open*(outside?1:.30)*amplitude;
         t['plant'+side]=load*(event && i===event.support ? loaded : 0)*amplitude;

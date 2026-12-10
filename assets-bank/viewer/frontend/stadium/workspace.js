@@ -13,13 +13,12 @@ async function resource(path) {
 
 const fixtureInfo={
   goals:'Le filet retient le ballon. Les deux volets au fond de la cage l’évacuent après le but.',
-  camps:'Les cages occupent les fonds. Deux bornes de soin encadrent chaque cage.',
+  camps:'La ligne arrête les tirs. Dans le camp, les armes sont au repos. Deux bornes de soin encadrent la cage.',
   recovery:'Approche une des quatre faces d’une des deux bornes de ton camp pour récupérer de la vie.',
   stations:'Chaque joueur dispose de deux offres personnelles dans son vestiaire.',
   robots:'Deux portes desservent le milieu et deux autres les angles opposés.',
   annexes:'Ton vestiaire est toujours accessible. Le seuil reconnaît ton équipe. Les chevrons signalent les nouvelles offres.',
-  covers:'Deux barricades en diagonale, en haut à gauche et en bas à droite. Un petit renfort protège chaque vestiaire.',
-  hatches:'Les quatre trappes polyvalentes se commandent séparément.' 
+  covers:'Adosse-toi au renfort pour couper la visée des adversaires de l’autre côté. Ils peuvent te contourner.'
 };
 const closedSeconds=26,openSeconds=4;
 
@@ -43,7 +42,7 @@ export class StadiumWorkspace {
     this.loading.then(()=>{if(this.active&&this.desk){this.show.resize();this.startFrames();this.scheduleGates();}});
   }
   suspend(){this.active=false;this.session?.resume();this.startFrames();this.scheduleGates();}
-  dispose(){this.suspend();this.session?.dispose();this.art?.goalReplay.dispose();this.observer?.disconnect();document.removeEventListener('visibilitychange',this.onVisibility);}
+  dispose(){this.suspend();this.session?.dispose();this.art?.clearDelivery();this.art?.goalReplay.dispose();this.observer?.disconnect();document.removeEventListener('visibilitychange',this.onVisibility);}
   async mount(){
     const [page,panel,sprites,score,{LightingDesk},{StadiumShow}]=await Promise.all([
       resource('./stadium.html'),resource('./lighting.html'),resource('../level/arena.svg'),resource('./shutout-lighting-score.json'),
@@ -56,7 +55,7 @@ export class StadiumWorkspace {
     let saved;
     try{saved=JSON.parse(localStorage.getItem(this.storageKey));}catch{/* A fresh draft still works when storage is unavailable. */}
     this.plan=ballPlan(saved);
-    if(saved?.version===1)this.el('saved').textContent='Tracé enregistré sur cet appareil';
+    if(saved?.version===1||saved?.version===2)this.el('saved').textContent='Tracé enregistré sur cet appareil';
     this.svg=this.el('map');this.art=new StadiumDrawing(this.svg,new DOMParser().parseFromString(sprites,'image/svg+xml'));
     this.addSliders('outlineControls',Object.keys(courtControls));
     this.rebuild();
@@ -88,7 +87,7 @@ export class StadiumWorkspace {
       const [name,low,high,,unit]=courtControls[key],label=document.createElement('label');
       label.className='slider';label.htmlFor='plan-'+key;label.textContent=name;
       const input=document.createElement('input'),output=document.createElement('output');
-      input.id=label.htmlFor;input.type='range';input.min=low;input.max=high;input.step=1;
+      input.id=label.htmlFor;input.type='range';input.min=low;input.max=high;input.step=key==='goal'?.5:1;
       output.htmlFor=input.id;label.append(output,input);this.el(group).append(label);
       this.sliders.set(key,{input,output,unit});this.updateSlider(key);
       input.oninput=()=>{this.setValue(key,input.valueAsNumber);this.persist();};
@@ -99,14 +98,14 @@ export class StadiumWorkspace {
     input.value=this.plan[key];output.value=this.plan[key]+(unit?' '+unit:'');
   }
   setValue(key,value){
-    const [,low,high]=courtControls[key],next=clamp(Math.round(value),low,high);
+    const [,low,high]=courtControls[key],next=clamp(key==='goal'?Math.round(value*2)/2:Math.round(value),low,high);
     if(this.plan[key]===next)return;
     this.plan[key]=next;this.updateSlider(key);
     if(key==='coverArm')this.updateEquipment();else this.rebuild();
   }
   persist(){
     try{
-      localStorage.setItem(this.storageKey,JSON.stringify({...this.plan,version:1}));
+      localStorage.setItem(this.storageKey,JSON.stringify({...this.plan,version:2}));
       this.el('saved').textContent='Tracé enregistré sur cet appareil';
     }catch{this.el('saved').textContent='Enregistrement local indisponible';}
   }
@@ -116,7 +115,7 @@ export class StadiumWorkspace {
     this.plan=ballPlan();
     this.el('scoreA').textContent=this.el('scoreB').textContent='0';
     this.el('owner').textContent='';this.show.goalCue=null;this.show.kickoffTime=null;this.show.selected=this.show.lastAction=1;this.el('rigAnchor').value=1;
-    this.art.resetHatches();this.updateFieldButtons();
+    this.art.resetDelivery();
     this.art.editing=false;this.el('editTrace').setAttribute('aria-pressed','false');this.el('dragHint').hidden=true;
     this.art.testPlayers.clear();this.art.openRobotGates.clear();this.updateRobotButtons();this.selectTestTeam('a');
     this.setAnnexAvailability(false);this.focus(null);
@@ -188,10 +187,6 @@ export class StadiumWorkspace {
       this.updateEquipment();this.persist();
     };
     for(const b of this.root.querySelectorAll('[data-kind]'))b.onclick=()=>this.focus(this.kind===b.dataset.kind?null:b.dataset.kind);
-    for(const b of this.root.querySelectorAll('[data-field-hatch]'))b.onclick=()=>{
-      const side=b.dataset.fieldHatch;
-      this.art.setFieldHatch(side,!this.art.openHatches.has(side));this.updateFieldButtons();
-    };
     this.focus(null);
     for(const button of this.root.querySelectorAll('[data-robot-gate]'))button.onclick=()=>this.toggleRobotGate(Number(button.dataset.robotGate));
     for(const button of this.root.querySelectorAll('[data-test-team]'))button.onclick=()=>this.selectTestTeam(button.dataset.testTeam);
@@ -204,16 +199,17 @@ export class StadiumWorkspace {
     this.setAnnexAvailability(false);
     this.el('rigAnchor').onchange=e=>{this.show.selected=Number(e.target.value);};
     this.el('kickoff').onclick=()=>{
+      this.art.goalReplay.stop();this.art.clearDelivery();this.art.animateBallDelivery();
       this.show.kickoff();this.el('rigAnchor').value=1;this.el('owner').textContent='Engagement au centre.';
     };
     for(const team of ['a','b'])this.el('team'+team.toUpperCase()).onclick=()=>{
       const receiving=team==='a'?'b':'a';
       this.show.goalCue=null;
-      this.art.deliveryStart=null;
+      this.art.clearDelivery();
       this.art.goalReplay.play(receiving,()=>{
         const score=this.el('score'+team.toUpperCase());score.textContent=Number(score.textContent)+1;
         this.show.goal(team);this.el('rigAnchor').value=this.show.selected;
-        this.el('owner').textContent='But de '+team.toUpperCase()+' dans la cage '+receiving.toUpperCase()+'.';
+        this.el('owner').textContent='But de '+team.toUpperCase()+' · Engagement pour '+receiving.toUpperCase()+'.';
       });
       this.art.animateBallDelivery();
     };
@@ -226,15 +222,8 @@ export class StadiumWorkspace {
     this.kind=kind;this.art.focus(kind);
     for(const b of this.root.querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
     this.el('fixtureInfo').hidden=!kind;this.el('fixtureInfo').textContent=fixtureInfo[kind]||'';
-    this.el('hatchControls').hidden=kind!=='hatches';
     this.el('robotControls').hidden=kind!=='robots';
     this.el('annexControls').hidden=kind!=='annexes';
-  }
-  updateFieldButtons(){
-    for(const b of this.root.querySelectorAll('[data-field-hatch]')){
-      const side=b.dataset.fieldHatch,open=this.art.openHatches.has(side);
-      b.setAttribute('aria-pressed',String(open));b.textContent=(open?'Fermer':'Ouvrir')+' · '+({n:'aile haute',s:'aile basse',a:'demi-terrain A',b:'demi-terrain B'}[side]);
-    }
   }
   toggleRobotGate(number){
     const gates=this.art.openRobotGates;

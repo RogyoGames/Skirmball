@@ -3,11 +3,44 @@
 
 namespace Skirmball
 {
+void FSportMatch::ResolveChallengerSockets(int Seat)
+{
+    if (ActivePoses) { ActivePoses->ResolveSockets(*this, Seat); }
+}
+
+void FSportMatch::CompleteChallengerPose(int Seat, const FChallengerSockets& Sockets)
+{
+    if (Seat >= 0 && Seat < PlayerCount && Sockets.Seconds <= SimulationSeconds && Sockets.Seconds >= Players[Seat].Sockets.Seconds)
+    {
+        Players[Seat].Sockets = Sockets;
+    }
+}
+
+FPoint FChallenger::BallCarryPosition(float Seconds) const
+{
+    if (std::abs(Seconds - Sockets.Seconds) <= .075f && Sockets.Carry.LengthSquared() > .001f)
+    {
+        return Position + Sockets.Carry;
+    }
+    return Position + (Facing * .31f - FPoint{Facing.Y, -Facing.X} * .28f);
+}
+
+bool FChallenger::HasOutlet(float Seconds) const
+{
+    return Sockets.Matches(static_cast<int>(Kit.Active()), Seconds);
+}
+
+FPoint FChallenger::DeploymentHand(float Seconds) const
+{
+    if (HasOutlet(Seconds)) { return Position + Sockets.Outlet; }
+    return Position + Sight * .44f + FPoint{Sight.Y, -Sight.X} * .32f;
+}
+
 FChallengerPose FChallengerPose::Read(const FChallenger &Body)
 {
     return {Body.Position,   Body.Facing,     Body.Sight,
             Body.LastMove,   Body.DashTravel, Body.DashSeconds > 0.f,
-            Body.Focus > 33, Body.bGuard,     Body.Cover >= 0 && !Body.bPeeking};
+            Body.Focus > 33, Body.bGuard,     Body.Cover >= 0 && !Body.bPeeking, Body.DashDirection};
 }
 
 FChallengerPose FChallengerPose::Sample(const FChallengerPose &Start, const FChallengerPose &End, float Fraction)
@@ -39,10 +72,11 @@ void FSportMatch::WriteChallengerDrawing(int Seat, const FChallengerPose& Pose, 
     Channels[0] = Time;
     const bool Carrying = MatchBall.Carrier == Seat;
     const FChallengerActionPose Action {
-        static_cast<int>(Body.Kit.Active()), Body.Team, Body.Gesture, Carrying, Body.bGather, Body.Personal.Healing,
-        Body.Personal.BoostSeconds > 0, Body.IsDown(), Body.GestureAge, Body.GesturePower, Body.WeaponAge,
-        float(std::max(Body.Personal.Shield, Body.Personal.Reflector)),
-        Carrying && MatchBall.Charge == Shot ? std::clamp(MatchBall.ChargeSeconds / .65f, 0.f, 1.f) : -1.f,
+        static_cast<int>(Body.Kit.Active()), Body.Team, Body.Gesture, Carrying, Body.bGather, Body.Personal.BoostSeconds > 0,
+        Body.Personal.HealMount, (Body.bTransported ? -1.f : 1.f) * (1.f + float(Body.Personal.HealRemaining) / FPersonalCapacity::HealCapacity),
+        Body.IsDown() ? Body.DownAge + .001f : 0.f, Body.GestureAge, Body.GesturePower, Body.WeaponAge,
+        Body.Personal.FieldReserve(Body.Kit.Active()),
+        Carrying && MatchBall.Charge == Shot ? std::clamp(MatchBall.ChargeSeconds / FBall::FullChargeSeconds, 0.f, 1.f) : -1.f,
         Body.ThrowDirection, Body.Contact, Body.ContactYaw};
     Action.Write(Channels);
 }
@@ -66,10 +100,11 @@ void FChallengerActionPose::Write(float (&Channels)[32]) const
         Channels[17] = (-.76f + .63f * Ease) * (.52f + .48f * ShotCharge);
         Channels[22] = ShotCharge;
     }
-    Channels[23] = Healing;
+    Channels[13] = Dose;
+    Channels[23] = HealMount;
     Channels[24] = Boosted;
     Channels[25] = Defence;
-    Channels[26] = Down;
+    Channels[26] = KnockoutAge;
     Channels[27] = WeaponAge;
     Channels[29] = Contact.X;
     Channels[30] = Contact.Y;

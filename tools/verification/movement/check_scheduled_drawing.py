@@ -45,10 +45,10 @@ def state(i: int) -> list[float]:
     return v
 
 
-def compare(directory: Path) -> None:
+def compare(directory: Path, side: int = 424) -> None:
     api = bind(directory)
     source = (ROOT / "unreal/Content/StadiumMedia/Challenger.txt").read_bytes()
-    local, remote = (api.IlsCreate(source, SIDE, 52) for _ in range(2))
+    local, remote = (api.IlsCreate(source, side, 52) for _ in range(2))
     if not local or not remote:
         raise RuntimeError("The authored Challenger could not load")
     def take(deadline: float):
@@ -82,8 +82,8 @@ def compare(directory: Path) -> None:
                     ptr, sockets, _, holding = take(pose[0])
                     assert ptr and expected and sockets == list(expected_sockets)
                     assert sockets[7] == pose[0] and holding == int(pose[15])
-                    pixels = c.string_at(ptr, SIDE*SIDE*4)
-                    assert pixels == c.string_at(expected, SIDE*SIDE*4), f"Raster differs at {pose[0]}"
+                    pixels = c.string_at(ptr, side*side*4)
+                    assert pixels == c.string_at(expected, side*side*4), f"Raster differs at {pose[0]}"
                     distinct.add(hash(pixels))
             # Leave a completed future pose queued. It must not survive the next restart.
             future = Channels(*state(162))
@@ -94,6 +94,29 @@ def compare(directory: Path) -> None:
         assert api.IlsTake(remote, sockets) and sockets[7] == immediate[0]
         assert len(distinct) >= 75, "The fixture must exercise visibly changing art"
         print(f"320 scheduled poses match immediate RGBA and sockets. {len(distinct)} distinct images.")
+
+        # Fill the published-image ring, then queue one further pose without advancing playback.
+        # Consuming one image must let that pending pose finish without another submission.
+        full = [Channels(*state(i)) for i in range(24)]
+        before = full[0][0] - .1
+        batch = (c.c_float * (32 * len(full)))(*(v for pose in full for v in pose))
+        api.SkirmballSchedulePoses(remote, batch, len(full), before, 1)
+        timeout = time.monotonic() + 4
+        while take(before)[2] < full[-1][0]:
+            if time.monotonic() > timeout:
+                raise TimeoutError("The published-image ring did not fill")
+            time.sleep(.001)
+        following = Channels(*state(len(full)))
+        api.SkirmballSchedulePoses(remote, following, 1, before, 0)
+        first_pixels, first_sockets, _, _ = take(full[0][0])
+        assert first_pixels and first_sockets[7] == full[0][0]
+        timeout = time.monotonic() + 4
+        while take(full[0][0])[2] < following[0]:
+            if time.monotonic() > timeout:
+                raise TimeoutError("Freeing one published image did not resume the raster worker")
+            time.sleep(.001)
+        last_pixels, last_sockets, _, _ = take(following[0])
+        assert last_pixels and last_sockets[7] == following[0]
     finally:
         api.IlsDestroy(local)
         api.IlsDestroy(remote)
@@ -103,4 +126,6 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dll-dir", type=Path, default=ROOT / "unreal/ThirdParty/ChallengerDrawing/Win64")
-    compare(parser.parse_args().dll_dir.resolve())
+    parser.add_argument("--side", type=int, choices=(173, 424), default=424)
+    args = parser.parse_args()
+    compare(args.dll_dir.resolve(), args.side)

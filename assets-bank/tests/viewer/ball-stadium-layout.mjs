@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {ballGeometry,ballPlan,canOpenAnnex,courtEquipment} from '../../viewer/frontend/stadium/plan.js';
 import {Locker} from '../../viewer/frontend/stadium/match/locker.js';
+import {StadiumCourt,toPitch} from '../../viewer/frontend/stadium/match/stadium-court.js';
+import {bounds} from '../../viewer/frontend/stadium/match/athlete.js';
 import {contains,portalPoint,roomPoint} from '../../viewer/frontend/level/arena-geometry.js';
 import {annexLanding,campStripeWidth,courtMarkings,sportClearance,sportPen,sportRailWidth} from '../../viewer/frontend/stadium/zone-markings.js';
 import {edgeDistance} from '../../viewer/frontend/level/stadium-layout.js';
@@ -13,6 +15,19 @@ for(const camp of [6,11])for(const rounding of [16,84]){
   const plan={...ballPlan(),length,depth,shoulder,end,camp,rounding,players:4,goal:9};
   const g=ballGeometry(plan);
   const markings=courtMarkings(g,plan);
+  const court=new StadiumCourt(g,plan,()=>{});
+  for(const s of g.recovery){
+    const pad=s.half+5.1+.75;
+    for(let i=0;i<=24;i++){
+      const along=pad*(i/12-1);
+      for(const [dx,dy] of [[along,pad],[pad,along],[along,-pad],[-pad,along]]){
+        const point=toPitch(s.x+dx,s.y+dy),body={...point,vx:0,vy:0};
+        assert.ok(point.x>=bounds.left&&point.x<=bounds.right&&point.y>=bounds.top&&point.y<=bounds.bottom);
+        court.constrain(body);
+        assert.ok(Math.hypot(body.x-point.x,body.y-point.y)<.001,'Walkable perimeter around each recovery station');
+      }
+    }
+  }
   const stripe=markings.campStripe;
   assert.ok(stripe.length>=5 && stripe[0][1]<0 && stripe.at(-1)[1]>0);
   for(const [i,point] of stripe.entries()){
@@ -30,31 +45,33 @@ for(const camp of [6,11])for(const rounding of [16,84]){
   }
   const flankX=endX;
   for(const [x] of markings.surface)assert.ok(Math.abs(x)<=Math.max(flankX,endX)+.00001,'The goal flanks remain inside the rear rail');
-  for(const [i,wing] of markings.wingPath.slice(1).split('M').entries()){
-    const points=wing.split('L');
-    assert.equal(Number(points[0].split(' ')[0]),-Number(flankX.toFixed(3)));
-    assert.equal(Number(points.at(-1).split(' ')[0]),Number(flankX.toFixed(3)));
-    for(const [end,point] of [points[0],points.at(-1)].entries()){
-      const ends=markings.parts.filter(m=>m.kind==='endLine'&&m.team===(end?'b':'a'));
-      assert.ok(ends.some(m=>m.d.startsWith('M'+point+'V')),'End line joins wing '+i+' at its corner');
+  assert.ok(!markings.parts.some(m=>m.kind==='wing'));
+  for(const line of markings.campLines){
+    for(const tip of [line[0],line.at(-1)])assert.ok(edgeDistance(tip,g.border)<.01,'Camp line meets the board');
+  }
+  const perimeterMarks=markings.parts.filter(m=>m.kind==='endLine'||m.kind==='halfway');
+  assert.equal(perimeterMarks.length,6);
+  for(const mark of perimeterMarks){
+    const ledPoints=mark.leds.flatMap(({d})=>{
+      const [x,y,a,b]=d.match(/-?[\d.]+/g).map(Number);
+      return [[x,y],b===undefined?[x,a]:[a,b]];
+    });
+    const nearest=Math.min(...ledPoints.map(p=>edgeDistance(p,g.border)));
+    const minDistance=sportRailWidth/2+sportPen/2+2;
+    const lockerShoulder=mark.kind==='endLine'&&mark.d.split('L').length>2;
+    if(lockerShoulder){
+      const gate=g.annexes.find(gate=>gate.team===mark.team);
+      const [x,y]=ledPoints[0],local=roomPoint(gate,{x,y});
+      assert.ok(Math.abs(nearest-sportRailWidth/2)<.002,'Locker paint reaches the inner face of the board');
+      const line=markings.campLines[gate.team==='a'?0:1];
+      assert.ok(Math.abs(line[0][0]-line[1][0])<.001&&Math.abs(line[0][0]-x)<.002,'The resin and paint end at the same cut');
+      assert.ok(local.x<0,'The return meets the wall beside the locker');
+    }else{
+      assert.ok(Math.abs(nearest-minDistance)<.002,'Paint stops two units before the wall: '+mark.kind);
+      assert.ok(nearest-sportPen*3.1/2>sportRailWidth/2,'Even the goal-wave halo clears the wall');
     }
   }
-  const wings=markings.parts.filter(mark=>mark.kind==='wing');
-  for(const mark of wings){
-    for(const point of mark.d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)){
-      const gap=edgeDistance([Number(point[1]),Number(point[2])],g.border)-(sportRailWidth+sportPen)/2;
-      const x=Math.abs(Number(point[1]));
-      assert.ok(gap>=sportClearance-.12,'Rail clearance '+JSON.stringify({gap,point:point[0],length,depth,shoulder,end,camp,rounding}));
-      if(x<g.w*.1 && Number(point[1])*Number(point[2])>=0 && Math.abs(g.rangeAt(x)[1]-g.h)<.00001)assert.ok(Math.abs(gap-sportClearance)<.001,'The unbroken straight at midfield follows the rail');
-      if(Math.abs(x-flankX)<.00051)assert.ok(gap>sportClearance+.1,'The return curves inside at the end line');
-      assert.ok(x<=flankX+.00051);
-    }
-    const mirror=wings.find(other=>Math.hypot(other.x+mark.x,other.y+mark.y)<.001);
-    assert.ok(mirror);
-    const position=mark.along/markings.length;
-    assert.ok(Math.abs(scoreWaveStation({kind:'wing',position},'a')-
-      scoreWaveStation({kind:'wing',position:1-position},'b'))<1e-8);
-  }
+  assert.equal(markings.parts.filter(m=>m.kind==='endLine').length,4);
   for(const sign of [-1,1])for(let n=-89;n<=89;n+=2){
     const angle=n*Math.PI/180,r=plan.goal*4.5+15;
     assert.ok(contains(sign*(endX-r*Math.cos(angle)),r*Math.sin(angle),markings.surface),'The whole goal arc stays in play');
@@ -68,7 +85,7 @@ for(const camp of [6,11])for(const rounding of [16,84]){
     }
   }
   assert.equal(new Set([...g.robotGates,...g.annexes].map(d=>d.clear)).size,1);
-  assert.ok(g.outerHeight>g.h && g.w>g.outerHeight);
+  assert.ok(g.outerHeight===g.h && g.w>g.outerHeight);
   for(const players of [2,4]){
     const room=new Locker(0,players);
     for(let i=1;i<=players;i++)assert.equal(room.stations.filter(s=>s.owner===i).length,2);
@@ -106,37 +123,21 @@ for(const camp of [6,11])for(const rounding of [16,84]){
   }
   for(const a of g.annexes)assert.ok(g.stands.some(s=>Math.hypot(s.x-a.x,s.y-a.y)<55));
   assert.equal(g.goals[0].x,-g.goals[1].x);
-  assert.deepEqual(g.fieldHatches.slice(0,2),g.goals.map(({team,x})=>({side:team,x:x/2,y:0})));
-  const [north,south]=g.fieldHatches.slice(2);
-  assert.deepEqual([north.side,south.side],['n','s']);
-  assert.ok(north.x===0 && south.x===0 && north.y===-south.y);
-  assert.ok(south.y+16.5<g.h && south.y>g.h-3*9,'The wing hatches sit just inside the original sidelines');
-  assert.ok(g.goalLine/2>markings.radius+16.5,'The half-field hatches clear the centre circle');
+  assert.deepEqual(g.fieldHatches,[]);
   for(const coverArm of [2,3,4]){
-    const {covers}=courtEquipment({...plan,coverArm},g);
-    assert.equal(covers.length,4);
-    const wings=covers.filter(wall=>wall.kind==='wing');
-    assert.deepEqual(wings.map(wall=>wall.points.map(([x,y])=>[Math.sign(x),Math.sign(y)])),[
-      [[-1,-1],[-1,-1],[-1,-1]],[[1,1],[1,1],[1,1]]
-    ]);
-    assert.deepEqual(covers.slice(0,2).map(wall=>wall.annexNumber),g.annexes.map(door=>door.number));
-    for(let i=0;i<3;i++){
-      assert.ok(Math.hypot(...covers[0].points[i].map((x,j)=>x+covers[1].points[i][j]))<1e-8);
+    const {covers}=courtEquipment({...plan,withCover:true,coverArm},g);
+    assert.equal(covers.length,2);
+    for(const [i,p] of covers[0].points.entries()){
+      assert.ok(Math.hypot(...p.map((x,j)=>x+covers[1].points[i][j]))<1e-8);
     }
-    for(const wall of covers.slice(0,2)){
-      const door=g.annexes.find(gate=>gate.number===wall.annexNumber);
-      const [tip,elbow,back]=wall.points;
-      const lengthFromElbow=([x,y])=>Math.hypot(x-elbow[0],y-elbow[1]);
-      assert.ok(Math.abs(lengthFromElbow(tip)-9*coverArm)<1e-8);
-      assert.ok(Math.abs(lengthFromElbow(back)-9*coverArm)<1e-8);
-      const bearing=door.a*Math.PI/180,tx=Math.cos(bearing),ty=Math.sin(bearing);
-      assert.ok(Math.abs((tip[0]-back[0])*ty-(tip[1]-back[1])*tx)<1e-7,'The tips run parallel to their doorway');
-      assert.ok((door.x-elbow[0])*ty-(door.y-elbow[1])*tx>0,'The pocket faces its annex');
+    for(const wall of covers){
+      const points=wall.points,mid=points[points.length>>1];
+      assert.ok(edgeDistance(mid,[points[0],points.at(-1)])>4,'Cover has a curved shoulder');
       for(let j=1;j<wall.points.length;j++)for(let n=0;n<=12;n++){
         const t=n/12,[a,b]=wall.points[j-1],[u,v]=wall.points[j];
         const x=a+(u-a)*t,y=b+(v-b)*t,radius=(wall.width+2.6)/2;
         assert.ok(contains(x,y,markings.surface)&&edgeDistance([x,y],markings.surface)>radius,'Cover clears paint '+JSON.stringify({x,y,length,depth,camp,shoulder,end,rounding,coverArm}));
-        assert.ok(x*door.x>0&&y*door.y>0);
+        assert.ok(x*y>0);
         for(const gate of [...g.robotGates,...g.annexes]){
           const angle=gate.a*Math.PI/180,tx=Math.cos(angle),ty=Math.sin(angle);
           const dx=x-gate.x,dy=y-gate.y;
@@ -147,14 +148,28 @@ for(const camp of [6,11])for(const rounding of [16,84]){
         assert.ok(Math.abs(y)-radius>9,'The keeper-to-keeper route remains open');
         assert.ok(Math.abs(x)-radius>=9*4,'Both wings must connect at halfway');
         assert.ok(Math.abs(x)+radius<g.w-sportRailWidth/2);
-        assert.ok(edgeDistance([x,y],g.border)-radius-sportRailWidth/2>=4*9-1e-8,'Four metres behind the cover');
+        assert.ok(edgeDistance([x,y],g.border)-radius-sportRailWidth/2 >=3*9-1e-8,'Clear route behind the cover');
       }
     }
     count++;
   }
 }
 const matchPlan=ballPlan(),matchCourt=ballGeometry(matchPlan);
-const matchSurface=courtMarkings(matchCourt,matchPlan).surface;
+const {surface:matchSurface,campLines}=courtMarkings(matchCourt,matchPlan);
+const match=new StadiumCourt(matchCourt,matchPlan,()=>{});
+assert.ok(matchCourt.recovery.every(s=>s.half===9));
+for(const [team,line] of campLines.entries()){
+  const [[x,wallY],[,shoulderY]]=line,sign=team?1:-1;
+  const y=(wallY+Math.sign(shoulderY-wallY)*sportRailWidth/2+shoulderY)/2;
+  const fieldX=x-sign*3,resinX=x+sign*3;
+  const field=toPitch(fieldX,y),resin=toPitch(resinX,y);
+  assert.ok(contains(fieldX,y,matchSurface)&&!contains(resinX,y,matchSurface));
+  assert.ok(!match.protectedAt(field)&&match.protectedAt(resin));
+  for(const [from,to] of [[field,resin],[resin,field]]){
+    const hit=match.campHit(from,to);
+    assert.ok(hit?.team===team&&Math.abs(hit.x-toPitch(x,y).x)<.001,'Shot meets the locker line at the visible cut');
+  }
+}
 for(const gate of matchCourt.annexes){
   for(const x of [-12,0,12]){
     const before=portalPoint(gate,x,annexLanding.depth+10.9);
@@ -170,9 +185,12 @@ for(const gate of matchCourt.annexes){
   });
   assert.deepEqual(inside,[true,false,true],'Each annex has its own concave pocket on the match court');
 }
-assert.equal(ballGeometry({...ballPlan(),withCover:false}).covers.length,0);
+assert.equal(ballGeometry(ballPlan()).covers.length,0);
+assert.equal(ballPlan({version:1,length:92,withCover:true}).length,92);
+assert.equal(ballPlan({version:1,withCover:true}).withCover,false);
+assert.equal(ballPlan({version:2,withCover:true}).withCover,true);
 assert.equal(ballPlan({version:1,withCover:false}).withCover,false);
 assert.equal(ballPlan({version:1,players:3}).players,2);
 for(const [span,arm] of [[6,2],[10,3],[12,4]])assert.equal(ballPlan({version:1,coverOffset:span}).coverArm,arm);
 assert.equal(ballPlan({version:1,coverOffset:12,coverArm:2}).coverArm,2);
-console.log(count+' court layouts passed equal-arm annex cover, gate access, midfield hatch, station, passing lane and scoring light checks.');
+console.log(count+' court layouts passed curved cover, protected camps, gate access, central delivery, station, passing lane and scoring light checks.');

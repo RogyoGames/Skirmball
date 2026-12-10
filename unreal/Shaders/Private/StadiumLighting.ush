@@ -1,0 +1,159 @@
+// The scoreboard uses the same metres, circuit mask and 116 cue vectors as the authored stadium show.
+struct FStadiumLook
+{
+    float3 Linear(float3 C) { return C*(C*(C*.305306011+.682171111)+.012522878); }
+    float4 Cue(Texture2D Stage,int I) { return Stage.Load(int3(I,0,0)); }
+    float Wave(float Radius,float D,float Width,float Gap,float Count)
+    {
+        float Behind=Radius-D;
+        float Echo=clamp(round(Behind/max(.001,Gap)),0,Count-1);
+        return saturate(1-abs(Behind-Echo*Gap)/max(.01,Width));
+    }
+    float Neon(Texture2D Stage,int Track,float Station)
+    {
+        float X=frac(Station)*64;
+        int A=(int)X, B=(A+1)%64, Base=84+Track*16;
+        return lerp(Cue(Stage,Base+A/4)[A%4],Cue(Stage,Base+B/4)[B%4],frac(X));
+    }
+    float4 Incident(Texture2D Stage,float2 P,float Court,int Circuit)
+    {
+        float Gain=0;
+        float3 Spill=0;
+        [unroll] for (int I=0; I<2; ++I)
+        {
+            float4 Head=Cue(Stage,14+I*2), Color=Cue(Stage,15+I*2);
+            float2 Delta=(P-Head.xy)/max(Head.zw,.01);
+            float Beam=saturate(1-dot(Delta,Delta));
+            float2 Rig=I==0?float2(-43,-4):float2(43,4);
+            float2 Axis=Head.xy-Rig;
+            float Progress=dot(P-Rig,Axis)/max(.01,dot(Axis,Axis));
+            float Haze=0;
+            if (Progress>0 && Progress<1)
+            {
+                float Spread=distance(P,Rig+Axis*Progress)/max(.08,Head.w*Progress);
+                Haze=.09*saturate(1-Spread*Spread)*sin(Progress*3.14159);
+            }
+            Spill+=Linear(Color.rgb)*Color.w*(Beam*Beam*.48+Haze);
+        }
+        int Count=clamp((int)Cue(Stage,18).z,0,16);
+        [loop] for (int J=0; J<Count; ++J)
+        {
+            int Index=20+4*J;
+            float4 Track=Cue(Stage,Index), Color=Cue(Stage,Index+1), Style=Cue(Stage,Index+2), Motion=Cue(Stage,Index+3);
+            int Kind=(int)Track.x;
+            float D=distance(Track.yz,P), Behind=Track.w-D;
+            if (Kind==0 && (((int)Motion.z)&(1<<Circuit)))
+            {
+                float Pulse=Motion.y>0 ? .25+.75*pow(.5+.5*cos(Motion.x*6.283185/Motion.y),2) : Wave(Track.w,D,Style.x,Style.y,Style.z);
+                Gain+=Color.w*Pulse;
+            }
+            if (Kind==1) Spill+=Court*Linear(Color.rgb)*Color.w*.44*smoothstep(-1,2,Behind);
+            if (Kind==2) Spill+=(1-Court)*Linear(Color.rgb)*Color.w*.62*smoothstep(-1,3,Behind);
+            if (Kind==3) Spill+=Linear(Color.rgb)*Color.w*.65*Wave(Track.w,D,Style.x,Style.y,Style.z)*lerp(1,Court,Motion.w);
+        }
+        return float4(Spill,Gain);
+    }
+    float3 BoundaryLight(float2 UV, float2 P, Texture2D Stage, Texture2D Mask, SamplerState MaskSampler)
+    {
+        float4 header = Cue(Stage,116);
+        int count = min((int)header.x,8);
+        if (count == 0) return 0;
+        float3 weight = Texture2DSampleLevel(Mask,MaskSampler,UV,0).rgb * 1.03;
+        if (max(weight.r,max(weight.g,weight.b)) <= 0) return 0;
+        float response[5] = {0,0,0,0,0};
+        [loop] for (int n=0; n<count; ++n)
+        {
+            float4 contact = Cue(Stage,117+n);
+            int zone = (int)contact.w;
+            float age = contact.z;
+            float envelope = smoothstep(0,.075,age)*(1-smoothstep(.085,.56,age));
+            float reach = lerp(2,9,smoothstep(0,.35,age));
+            float local = 1-smoothstep(.25,reach,distance(P,contact.xy));
+            response[zone] = max(response[zone],envelope*(.25+.75*local));
+        }
+        int side = P.x >= 0 ? 1 : 0;
+        float3 team = side==0 ? Linear(float3(.25,.89,.92)) : Linear(float3(1,.39,.30));
+        return header.yzw*weight.r*response[0] + team*(weight.g*response[1+side] + weight.b*response[3+side]);
+    }
+    float4 Paint(float2 UV, Texture2D Art, SamplerState ArtSampler, Texture2D Stage, Texture2D Field,
+        SamplerState FieldSampler, Texture2D BoundaryMask, SamplerState BoundaryMaskSampler, float4 Rect, float4 CueData, float3 TeamColor, float Mode, float CentreRadius, float2 ScreenPixels)
+    {
+        if (Mode == 11)
+        {
+            float4 lens = Texture2DSample(Art, ArtSampler, float2((UV.x + CueData.x) * .25, UV.y));
+            float4 lamp = Cue(Stage, 11);
+            float power = dot(lens.rgb, Cue(Stage, 19).xyz);
+            return float4(Linear(lamp.rgb), lens.a * saturate(power * lamp.a * CueData.y));
+        }
+        float4 Pixel=Texture2DSample(Art,ArtSampler,UV);
+        float2 P=Rect.xy+(Mode==5 ? ScreenPixels : UV)*Rect.zw;
+        if (Mode==6 || Mode==7)
+        {
+            float3 gamma = lerp(12.92*Pixel.rgb, 1.055*pow(max(0,Pixel.rgb),1.0/2.4)-.055, step(.0031308,Pixel.rgb));
+            float luminance = dot(gamma,float3(.299,.587,.114));
+            float3 team = Mode==6 ? float3(25,97,150)+luminance*float3(112,155,103)
+                                  : float3(145,39,50)+luminance*float3(110,137,101);
+            float3 color = lerp(Pixel.rgb,Linear(team/255),CueData.x);
+            float alpha = Pixel.a;
+            if (CueData.z > 0)
+            {
+                float coord = dot((UV-.5)*Rect.zw, TeamColor.xy);
+                float band = step(TeamColor.z,coord);
+                float baseFront = lerp(-1.12,1.12,smoothstep(.30,1,CueData.y));
+                float3 mint = Linear(float3(.40,.94,.53))*(.62+.38*dot(Pixel.rgb,float3(.3,.55,.15)));
+                color = lerp(color,mint,CueData.w>0 ? step(baseFront,coord) : band);
+                color = lerp(color,float3(.72,1,.76),saturate(1-abs(coord-TeamColor.z)/.055));
+                alpha *= CueData.w>0 ? 1-band : 1-smoothstep(.76,1,CueData.y);
+            }
+            return float4(color,alpha);
+        }
+        if (Mode==2)
+        {
+            float age = CueData.x;
+            float travel = abs(CueData.y);
+            float station = CueData.y > 0 ? Pixel.g : Pixel.r;
+            float delta = station - age / max(.01, travel);
+            float reach = delta < 0 ? .1701 : .0399;
+            float crest = smoothstep(0, 1, saturate(1 - abs(delta) / reach));
+            float envelope = saturate(age / .13) * saturate((travel + .46 - age) / .46);
+            float power = envelope * Cue(Stage,7).a;
+            float alpha = lerp(saturate((.20 + crest) * power), saturate((1.8 + crest) * power), Pixel.b);
+            if (CueData.w > .5 && length(P) < CentreRadius + .32) { alpha = 0; }
+            float3 hue = TeamColor;
+            if (abs(P.x) > CentreRadius + 1)
+            {
+                // Both court passes receive the same linear end-marking ownership uniforms.
+                float3 home = P.x < 0 ? float3(.25,.89,.92) : float3(1,.39,.30);
+                hue = lerp(home, TeamColor, crest);
+            }
+            float3 colour = lerp(hue, Linear(float3(1,.988,.941)), saturate(crest * Pixel.b * power * 1.8));
+            float parade = .5 + .5 * cos(6.283185 * (station * 2 - Cue(Stage,18).x * .58));
+            colour = lerp(colour, lerp(TeamColor, float3(1,.96,.86), parade * .28), CueData.z);
+            alpha = max(alpha, CueData.z * (.40 + .60 * parade));
+            return float4(colour, Pixel.a * alpha);
+        }
+        if (Mode>=3 && Mode<5)
+        {
+            float4 Lamp=Cue(Stage,15+2*(int)(Mode-3));
+            return float4(lerp(Pixel.rgb,Linear(Lamp.rgb)*(.13+.9*Lamp.w),smoothstep(.55,.93,Pixel.r)),Pixel.a);
+        }
+        float4 Mask=Texture2DSampleLevel(Field,FieldSampler,(P+float2(50.6666667,32.6666667))/float2(101.3333333,65.3333333),0);
+        int Circuit=min(13,(int)round(Mask.r*255));
+        float4 Light=Incident(Stage,P,Mask.b,Circuit);
+        float4 House=Cue(Stage,0);
+        if (Mode==1)
+        {
+            return float4(Pixel.rgb*(lerp(float3(1,1,1),Linear(House.rgb)*(.75+.25*House.a),.24)+.38*Light.rgb),Pixel.a);
+        }
+        float4 Ambient=lerp(Cue(Stage,1),House,Mode==5 ? 0 : Mask.b);
+        float3 Lit=Pixel.rgb*(.27+Ambient.w*.97)*lerp(float3(1,1,1),Linear(Ambient.rgb),.40);
+        float4 Face=Cue(Stage,Circuit);
+        float Gain=Face.w;
+        if (Circuit==2) Gain*=Neon(Stage,0,Mask.a);
+        if (Circuit==7) Gain*=Neon(Stage,1,atan2(P.y,P.x)/6.283185);
+        Lit+=Pixel.rgb*Light.rgb+Light.rgb*.026;
+        if (Mode!=5) Lit+=Linear(Face.rgb)*Mask.g*(Gain+Light.a)*(.1+.60*Cue(Stage,18).y);
+        if (Mode==0) Lit += BoundaryLight(UV,P,Stage,BoundaryMask,BoundaryMaskSampler);
+        return float4(Lit,Pixel.a);
+    }
+};

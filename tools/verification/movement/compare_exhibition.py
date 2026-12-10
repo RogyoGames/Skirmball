@@ -1,44 +1,99 @@
-"""Compare a complete local 4v4 sport match from kickoff to the deciding goal."""
+"""Compare every object in two complete match traces, including asymmetric fields and finishes."""
 import argparse
+import hashlib
 import json
-from itertools import zip_longest
+import math
+import struct
+from itertools import groupby, zip_longest
 from pathlib import Path
+from collections.abc import Iterator
 
 
-def compare(reference: Path, candidate: Path, output: Path) -> None:
-    limits = {"match": 2, "player": 3, "robot": 3}
-    peaks = dict.fromkeys(limits, 0.)
-    counts = dict.fromkeys(limits, 0)
-    scores: list[tuple[int, int, int]] = []
+def frames(path: Path) -> Iterator[tuple[int, dict[tuple[str, int], list[float]]]]:
+    with path.open() as stream:
+        rows = (line.split() for line in stream if line.strip())
+        for step, group in groupby(rows, lambda row: -1 if row[0] == "result" else int(row[1])):
+            objects: dict[tuple[str, int], list[float]] = {}
+            for row in group:
+                tag = row[0]
+                keyed = tag in ("player", "robot")
+                key = (tag, int(row[2]) if keyed else 0)
+                if key in objects:
+                    raise ValueError(f"{path}: duplicate {key} at {step}")
+                objects[key] = list(map(float, row[3 if keyed else 1 if tag == "result" else 2:]))
+            if step >= 0 and (("match", 0) not in objects or sum(k[0] == "player" for k in objects) != 8):
+                raise ValueError(f"{path}: incomplete roster at {step}")
+            yield step, objects
+
+
+def state_records(objects: dict[tuple[str, int], list[float]]) -> bytes:
+    """Canonical little-endian records used by the packaged 120 Hz and 60 Hz replay tests."""
+    data = bytearray()
+    for (kind, identity), values in sorted(objects.items()):
+        prefix = {"match": (0,), "player": (1, identity), "robot": (2, identity)}[kind]
+        channels = (*prefix, *(value if value != 0.0 else 0.0 for value in values))
+        data.extend(struct.pack(f"<{len(channels)}f", *channels))
+    return bytes(data)
+
+
+def compare(reference: Path, candidate: Path, output: Path, signatures: bool = False) -> None:
     failures = 0
-    first = ""
-    with reference.open() as a, candidate.open() as b:
-        for index, (left, right) in enumerate(zip_longest(a, b)):
-            if left is None or right is None:
-                raise ValueError(f"Different trace lengths at line {index+1}")
-            x, y = left.split(), right.split()
-            tag = x[0]
-            key = limits[tag]
-            if x[:key] != y[:key] or len(x) != len(y):
-                raise ValueError(f"Different objects or fields at line {index+1}")
-            err = max(abs(float(ref) - float(test)) for ref, test in zip(x[key:], y[key:]))
-            if err > .001:
-                failures += 1
-                if not first:
-                    first = " ".join(x[:key])
-            counts[tag] += 1
-            peaks[tag] = max(peaks[tag], err)
-            if tag == "match":
-                score = (int(x[2]), int(x[3]))
-                if not scores or scores[-1][1:] != score:
-                    scores.append((int(x[1]), *score))
-    if not scores or max(scores[-1][1:]) != 3 or counts["player"] != counts["match"] * 8 or counts["robot"] == 0:
-        raise ValueError("Missing complete eight-player match and fleet observations")
-    result = dict(steps=counts["match"], observations=counts, goals=scores[1:],
-                  max_absolute_field_difference=peaks, outside_tolerance=failures, first_difference=first)
-    output.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(json.dumps(result, indent=2))
-    if failures:
+    aligned_rows = 0
+    exact_rows = 0
+    first = {}
+    counts = [0, 0]
+    local_hash = hashlib.sha1()
+    referee_hash = hashlib.sha1()
+    scores: list[list[tuple[int, int, int]]] = [[], []]
+    endings: list[list[float]] = [[], []]
+    for pair in zip_longest(frames(reference), frames(candidate)):
+        for side, sample in enumerate(pair):
+            if sample is None:
+                continue
+            step, objects = sample
+            if step == -1:
+                endings[side] = objects["result", 0]
+                continue
+            if step != counts[side]:
+                raise ValueError(f"Missing step on side {side} before {step}")
+            counts[side] += 1
+            if signatures and side == 0:
+                records = state_records(objects)
+                local_hash.update(records)
+                if step % 2 == 1:
+                    referee_hash.update(records)
+            score = tuple(map(int, objects["match", 0][:2]))
+            if not scores[side] or scores[side][-1][1:] != score:
+                scores[side].append((step, score[0], score[1]))
+        left, right = pair
+        if left is None or right is None or left[0] != right[0]:
+            failures += 1
+            if not first:
+                first = {"step_alignment": [left[0] if left else None, right[0] if right else None]}
+            continue
+        a, b = left[1], right[1]
+        for key in sorted(a.keys() | b.keys()):
+            x, y = a.get(key), b.get(key)
+            aligned_rows += 1
+            if x is not None and y is not None and len(x) == len(y):
+                layout = f"<{len(x)}f"
+                finite = all(math.isfinite(u) and math.isfinite(v) for u, v in zip(x, y))
+                if finite and struct.pack(layout, *x) == struct.pack(layout, *y):
+                    exact_rows += 1
+                    continue
+                if finite and all(abs(u-v) <= .001 for u, v in zip(x, y)):
+                    continue
+            failures += 1
+            if not first:
+                first = {"step": left[0], "object": key, "unity": x, "unreal": y}
+    complete = all(e and e[0] == 1 for e in endings)
+    report = dict(steps=counts, result=endings, scores=scores, outside_tolerance=failures, first_difference=first,
+                  aligned_rows=aligned_rows, identical_float32_rows=exact_rows)
+    if signatures:
+        report["reference_state_sha1"] = {"local_120hz": local_hash.hexdigest(), "referee_60hz": referee_hash.hexdigest()}
+    output.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(f"Unity/Unreal steps {counts}, endings {endings}, differences {failures}, first {first}")
+    if not complete or failures:
         raise SystemExit(1)
 
 
@@ -47,5 +102,6 @@ if __name__ == "__main__":
     parser.add_argument("unity", type=Path)
     parser.add_argument("unreal", type=Path)
     parser.add_argument("result", type=Path)
+    parser.add_argument("--signatures", action="store_true", help="Compute both packaged replay signatures from the reference")
     args = parser.parse_args()
-    compare(args.unity, args.unreal, args.result)
+    compare(args.unity, args.unreal, args.result, args.signatures)

@@ -1,4 +1,4 @@
-"""Check the bank ring in two independently rendered views of the same referee event."""
+"""Check the mounted injector, spent doses and absence of a healing ground ring on two clients."""
 import argparse
 import json
 import re
@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def inspect_frame(prefix: Path, art: np.ndarray) -> dict:
-    tick, viewer, active, cx, cy, width = map(float, prefix.with_suffix(".view").read_text().split())
+    values = list(map(float, prefix.with_suffix(".view").read_text().split()))
+    tick, viewer, active, cx, cy, width = values[:6]
     with Image.open(prefix.with_suffix(".png")) as image:
         pixels = np.array(image.convert("RGB"), dtype=np.int16)
     half = int(np.ceil(width / 2)) + 1
@@ -27,17 +28,13 @@ def inspect_frame(prefix: Path, art: np.ndarray) -> dict:
     red, green, blue = crop.transpose(2, 0, 1)
     observed = (green > 150) & (green > red + 70) & (green > blue + 70)
     overlap = float(np.mean(observed[expected]))
-    quadrants = []
-    for right in [False, True]:
-        for bottom in [False, True]:
-            mask = expected & ((x + cols + .5 >= cx) == right) & ((y + rows + .5 >= cy) == bottom)
-            quadrants.append(float(np.mean(observed[mask])))
-    if active and (overlap < .60 or min(quadrants) < .35):
-        raise ValueError(f"{prefix.name} active ring missing at tick {tick:.0f}: {overlap:.3f}, {quadrants}")
-    if not active and overlap > .15:
-        raise ValueError(f"{prefix.name} ring visible while inactive at tick {tick:.0f}: {overlap:.3f}")
+    if overlap > .15:
+        raise ValueError(f"{prefix.name} spurious green ground ring at tick {tick:.0f}: {overlap:.3f}")
+    if len(values) != 9:
+        raise ValueError(f"{prefix.name} lacks injector and health measurements")
+    mount, doses, health = map(int, values[6:])
     return {"tick": int(tick), "viewer": int(viewer), "active": bool(active), "center": [cx, cy],
-            "diameter": width, "ringCoverage": round(overlap, 3)}
+            "diameter": width, "ringCoverage": round(overlap, 3), "mount": mount, "doses": doses, "health": health}
 
 
 def verify_previous(directory: Path) -> dict:
@@ -118,6 +115,7 @@ def check_event_pixels(events: list[tuple[int, bool, bool, int]], devices: list[
     evidence = []
     for files in devices:
         frames = []
+        episode: dict[str, dict] = {}
         for prefix, phase, tick in files:
             frame = inspect_frame(prefix, art)
             previous = [e for e in events if e[0] <= tick]
@@ -125,6 +123,13 @@ def check_event_pixels(events: list[tuple[int, bool, bool, int]], devices: list[
             if frame["active"] != authority or frame["active"] != (phase in ("on", "sustained")):
                 raise ValueError(f"{prefix.name} disagrees with the authoritative transition")
             frames.append({**frame, "phase": phase})
+            if start <= tick < end:
+                episode[phase] = frame
+        opening, sustained = episode["on"], episode["sustained"]
+        spent = opening["doses"] - sustained["doses"]
+        restored = sustained["health"] - opening["health"]
+        if sustained["mount"] != 255 or spent <= 0 or spent != restored:
+            raise ValueError(f"Expected a mounted injector and one health point per dose: {opening} -> {sustained}")
         evidence.append(frames)
     viewers = [frames[0]["viewer"] for frames in evidence]
     if set(viewers) != {0, 1}:

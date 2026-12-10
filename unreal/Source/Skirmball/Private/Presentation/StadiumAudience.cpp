@@ -1,4 +1,7 @@
 #include "StadiumAudience.h"
+#include "Misc/Paths.h"
+#include "../Match/SportCourt.h"
+#include "TextureResource.h"
 #include "StadiumLight.h"
 #include "../Network/MatchState.h"
 #include "CanvasItem.h"
@@ -7,6 +10,7 @@
 #include "ImageUtils.h"
 #include "HAL/PlatformProcess.h"
 #include "Misc/FileHelper.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "UObject/GCObject.h"
 
 namespace
@@ -51,26 +55,27 @@ void FStadiumAudience::Load()
 #if PLATFORM_WINDOWS && !UE_SERVER
     const FString Root = FPaths::ProjectContentDir() / TEXT("StadiumMedia");
     Sheet = FImageUtils::ImportFileAsTexture2D(Root / TEXT("Spectators.png"));
-    const FString Path = FPaths::Combine(FPlatformProcess::BaseDir(), TEXT("SkirmballDrawing/StadiumShow.dll"));
-    const FString Local = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() /
-                                                            TEXT("ThirdParty/ChallengerDrawing/Win64/StadiumShow.dll"));
-    Library = FPlatformProcess::GetDllHandle(*(FPaths::FileExists(Path) ? Path : Local));
-    if (!Library)
+    if (!Library.Load(TEXT("StadiumShow.dll")))
     {
         UE_LOG(LogTemp, Error, TEXT("Stadium show library unavailable"));
         return;
     }
     auto Create =
-        reinterpret_cast<void *(*)(const char *)>(FPlatformProcess::GetDllExport(Library, TEXT("IlsCreateShow")));
-    auto Frame = reinterpret_cast<float *(*)(void *)>(FPlatformProcess::GetDllExport(Library, TEXT("IlsStageFrame")));
-    Advance = reinterpret_cast<int (*)(void *)>(FPlatformProcess::GetDllExport(Library, TEXT("IlsAdvanceShow")));
-    Destroy = reinterpret_cast<void (*)(void *)>(FPlatformProcess::GetDllExport(Library, TEXT("IlsDestroyShow")));
-    TArray<uint8> Program;
+        reinterpret_cast<void *(*)(const char *)>(Library.Export(TEXT("IlsCreateShow")));
+    auto Frame = reinterpret_cast<float *(*)(void *)>(Library.Export(TEXT("IlsStageFrame")));
+    Advance = reinterpret_cast<int (*)(void *)>(Library.Export(TEXT("IlsAdvanceShow")));
+    Destroy = reinterpret_cast<void (*)(void *)>(Library.Export(TEXT("IlsDestroyShow")));
+    TArray<uint8> Source;
     if (!Create || !Frame || !Advance || !Destroy ||
-        !FFileHelper::LoadFileToArray(Program, *(Root / TEXT("ShowPlayback.txt"))))
+        !FFileHelper::LoadFileToArray(Source, *(Root / TEXT("ShowPlayback.txt"))))
     {
         return;
     }
+    constexpr ANSICHAR SportProfile[] = "globalThis.sportCourt = true;\n";
+    TArray<uint8> Program;
+    Program.Reserve(sizeof(SportProfile) + Source.Num());
+    Program.Append(reinterpret_cast<const uint8*>(SportProfile), sizeof(SportProfile) - 1);
+    Program.Append(Source);
     Program.Add(0);
     Show = Create(reinterpret_cast<const char *>(Program.GetData()));
     if (Show)
@@ -87,10 +92,6 @@ FStadiumAudience::~FStadiumAudience()
     {
         Destroy(Show);
     }
-    if (Library)
-    {
-        FPlatformProcess::FreeDllHandle(Library);
-    }
 }
 
 void FStadiumAudience::Collect(FReferenceCollector &Collector)
@@ -98,7 +99,7 @@ void FStadiumAudience::Collect(FReferenceCollector &Collector)
     Collector.AddReferencedObject(Sheet);
 }
 
-const float* FStadiumAudience::AdvanceCues(const FMatchFrame& Match,float Delta)
+const float* FStadiumAudience::AdvanceCues(const FMatchFrame& Match, FVector2D Ball, float Delta, float& SampleSeconds)
 {
     if (!Buffer) { return nullptr; }
     Accumulated += Delta;
@@ -110,17 +111,14 @@ const float* FStadiumAudience::AdvanceCues(const FMatchFrame& Match,float Delta)
         LastGoal = Match.LastGoal;
         LastScorer = Match.LastScorer;
         const double Elapsed = Goal ? Accumulated : Steps * Interval;
-        Buffer[0] = static_cast<float>(Elapsed);
-        Buffer[1] = Goal ? 5.f : 0.f;
-        Buffer[2] = Match.Ball.X * .01f;
-        Buffer[3] = Match.Ball.Y * .01f;
-        Buffer[6] = Match.LastScorer < 0 ? 0.f : Match.LastScorer == 0 ? 32.f : -32.f;
+        SampleSeconds = static_cast<float>(Elapsed);
+        Buffer[0] = SampleSeconds;
+        Buffer[1] = 0.f;
+        Buffer[2] = Ball.X;
+        Buffer[3] = Ball.Y;
+        const float GoalPlane = Skirmball::FSportCourt::GoalLine() + .37f;
+        Buffer[6] = Match.LastScorer < 0 ? 0.f : Match.LastScorer == 0 ? GoalPlane : -GoalPlane;
         Buffer[7] = Match.GoalY * .01f;
-        if (Goal)
-        {
-            Buffer[4] = Buffer[6];
-            Buffer[5] = Buffer[7];
-        }
         Accumulated -= Elapsed;
         return Advance(Show) ? Buffer+12 : nullptr;
     }
@@ -129,11 +127,11 @@ const float* FStadiumAudience::AdvanceCues(const FMatchFrame& Match,float Delta)
 
 void FStadiumAudience::Draw(UCanvas& Canvas,FStadiumLight& Light,FVector2D Center,float Scale)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(Skirmball_DrawAudience);
     if (!Buffer || !Sheet || !Sheet->GetResource()) { return; }
     FCanvasTriangleItem Batch(FVector2D::ZeroVector, FVector2D::ZeroVector, FVector2D::ZeroVector,
                               Sheet->GetResource());
     Batch.BlendMode = SE_BLEND_Translucent;
-    Batch.MaterialRenderProxy = Light.Audience(*Sheet, Center, Scale);
     Batch.TriangleList.Reset();
     for (int I = 0; I < UE_ARRAY_COUNT(Seats); ++I)
     {
@@ -170,6 +168,7 @@ void FStadiumAudience::Draw(UCanvas& Canvas,FStadiumLight& Light,FVector2D Cente
     }
     if (!Batch.TriangleList.IsEmpty())
     {
+        Batch.MaterialRenderProxy = Light.Audience(*Sheet, Center, Scale);
         Canvas.DrawItem(Batch);
     }
 }

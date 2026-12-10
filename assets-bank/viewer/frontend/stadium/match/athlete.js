@@ -131,7 +131,8 @@ class Athlete {
     if(!input.through||owner){this.guarding=false;this.guardTarget=null;}
     if(!owner&&!this.guarding&&input.shot&&!this.last.shot)this.cover.toggle(this,m.walls,input);
     if(input.dash&&!this.last.dash||Math.hypot(this.kick.x,this.kick.y)>8)this.cover.leave();
-    const cover=this.cover.face?this.cover.step(this,input,!self&&(input.fire||input.pressure>.16),m,dt):null;
+    const protectedCamp=m.protectedAt(this);
+    const cover=this.cover.face?this.cover.step(this,input,!protectedCamp&&!self&&(input.fire||input.pressure>.16),m,dt):null;
     this.brace=limit(this.brace+(this.cover.face?1:-1)*dt*9);
     this.guardWeight=limit(this.guardWeight+(this.guarding?1:-1)*dt*8);
     const activate=(input.pressure||0)>.16&&!((this.last.pressure||0)>.16);
@@ -143,12 +144,12 @@ class Athlete {
     this.boost+=(Number(this.boostTime>0)-this.boost)*(1-Math.exp(-dt*20));
     this.healMount=limit(this.healMount+(this.healing?1:-1)*dt/.23);
     if(this.healing&&m.time>=this.nextHeal){this.health=Math.min(3,this.health+1);this.nextHeal=m.time+1;}
-    const aim=!self&&!this.guarding&&((input.pressure||0)>.16||Boolean(input.fire)||cover?.fire);
+    const aim=!protectedCamp&&!self&&!this.guarding&&((input.pressure||0)>.16||Boolean(input.fire)||cover?.fire);
     const stick=Math.hypot(input.rx||0,input.ry||0);
     if(aim&&!this.wasAiming)this.aimYaw=this.motor.yaw;
     let desired=stick>.2?heading(input.rx||0,input.ry||0):this.aimYaw;
     if(aim&&(input.pressure||0)>.9&&(!cover||cover.exposed)){
-      const enemies=m.players.filter(p=>!p.inLocker&&p.team!==this.team&&p.down<=0&&between(p,this)<335);
+      const enemies=m.players.filter(p=>p.team!==this.team&&m.canTarget(this,p)&&between(p,this)<335);
       const old=m.players[this.lock];
       const ref=stick>.2?desired:this.aimYaw;
       const inCone=enemies.filter(p=>Math.abs(angleDelta(heading(p.x-this.x,p.y-this.y),ref))<.56);
@@ -177,18 +178,19 @@ class Athlete {
     if(input.dash&&!this.last.dash)this.dash.press({x,y},this.motor.yaw);
     const strafe=Boolean(aim||this.guarding||cover);
     this.dash.update(dt,this.motor,strafe);
-    this.carry.update(this.guarding?1:strafe?0:Math.hypot(x,y),dt);
+    this.carry.update(this.guarding||protectedCamp&&!self?1:strafe?0:Math.hypot(x,y),dt);
     if(strafe&&mag>.78){x*=.75/mag;y*=.75/mag;}
     const forced=Math.hypot(this.kick.x,this.kick.y)>8;
     const shove=BallTackle.drive(this,dt);
-    const firing=!self&&!this.guarding&&(input.fire||cover?.fire)&&(!cover||cover.exposed);
+    const firing=!protectedCamp&&!self&&!this.guarding&&(input.fire||cover?.fire)&&(!cover||cover.exposed);
     this.motor.update({x,y,aim:strafe,aimHeading:desired,fire:!!firing,boost:this.boost,
       constrain:m.constrain,drive:forced?this.kick:shove||(this.dash.active?this.dash.drive:cover?.drive)},dt,bounds);
     if(!shove&&!forced&&this.dash.powered)this.dashStep=Math.hypot(this.x-this.stepX,this.y-this.stepY);
     this.kick.x*=Math.exp(-dt*5);this.kick.y*=Math.exp(-dt*5);
     if(this.dash.active&&this.dash.trails.length)this.dash.recordPosition(this.motor);
     if(firing&&(item==='rifle'||!this.firedThisPress) && this.shot>CapacityPoses.profiles[item].cooldown && this.carry.phase<.18){
-      m.fire(this);this.cover.pendingShot=false;this.firedThisPress=true;this.shot=0;this.cache=null;
+      if(!m.fire(this))return;
+      this.cover.pendingShot=false;this.firedThisPress=true;this.shot=0;this.cache=null;
     }
   }
 }

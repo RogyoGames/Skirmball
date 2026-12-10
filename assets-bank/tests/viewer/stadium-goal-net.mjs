@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createGoalNet} from '../../viewer/frontend/stadium/goal-net-model.js';
 import {prepareNetPulse} from '../../viewer/frontend/stadium/goal-net-energy.js';
 
-for(const opening of [5,6,7,8,9]){
+for(const opening of [5,6,6.5,7,8,9]){
   const net=createGoalNet(opening);
   for(const [mode,power] of [['centre',65],['haut',90],['oblique',84],['bas',90]]){
     const shot=net.simulate(mode,power),pulse=prepareNetPulse(net,shot);
@@ -27,4 +27,13 @@ for(const opening of [5,6,7,8,9]){
     assert.ok(Number.isFinite(excursion)&&excursion>2);
   }
 }
-console.log('20 scoring shots verified across all five cage widths.');
+// A nose-first live shot used to pass through the middle of a diamond and
+// leave the next ball trapped below the pitch. Check both post approaches.
+for(const side of [-1,1]){
+  const net=createGoalNet(7);
+  const arrival={target:side*19.2273,slope:side*.00716,speed:527.4,yaw:side*.04374};
+  const shot=net.simulate('match',75,arrival);
+  assert.ok(shot.impact&&prepareNetPulse(net,shot).parts.length>0);
+  assert.ok(shot.samples.at(-1).collected);
+}
+console.log('24 rehearsal shots and two narrow live strikes verified.');

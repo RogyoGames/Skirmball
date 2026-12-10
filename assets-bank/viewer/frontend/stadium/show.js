@@ -29,9 +29,8 @@ function flash(age,duration){
   return Math.min(1,age/.065)*(1-age/duration)**1.4;
 }
 // Stations describe one scoring cue from the struck net to the far end.
-// The halfway branches feed the central ring while the wings keep travelling.
+// The halfway branches feed the central ring.
 export function scoreWaveStation({kind,team,position:p},receiving){
-  if(kind==='wing')return .22+.54*(receiving==='a'?p:1-p);
   if(kind==='halfway')return .49+.14*p;
   if(kind==='centre'){
     const turn=receiving==='a' ? .75-p : p-.25;
@@ -90,13 +89,13 @@ export class StadiumShow {
     this.kickoffTime=null;
     if(this.contexts[1].canvas.hidden)return;
     const settings=this.desk.mix.fx.rings;
-    const travel=Math.max(1.8,Math.min(3.2,.7+this.art.wingLength/(settings.speed*9*2)));
+    const travel=Math.max(1.8,Math.min(3.2,.7+(2*this.art.g.goalLine)/(settings.speed*9*2)));
     this.goalCue={settings:{...settings,color:teams[team],loop:false},target:this.lastAction,start:this.desk.time,
       receiving:team==='a'?'b':'a',ink:team==='a'?'#299daf':'#de784b',travel};
   }
-  kickoff(){
+  kickoff(flashCircle=true){
     this.goalCue=null;this.lastAction=this.selected=1;
-    this.kickoffTime=this.contexts[1].canvas.hidden?null:this.desk.time;
+    this.kickoffTime=flashCircle&&!this.contexts[1].canvas.hidden?this.desk.time:null;
   }
   drawMarkings(light,boost,halo){
     const d=this.desk,art=this.art,gain=d.gain('zones');
@@ -112,21 +111,25 @@ export class StadiumShow {
     if(gain<=0)return;
     const circuit=d.player.frame.channels.zones,tint=d.tint('zones');
     const groundWave=!d.solo&&d.player.layers.fixtures.some(v=>v.settings.targets.includes('ground'));
-    light.save();light.lineCap='round';light.lineJoin='round';
+    const restarting=art.restartPhase==='rising';
+    const marks=restarting?art.outerMarkLights:art.allMarkLights;
+    light.save();light.clip(art.markingClip);light.lineCap='round';light.lineJoin='round';
     // The usual match look takes two strokes for the whole field. Directional
     // cues reuse the exact same fixed paths as the unlit floor underneath.
     if(circuit.pattern==='steady'&&!circuit.modes&&!groundWave){
-      illuminate(light,art.allMarkLights,tint,gain*.48,halo);
+      illuminate(light,marks,tint,gain*.48,halo);
     }else{
       for(const mark of art.markLights){
+        if(restarting&&mark.kind==='centre')continue;
         const strength=d.neon('zones',mark.station)+.8*boost('ground',mark);
         illuminate(light,mark.path,tint,gain*.48*strength,halo);
       }
     }
     if(envelope>0){
       const clock={turn:age/cue.travel,orientation:1};
-      illuminate(light,art.allMarkLights,cue.settings.color,envelope*gain*.6,halo*1.6);
+      illuminate(light,art.restartTeam?art.outerMarkLights:marks,cue.settings.color,envelope*gain*.6,halo*1.6);
       for(const led of art.scoreLeds){
+        if(art.restartTeam&&led.kind==='centre')continue;
         const crest=d.scoreCrest(scoreWaveStation(led,cue.receiving),clock)*envelope*gain;
         if(crest<.008)continue;
         light.lineCap=led.kind==='centre'||led.kind==='goalArc'?'round':'butt';
@@ -176,7 +179,10 @@ export class StadiumShow {
     if(this.ambientKey!==house+floor){
       ambient.save();ambient.resetTransform();ambient.fillStyle=house;ambient.fillRect(0,0,ambient.canvas.width,ambient.canvas.height);ambient.restore();
       ambient.fillStyle=floor;ambient.fill(this.court);
-      for(const casing of art.annexCasings)ambient.fill(casing);
+      ambient.save();ambient.clip(art.wallMask,'evenodd');
+      for(const casing of art.wallCasings)ambient.fill(casing);
+      ambient.restore();
+      for(const casing of art.gateCasings)ambient.fill(casing);
       this.ambientKey=house+floor;
     }
     for(const [key,mask] of [['floor',art.playingSurface],['tiers',this.outside]]){
@@ -190,17 +196,31 @@ export class StadiumShow {
     }
     const boost=(key,p)=>d.solo?0:layers.fixtures.reduce((sum,v)=>sum+(v.settings.targets.includes(key)?this.wave(v,p.x,p.y)*v.weight*v.settings.level/100:0),0);
     const halo=frame.glow/100;
+    light.save();light.clip(art.lightMask,'evenodd');
     for(const [i,t] of art.tubes.entries()){
       const strength= d.gain('rim')*d.neon('rim',t.station,.58*boost('rim',t.mid));
       light.strokeStyle=d.tint('rim');light.globalAlpha=saturate(strength*.32*halo);light.lineWidth=7;light.stroke(t.path);
       light.globalAlpha=saturate(strength);light.lineWidth=1.6;light.stroke(t.path);
       if(t.pin){
         const p=t.pin;light.fillStyle=d.tint('walls');light.globalAlpha=saturate(d.gain('walls')*(.32+.54*d.pulse('walls',i,.26,15)+.48*boost('walls',p)));
-        light.save();light.translate(p.x,p.y);light.rotate(p.a*Math.PI/180);light.fillRect(-2.7,-.85,5.4,1.7);light.restore();
+        light.save();light.translate(p.x,p.y);light.rotate(p.a*Math.PI/180);
+        light.beginPath();light.roundRect(-2.88,-.44,5.76,.96,.23);light.fill();light.restore();
+      }
+    }
+    // Both rows of recessed lamps travel from the sill towards the court.
+    // The equipment switch raises the output of the active robot lane only.
+    const approachGain=d.gain('approach');
+    if(approachGain>0){
+      light.fillStyle=d.tint('approach');
+      for(const lamp of art.approachLights){
+        const open=art.openRobotGates.has(lamp.gate);
+        light.globalAlpha=saturate(approachGain*(open?1.5:.48)*d.pulse('approach',-lamp.step,1,3));
+        light.fill(lamp.lens);
       }
     }
     light.globalAlpha=1;
     this.drawMarkings(light,boost,halo);
+    light.restore();
     light.globalAlpha=1;
     for(const [i,head] of art.heads.entries()){
       const f=frame.heads[i], power=d.gain('heads',i);

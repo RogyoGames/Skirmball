@@ -82,6 +82,34 @@ const TrialSoldier = (() => {
     pistol:{reach:23,halfSpan:15},rifle:{reach:31,halfSpan:12},
     sniper:{reach:49,halfSpan:6}, grenade:{reach:19,halfSpan:13}, turret:{reach:0,halfSpan:0}, parry:{reach:0,halfSpan:0}
   };
+  // Only fully open/closed poses have fixed contours. Intermediate grips keep their authored shape.
+  const endpointGloves=new Array(4);
+  function gloveContours(cup,held){
+    const fixed=(cup===0||cup===1)&&(held===0||held===1);
+    const index=2*cup+held;
+    if(fixed&&endpointGloves[index])return endpointGloves[index];
+    const point=(x,y,bentX,bentY)=>N(x+(bentX-x)*cup)+' '+N(y+(bentY-y)*cup);
+    const hand='M-1.72 2.25'+
+      ' C'+point(-2.10,1.98,-2.06,2.02)+' '+point(-2.16,1.22,-2.07,1.21)+' '+point(-2.48,.65,-1.96,.48)+
+      ' C'+point(-3.17,.02,-1.75,-.82)+' '+point(-3.35-.18*held,-.92,-2.05,-2.03)+' '+point(-2.92-.18*held,-1.87,-2.83,-2.88)+
+      ' C'+point(-2.56,-2.68,-3.50,-3.60)+' '+point(-1.75,-3.71,-4.25,-3.86)+' '+point(-.94,-3.94+.28*held,-4.16,-4.55)+
+      ' C'+point(-.03,-4.22+.28*held,-4.06,-5.20)+' '+point(1.31,-4.29+.28*held,-3.32,-5.66)+' '+point(2.01,-3.65+.28*held,-2.58,-5.47)+
+      ' C'+point(2.86,-2.91,-.64,-4.97)+' '+point(3.02,-1.10,1.65,-3.56)+' '+point(2.78,.26,2.43,-1.56)+
+      ' C'+point(2.58,1.38,2.91,-.28)+' '+point(2.10,2.20,2.30,1.84)+' 1.30 2.46'+
+      ' C.44 2.74 -1.03 2.73 -1.72 2.25Z';
+    // The knuckle pad turns with the fingers. Its round ends sit inside
+    // the glove ink even while the left palm opens to release the ball.
+    const pad='M'+point(-1.73,-1.28,-2.48,-4.20)+
+      ' C'+point(-1.42,-2.14,-1.76,-4.32)+' '+point(-.53,-3.05,.08,-3.31)+' '+point(.54,-3.09,.48,-2.44)+
+      ' C'+point(1.15,-3.12,.73,-1.93)+' '+point(1.61,-2.83,.43,-1.57)+' '+point(1.64,-2.44,.02,-1.69)+
+      ' C'+point(1.66,-2.09,-.63,-1.89)+' '+point(1.35,-2.01,-1.46,-2.98)+' '+point(.89,-1.99,-2.12,-3.29)+
+      ' C'+point(-.08,-1.96,-2.68,-3.54)+' '+point(-.94,-1.39,-2.89,-4.04)+' '+point(-1.36,-1.05,-2.48,-4.20)+
+      ' Q'+point(-1.80,-.81,-2.48,-4.20)+' '+point(-1.73,-1.28,-2.48,-4.20)+'Z';
+    const result={hand,pad,fixed};
+    if(fixed)endpointGloves[index]=result;
+    return result;
+  }
+
   function draw(s,emit,weapon=true){
     const R=s.solvedRig||TrialRig.solve(s),C=s.teamCloth?{...colors,...s.teamCloth}:colors;
     const muzzle=R.muzzle;
@@ -89,18 +117,29 @@ const TrialSoldier = (() => {
     const activePorts=heat?'rgb('+Math.round(51+158*heat)+' '+Math.round(80+172*heat)+' '+Math.round(88+167*heat)+')':'#335058';
     let layerName='body',widthScale=1;
     function put(d,fill,stroke,width,at=[0,0],rotation=0,scale=1,dynamic=false,layer=layerName){
+      if(emit.placedPath){
+        emit.placedPath(d,fill,stroke,width,at[0],at[1],rotation,scale,widthScale,dynamic);
+        return;
+      }
       emit({d,fill,stroke,width,x:at[0],y:at[1],rotation,scale,widthScale,dynamic,layer});
     }
-    function line(a,b,width,color){put('M'+P(a)+' L'+P(b),'none',color,width,[0,0],0,1,true);}
-    function sleeveContour(a,b,start,end){
+    function link(a,b,r,s,fill,edge,width){
+      if(emit.taperedLink){emit.taperedLink(a,b,r,s,fill,edge,width,widthScale);return;}
+      put(armLink(a,b,r,s),fill,edge,width,[0,0],0,1,true);
+    }
+    function line(a,b,width,color){
+      if(emit.inkLine){emit.inkLine(a,b,width,color,widthScale);return;}
+      put('M'+P(a)+' L'+P(b),'none',color,width,[0,0],0,1,true);
+    }
+    function sleeve(a,b,start,end,fill,edge,width){
       const vx=b[0]-a[0],vy=b[1]-a[1],L=Math.hypot(vx,vy)||1,ux=vx/L,uy=vy/L;
       const side=(p,r)=>[p[0]-uy*r,p[1]+ux*r];
       const tip=(p,k)=>[p[0]+ux*k,p[1]+uy*k];
-      return 'M'+P(side(a,start))+' Q'+P(tip(a,-start*1.48))+' '+P(side(a,-start))+
-        ' L'+P(side(b,-end))+' Q'+P(tip(b,end*1.48))+' '+P(side(b,end))+' Z';
-    }
-    function sleeve(a,b,start,end,fill,edge,width){
-      put(sleeveContour(a,b,start,end),fill,edge,width,[0,0],0,1,true);
+      const left=side(a,start),top=tip(a,-start*1.48),right=side(a,-start);
+      const farRight=side(b,-end),bottom=tip(b,end*1.48),farLeft=side(b,end);
+      if(emit.sleeve){emit.sleeve(left,top,right,farRight,bottom,farLeft,fill,edge,width,widthScale);return;}
+      put('M'+P(left)+' Q'+P(top)+' '+P(right)+' L'+P(farRight)+' Q'+P(bottom)+' '+P(farLeft)+' Z',
+        fill,edge,width,[0,0],0,1,true);
     }
     // Draw the sole and both inserts in the same boot coordinates. Foreshortening
     // happens around the ankle; the toe rolls inward as the foot leaves the floor.
@@ -132,10 +171,13 @@ const TrialSoldier = (() => {
       const {shoulder,elbow,wrist}=a;
       // Fill the union in ink, then inset the same union for the cloth.
       // Both links share one elbow disk, so their end caps leave no seam.
-      const sleeveSkin=margin=>armLink(shoulder,elbow,4.1+margin,3.45+margin)+
-        armLink(elbow,wrist,3.45+margin,2.35+margin);
-      put(sleeveSkin(.60),C.edge,'none',0,[0,0],0,1,true);
-      put(sleeveSkin(-.55),C.cloth,'none',0,[0,0],0,1,true);
+      function sleeveSkin(margin,fill){
+        const r=4.1+margin,s=3.45+margin,t=2.35+margin;
+        if(emit.joinedLinks){emit.joinedLinks(shoulder,elbow,wrist,r,s,t,fill,widthScale);return;}
+        put(armLink(shoulder,elbow,r,s)+armLink(elbow,wrist,s,t),fill,'none',0,[0,0],0,1,true);
+      }
+      sleeveSkin(.60,C.edge);
+      sleeveSkin(-.55,C.cloth);
       let outside=rotate([side,0],R.chestYaw);
       if(a.triggerWeight){
         // Wrap the cloth inset around the forearm, even with the gun diagonal
@@ -157,25 +199,9 @@ const TrialSoldier = (() => {
       widthScale=side;
       // The mitt narrows at the cuff. The tucked thumb joins the grouped
       // knuckles along one edge. The same palm wraps sideways around the shell.
-      const point=(x,y,bentX,bentY)=>N(x+(bentX-x)*cup)+' '+N(y+(bentY-y)*cup);
-      const hand='M-1.72 2.25'+
-        ' C'+point(-2.10,1.98,-2.06,2.02)+' '+point(-2.16,1.22,-2.07,1.21)+' '+point(-2.48,.65,-1.96,.48)+
-        ' C'+point(-3.17,.02,-1.75,-.82)+' '+point(-3.35-.18*held,-.92,-2.05,-2.03)+' '+point(-2.92-.18*held,-1.87,-2.83,-2.88)+
-        ' C'+point(-2.56,-2.68,-3.50,-3.60)+' '+point(-1.75,-3.71,-4.25,-3.86)+' '+point(-.94,-3.94+.28*held,-4.16,-4.55)+
-        ' C'+point(-.03,-4.22+.28*held,-4.06,-5.20)+' '+point(1.31,-4.29+.28*held,-3.32,-5.66)+' '+point(2.01,-3.65+.28*held,-2.58,-5.47)+
-        ' C'+point(2.86,-2.91,-.64,-4.97)+' '+point(3.02,-1.10,1.65,-3.56)+' '+point(2.78,.26,2.43,-1.56)+
-        ' C'+point(2.58,1.38,2.91,-.28)+' '+point(2.10,2.20,2.30,1.84)+' 1.30 2.46'+
-        ' C.44 2.74 -1.03 2.73 -1.72 2.25Z';
-      put(hand,C.glove,C.gloveEdge,1.12,wrist,yaw,1,true);
-      // The knuckle pad turns with the fingers. Its round ends sit inside
-      // the glove ink even while the left palm opens to release the ball.
-      const pad='M'+point(-1.73,-1.28,-2.48,-4.20)+
-        ' C'+point(-1.42,-2.14,-1.76,-4.32)+' '+point(-.53,-3.05,.08,-3.31)+' '+point(.54,-3.09,.48,-2.44)+
-        ' C'+point(1.15,-3.12,.73,-1.93)+' '+point(1.61,-2.83,.43,-1.57)+' '+point(1.64,-2.44,.02,-1.69)+
-        ' C'+point(1.66,-2.09,-.63,-1.89)+' '+point(1.35,-2.01,-1.46,-2.98)+' '+point(.89,-1.99,-2.12,-3.29)+
-        ' C'+point(-.08,-1.96,-2.68,-3.54)+' '+point(-.94,-1.39,-2.89,-4.04)+' '+point(-1.36,-1.05,-2.48,-4.20)+
-        ' Q'+point(-1.80,-.81,-2.48,-4.20)+' '+point(-1.73,-1.28,-2.48,-4.20)+'Z';
-      put(pad,'#aa9e83','none',0,wrist,yaw,1,true);
+      const contours=gloveContours(cup,held);
+      put(contours.hand,C.glove,C.gloveEdge,1.12,wrist,yaw,1,!contours.fixed);
+      put(contours.pad,'#aa9e83','none',0,wrist,yaw,1,!contours.fixed);
       widthScale=1;
     }
     function spar(a,b,side,upper){
@@ -205,7 +231,7 @@ const TrialSoldier = (() => {
       layerName='frame';
       const cuff=mix(l.knee,l.end,.65);
       const strapEnd=mix(knee,at,.65);
-      put(armLink(add(strapEnd,[-side*2.7,.3]),cuff,1.95,1.85),'#88938a','#3e4c4e',1.03,[0,0],0,1,true);
+      link(add(strapEnd,[-side*2.7,.3]),cuff,1.95,1.85,'#88938a','#3e4c4e',1.03);
       spar(l.knee,l.end,side,false);spar(l.top,l.knee,side,true);
       const {base,pin,gland}=l.strut;
       // The casing is a solid part. Only the exposed polished rod length
@@ -220,7 +246,7 @@ const TrialSoldier = (() => {
         const reveal=Math.min(1,(shaft-2.65)/1.20);
         line(mix(gland,pin,1.72/shaft),mix(gland,pin,1-.93/shaft),1.05*reveal,'#d7e1d3');
       }
-      put(armLink(base,gland,1.58,1.46),'#738784','#3a4b4c',.94,[0,0],0,1,true);
+      link(base,gland,1.58,1.46,'#738784','#3a4b4c',.94);
       // A low-profile knee guard covers the outside bearing. The shoe clamp
       // shares the actual end joint rather than a second decorative socket.
       widthScale=side;

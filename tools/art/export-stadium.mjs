@@ -5,16 +5,18 @@ import {browser} from '../../assets-bank/tests/viewer/cdp.mjs';
 const id=process.argv[2];
 if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Expected the active verification space');
 const motionOnly=process.argv.includes('--motion');
+const hatchesOnly=process.argv.includes('--hatches');
+const output=process.argv.find(arg=>arg.startsWith('--output='))?.slice('--output='.length);
 const space=resolve('tmp',id);
 const runtime=async name=>JSON.parse(await readFile(resolve(space,'runtime',name+'.json'),'utf8'));
 const c=await browser((await runtime('browser')).port);
-const dest=resolve('unreal/Content/StadiumMedia');
+const dest=resolve(output ?? 'unreal/Content/StadiumMedia');
 await mkdir(dest,{recursive:true});
 try{
  const url=(await runtime('fixture-host')).url;
  await c.send('Page.navigate',{url:url+'stadium/stadium.html'});
  for(let attempt=0;attempt<80&&!await c.evaluate('!!document.querySelector("#map")');attempt++)await new Promise(r=>setTimeout(r,100));
- await c.evaluate('void (('+bake.toString()+')('+JSON.stringify(motionOnly)+').then(result => { window.stadiumExport = result; }, error => { window.stadiumExportError = String(error.stack || error); }))');
+ await c.evaluate('void (('+bake.toString()+')('+JSON.stringify(motionOnly)+','+JSON.stringify(hatchesOnly)+').then(result => { window.stadiumExport = result; }, error => { window.stadiumExportError = String(error.stack || error); }))');
  const deadline=Date.now()+600000;
  while(!await c.evaluate('Boolean(window.stadiumExport || window.stadiumExportError)')){
   if(Date.now()>deadline)throw Error('Stadium export exceeded ten minutes');
@@ -32,7 +34,7 @@ try{
  console.log(names.length+' stadium textures exported');
 }finally{await c.close();}
 
-async function bake(motionOnly){
+async function bake(motionOnly,hatchesOnly){
  const [{ballGeometry,ballPlan},{StadiumDrawing},{Locker},{createGoalNet},{Handling}]=await Promise.all([
  import('./plan.js'),import('./drawing.js'),import('./match/locker.js'),import('./goal-net-model.js'),import('./match/handling.js')]);
  const read=async n=>(await fetch(n)).text();
@@ -44,7 +46,7 @@ async function bake(motionOnly){
  const resin=await read('./resin-floor.svg');
  svg.querySelector('#stadium-resin').setAttribute('href','data:image/svg+xml;charset=utf-8,'+encodeURIComponent(resin));
  const lift=art.kickoffMount.ball.cloneNode(true),pad=art.kickoffMount.rising.closest('[aria-label]').cloneNode(true);
- art.handles.remove();art.kickoffMount.ball.remove();svg.querySelector('[aria-label="Trappe d’engagement"]').remove();
+ art.handles.remove();art.kickoffMount.ball.remove();art.kickoffMount.rising.remove();
  svg.querySelectorAll('foreignObject').forEach(n=>n.remove());
  const ns='http://www.w3.org/2000/svg',style=document.createElementNS(ns,'style');
  style.textContent='.apron-slabs{filter:brightness(.7)}.floor-neon,.gate-emission{opacity:0}';svg.append(style);
@@ -57,6 +59,34 @@ async function bake(motionOnly){
  const wrap=(viewBox,width,height,inner)=>'<svg xmlns="'+ns+'" viewBox="'+viewBox+'" width="'+width+'" height="'+height+'">'+inner+'</svg>';
  const slice=async (name,box,inner)=>{const [x,y,w,h]=box,scale=3,a=canvas(w*scale,h*scale);a.getContext('2d').drawImage(await pic(wrap(box.join(' '),a.width,a.height,inner)),0,0);pictures[name]=a.toDataURL();};
  const defs=[...svg.querySelectorAll(':scope > defs')].map(xml).join('');
+ const cell=256,columns=8;
+ const kickoff=canvas(columns*cell,4*cell),kickoffContext=kickoff.getContext('2d');
+ const under=pad.querySelector('[data-carriage] use:last-child');
+ const shell=lift.querySelector('[id]').cloneNode(true);
+ shell.id='delivered-shell';
+ const shellDefs='<defs>'+xml(shell)+'</defs>';
+ under?.setAttribute('href','#delivered-shell');
+ for(let frame=0;frame<32;frame++){
+  const t=frame/31,opening=Math.min(1,t/.29,(1-t)/.34),rise=Math.min(1,t/.54);
+  for(const leaf of pad.querySelectorAll('[data-leaf]'))leaf.setAttribute('transform','translate(0 '+(Number(leaf.dataset.leaf)*15*opening)+')');
+  under?.setAttribute('opacity',t<.54?1:0);
+  under?.setAttribute('transform','scale('+(.66+.34*rise)+')');
+  lift.setAttribute('opacity',t>=.54?1:0);
+  const image=await pic(wrap('-18 -18 36 36',cell,cell,defs+shellDefs+xml(pad)+xml(lift)));
+  kickoffContext.drawImage(image,(frame%columns)*cell,Math.floor(frame/columns)*cell);
+ }
+ pictures.Kickoff=kickoff.toDataURL();
+ // The sheet also ships for courts that place equipment lifts.
+ {
+  const hatch=art.hatch.cloneNode(true),sheet=canvas(columns*cell,2*cell),context=sheet.getContext('2d');
+  for(let frame=0;frame<16;frame++){
+   for(const leaf of hatch.querySelectorAll('[data-leaf]'))leaf.setAttribute('transform','translate(0 '+(Number(leaf.dataset.leaf)*15*(frame/15))+')');
+   const image=await pic(wrap('-18 -18 36 36',cell,cell,defs+xml(hatch)));
+   context.drawImage(image,(frame%columns)*cell,Math.floor(frame/columns)*cell);
+  }
+  pictures.EquipmentLift=sheet.toDataURL();
+ }
+ if(hatchesOnly)return {pictures};
  const doors=[];
  for(const {node,gate} of art.gateViews){
   const copy=node.cloneNode(true);copy.removeAttribute('transform');node.remove();
@@ -74,19 +104,6 @@ async function bake(motionOnly){
   pictures['Door'+i]=atlas.toDataURL();
   doors.push({x:gate.x/9,y:-gate.y/9,angle:-gate.a,team:gate.kind==='robot'?-1:Number(gate.team==='b')});
  }
- const kickPixels=256,kick=canvas(16*kickPixels,10*kickPixels),kc=kick.getContext('2d');const under=pad.querySelector('[data-carriage] use:last-child');
- for(let i=0;i<150;i++){const t=i/149,opening=Math.min(1,t/.29,(1-t)/.34),u=Math.min(1,t/.54);
- for(const leaf of pad.querySelectorAll('[data-leaf]'))leaf.setAttribute('transform','translate(0 '+(Number(leaf.dataset.leaf)*15*opening)+')');
- under?.setAttribute('opacity',t<.54?1:0);under?.setAttribute('transform','scale('+(.66+.34*u)+')');lift.setAttribute('opacity',t>=.54?1:0);
- const src=wrap('-18 -18 36 36',kickPixels,kickPixels,defs+xml(pad)+xml(lift));kc.drawImage(await pic(src),(i%16)*kickPixels,Math.floor(i/16)*kickPixels);}
- pictures.Kickoff=kick.toDataURL();
- const fieldHatch=art.hatch.cloneNode(true),hatchPixels=256,hatchSheet=canvas(8*hatchPixels,7*hatchPixels),hatchContext=hatchSheet.getContext('2d');
- for(let i=0;i<49;i++){
-  const t=i/48;
-  for(const leaf of fieldHatch.querySelectorAll('[data-leaf]'))leaf.setAttribute('transform','translate(0 '+(Number(leaf.dataset.leaf)*15*t)+')');
-  hatchContext.drawImage(await pic(wrap('-18 -18 36 36',hatchPixels,hatchPixels,defs+xml(fieldHatch))),(i%8)*hatchPixels,Math.floor(i/8)*hatchPixels);
- }
- pictures.EquipmentLift=hatchSheet.toDataURL();
  for(const mount of svg.querySelectorAll('[aria-label^="Trappe polyvalente"]'))mount.remove();
  if(!motionOnly)await slice('Court',[v.x,v.y,W,H],xml(svg).replace(/^[\s\S]*?<svg[^>]*>/,'').replace(/<\/svg>$/,''));
  const net=createGoalNet(plan.goal);

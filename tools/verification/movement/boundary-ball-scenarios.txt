@@ -1,0 +1,5 @@
+# Same columns as ball-scenarios.txt, followed by carrier x/y immediately after midfield pickup.
+enemy-area-centre 0 0 0 -12 7 -14 -7 0 0 28.5 0
+enemy-area-curve 0 0 0 -12 7 -14 -7 0 0 28.3 3.2
+enemy-area-chord 0 0 0 -12 7 -14 -7 0 0 31.7 4.8
+own-area-carry 0 0 0 -12 7 -14 -7 0 0 -28.5 0

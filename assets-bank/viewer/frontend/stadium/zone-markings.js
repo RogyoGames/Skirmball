@@ -1,4 +1,4 @@
-import {rimPath} from '../level/stadium-layout.js';
+import {edgeDistance,rimPath} from '../level/stadium-layout.js';
 
 // Nine drawing units per metre. The territory rim covers one metre of the floor.
 const unit=9,clearance=.8*unit,cornerRadius=1.5*unit,strokeWidth=.3*unit,pitch=1.8*unit;
@@ -52,6 +52,22 @@ export const sportRailWidth=16, sportPen=1.8, sportClearance=.8*unit;
 export const campStripeWidth=3*sportPen;
 const coords=(x,y)=>x.toFixed(3)+' '+y.toFixed(3);
 const ringPitch=2*Math.PI*9*unit/44;
+const boardGap=2;
+const markingInset=sportRailWidth/2+boardGap+sportPen/2;
+
+// Retain the curve from its first crossing of the requested boundary.
+function trimLineStart(points,signedDistance){
+  const first=points.findIndex(p=>signedDistance(p)>=0);
+  if(first<=0)return first===0?points:[];
+  const a=points[first-1],b=points[first];
+  const at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  let low=0,high=1;
+  for(let i=0;i<24;i++){
+    const mid=(low+high)/2;
+    if(signedDistance(at(mid))<0)low=mid;else high=mid;
+  }
+  return [at(high),...points.slice(first)];
+}
 
 // The original nine-metre Shutout ring has 44 dashes covering 64% of each
 // period. Fit the same physical pitch to each quadrant and split the gap at the axes.
@@ -73,7 +89,7 @@ function brokenArc(cx,radius,start,sweep,leds){
 // floor gives the lit ends a margin before the first painted line.
 export const annexLanding={halfWidth:18,depth:36};
 
-function upperTouchline(g,inset,endX,goalHalf){
+function lockerSide(g,inset,endX,goalHalf){
   const radius=1.35*unit;
   let centres=insideRim(g.baseBorder,inset+radius);
   centres=clip(clip(centres,([x])=>x+endX-radius),([x])=>endX-radius-x);
@@ -90,15 +106,15 @@ function upperTouchline(g,inset,endX,goalHalf){
     }
   }
 
-  // Follow the existing rounded touchline and its end-line return. Displace
-  // only the stretch alongside the entrance, blending back into the rail.
+  // Build the approved rounded locker recess in the doorway's local frame.
+  // Its shoulders and landing are shared by the floor and the camp boundary.
   const gate=g.annexes.find(g=>g.team==='b'),angle=gate.a*Math.PI/180;
   const tx=Math.cos(angle),ty=Math.sin(angle),depth=annexLanding.depth+11;
   const shoulder=34,flat=annexLanding.halfWidth+2;
   const result=[chain[0]];
   chain.push([endX,-goalHalf]);
   for(let i=1;i<chain.length;i++){
-    const a=chain[i-1],b=chain[i],count=Math.max(1,Math.ceil(distance(a,b)/(Math.min(a[0],b[0])<g.w*.4&&Math.max(a[0],b[0])>-g.w*.4?.23:3)));
+    const a=chain[i-1],b=chain[i],count=Math.max(1,Math.ceil(distance(a,b)/3));
     for(let j=1;j<=count;j++){
       const x=a[0]+(b[0]-a[0])*j/count,y=a[1]+(b[1]-a[1])*j/count;
       const dx=x-gate.x,dy=y-gate.y,u=dx*tx+dy*ty,v=-dx*ty+dy*tx;
@@ -130,34 +146,43 @@ function upperTouchline(g,inset,endX,goalHalf){
       approachDepth=Math.min(approachDepth,v-gap);
     }
   }
-  // For the raised wings compute the inner envelope of a disc rolled along
-  // the rail. A vertical translation alone narrows the margin on the slopes.
-  const rail=g.border.map((p,i)=>[p,g.border[(i+1)%g.border.length]])
-    .filter(([a,b])=>a[1]<0&&b[1]<0&&Math.min(a[0],b[0])<g.w*.4+inset&&Math.max(a[0],b[0])>-g.w*.4-inset);
-  const chainWithWings=result.map(([x,y])=>{
-    if(Math.abs(x)>g.w*.36+inset)return [x,y];
-    let edge=-Infinity;
-    for(const [a,b] of rail){
-      const dx=b[0]-a[0];if(dx<=0||x<a[0]-inset||x>b[0]+inset)continue;
-      const slope=(b[1]-a[1])/dx;
-      const foot=Math.max(a[0],Math.min(b[0],x+inset*slope/Math.hypot(1,slope)));
-      edge=Math.max(edge,a[1]+(foot-a[0])*slope+Math.sqrt(Math.max(0,inset*inset-(x-foot)**2)));
+  // Cut the pocket at its outer shoulder. The floor, weapon boundary and
+  // paint all use this return to the wall; only the housing hides its end.
+  const notch=trimLineStart(boundary,p=>localX(p)+flat+shoulder*2/3);
+  // Join the wall return to the straight diagonal with one tangent bend.
+  // Sampling the displaced shoulder here used to leave a second kink near the wall.
+  const x=notch[0][0];
+  const join=notch.findIndex(p=>p[0]>=x+unit);
+  let shoulderPoints=notch;
+  if(join>0 && join+1<notch.length){
+    const end=notch[join],next=notch[join+1];
+    const slope=(next[1]-end[1])/(next[0]-end[0]);
+    if(Number.isFinite(slope) && slope>0 && end[1]-(end[0]-x)*slope>notch[0][1]){
+      const cornerY=end[1]-(end[0]-x)*slope;
+      const startY=Math.max(notch[0][1],cornerY-distance([x,cornerY],end));
+      shoulderPoints=Array.from({length:17},(_,i)=>{
+        const t=i/16,q=1-t;
+        return [x+t*t*(end[0]-x),q*q*startY+2*q*t*cornerY+t*t*end[1]];
+      }).concat(notch.slice(join+1));
     }
-    return [x,Number.isFinite(edge)?edge:y];
-  });
-  return {chain:chainWithWings,approachDepth};
+  }
+  const north=[[x,g.rangeAt(x)[0]],...shoulderPoints.slice(0,-1),[endX,-goalHalf]];
+  const paintedNorth=trimLineStart(north,p=>edgeDistance(p,g.border)-sportRailWidth/2);
+  return {north,paintedNorth,approachDepth};
 }
 
 export function courtMarkings(g,plan){
   const inset=sportRailWidth/2+sportClearance+sportPen/2;
   // The outside of the end-line paint meets the front face of each camp.
   const endX=g.goalLine-sportPen/2;
-  const {chain:top,approachDepth}=upperTouchline(g,inset,endX,plan.goal*4.5);
-  const bottom=top.map(([x,y])=>[-x,-y]).reverse();
-  const wings=[top,bottom],surface=[...top,...bottom.slice().reverse()];
+  const half=plan.goal*4.5;
+  const {north,paintedNorth,approachDepth}=lockerSide(g,inset,endX,half);
+  const south=[[endX,half],[endX,g.rangeAt(endX)[1]]];
+  const right=[...north,...south],mirror=([x,y])=>[-x,-y];
+  const left=right.map(mirror);
+  const top=g.border.filter(([x,y])=>y<0 && x>-endX && x<north[0][0]).sort((a,b)=>a[0]-b[0]);
+  const surface=[...top,...right,...top.map(mirror),...left];
   const parts=[];
-  let length=0;
-  const wingPaths=[];
   function add(kind,d,x,y,extra={}){
     parts.push({kind,d,x,y,station:(x+endX)/(2*endX),...extra});
   }
@@ -170,47 +195,44 @@ export function courtMarkings(g,plan){
     const leds=[];
     add(kind,brokenArc(x,r,start,sweep,leds),midX,0,{...extra,leds});
   }
-  for(const [side,chain] of wings.entries()){
-    const rim=rimPath(chain);
-    length=rim.stations[chain.length-1];
-    wingPaths.push('M'+chain.map(([x,y])=>coords(x,y)).join('L'));
-    // Only the light is divided into sections. The underlying paint is continuous.
-    const count=Math.ceil(length/16);
-    let vertex=1;
-    for(let i=0;i<count;i++){
-      const a=i*length/count,b=(i+1)*length/count,along=(a+b)/2;
-      const first=rim.at(a),last=rim.at(b),mid=rim.at(along);
-      let d='M'+coords(first.x,first.y);
-      while(vertex<chain.length && rim.stations[vertex]<=b){
-        if(rim.stations[vertex]>a && rim.stations[vertex]<b)d+='L'+coords(chain[vertex][0],chain[vertex][1]);
-        vertex++;
+  function campLine(points,team){
+    const leds=[];
+    let length=0;
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],span=distance(a,b);
+      if(span<epsilon)continue;
+      const steps=Math.ceil(span/12);
+      for(let j=0;j<steps;j++){
+        const point=t=>coords(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);
+        leds.push({d:'M'+point(j/steps)+'L'+point((j+1)/steps),position:length+span*(j+.5)/steps});
       }
-      d+='L'+coords(last.x,last.y);
-      add('wing',d,mid.x,mid.y,{along,station:side===0?along/(2*length):1-along/(2*length)});
+      length+=span;
     }
+    for(const led of leds)led.position/=length;
+    add('endLine','M'+points.map(p=>coords(...p)).join('L'),...points[0],{team,leds});
   }
-  const radius=Math.min(g.h*.34,endX*.27,76),outerY=g.outerHeight-inset;
+  const paintedSouth=trimLineStart([...south].reverse(),p=>edgeDistance(p,g.border)-markingInset).reverse();
+  const radius=7.5*unit,outerY=g.h-markingInset;
   const halfwayEnd=radius+ringPitch*.32+sportPen/2;
   for(const side of [-1,1]){
     vertical('halfway',0,side*outerY,side*halfwayEnd);
   }
   ring('centre',0,radius,-Math.PI/2,Math.PI*2,0);
+  // The arc apex replaces the former short mark, independently of the net opening.
+  const goalAreaRadius=31.5+23-sportPen/2;
   for(const goal of g.goals){
-    const sign=Math.sign(goal.x),x=sign*endX,half=plan.goal*4.5,collar=half+15;
-    for(const wing of wings){
-      const edge=(sign<0?wing[0]:wing.at(-1))[1];
-      vertical('endLine',x,edge,Math.sign(edge)*half,{team:goal.team});
-    }
+    const sign=Math.sign(goal.x),x=sign*endX,collar=goalAreaRadius;
+    for(const side of [paintedNorth,paintedSouth])campLine(sign<0?side.map(mirror):side,goal.team);
     ring('goalArc',x,collar,-Math.PI/2,-sign*Math.PI,x-sign*collar,{team:goal.team});
     vertical('goalLine',x,-half,half,{team:goal.team});
   }
   // Follow the inner face of the rear rail and stop each rounded tip inside the camp.
-  const stripeInset=sportRailWidth/2+2+campStripeWidth/2;
+  const stripeInset=sportRailWidth/2+boardGap+campStripeWidth/2;
   const stripeEnd=Math.max(g.goalLine+sportClearance,Math.abs(g.annexes[0].x)+g.annexes[0].clear/2+campStripeWidth);
   const rear=clip(insideRim(g.baseBorder,stripeInset),p=>p[0]-stripeEnd);
   const upper=upperChain(rear).slice(1);
   const campStripe=[...upper,...upper.slice(0,-1).reverse().map(([x,y])=>[x,-y])];
-  return {parts,length,radius,surface,campStripe,approachDepth,wingPath:wingPaths.join('')};
+  return {parts,radius,goalAreaRadius,goalAreaX:endX,surface,campStripe,approachDepth,campLines:[left,right],innerWall:insideRim(g.baseBorder,sportRailWidth/2)};
 }
 
 function fillet(a,p,b){

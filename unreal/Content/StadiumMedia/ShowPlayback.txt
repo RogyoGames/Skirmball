@@ -1920,11 +1920,12 @@ const data = new Float32Array(stageBuffer);
 const ids = ['floor','stands','rim','walls','gates','ground','lifts','zones','beacon','props','annex','approach','sockets','ads'];
 const effects = ['fixtures','floor','tiers','rings','crowd'];
 const names = ['match','night','copper','danger','explosive','victory','return','demo','custom'];
+if(globalThis.sportCourt)Object.assign(looks.profiles.match.mix.channels.zones,{color:'#cce9d5',level:52,pattern:'steady'});
 const frame = new LightingTransition(looks.profiles.match.mix);
 const clocks = [new NeonClock(-1), new NeonClock(1)];
 const heads = [null,null];
 let base = looks.profiles.match.mix, custom = null, live = null, until = Infinity;
-let clock = 0, demo = -1, index = 0;
+let clock = 0, approachCycle = 0, wallCycle = 0, demo = -1, index = 0;
 const rgbCache = new Map();
 function rgb(hex) {
   if (!rgbCache.has(hex)) {
@@ -1957,6 +1958,8 @@ function recall(id,override) {
 function advance(dt) {
   clock+=dt;frame.advance(dt);
   const c=frame.frame.channels;
+  wallCycle=(wallCycle+dt*c.walls.speed/100)%100;
+  approachCycle=(approachCycle+dt*c.approach.speed/100)%1;
   clocks[0].advance(dt,210/data[8]*c.rim.speed/100,c.rim.travelDirection,c.rim.period);
   clocks[1].advance(dt,c.zones.speed/400,frame.frame.direction,c.zones.period);
 }
@@ -2008,8 +2011,29 @@ globalThis.updateShow = function() {
     }
   });
   write(18,clock,f.glow/100,active,demo);
+  const approach=f.channels.approach;
+  const depth=approach.depth/100;
+  const pulse=phase=>1-depth+depth*(.5+.5*Math.cos(phase*2*Math.PI))**3;
+  const row=step=>{
+    const travel=pulse(approachCycle-step/3),together=pulse(approachCycle);
+    const blend=approach.weights;
+    if(blend)return blend.travel*travel+blend.pulse*together+blend.steady*.72;
+    return approach.pattern==='travel'?travel:approach.pattern==='pulse'?together:.72;
+  };
+  write(19,row(0),row(1),row(2),base.fx.rings.speed);
   for(let k=0;k<2;k++){
     const c=f.channels[k?'zones':'rim'];
     for(let i=0;i<64;i++)data[12+84*4+k*64+i]=neonPower(c,clocks[k],i/64);
+  }
+  // The Stadium desk addresses the recessed wall lamps independently from the long tubes.
+  const walls=f.channels.walls;
+  const wallPhase=wallCycle*.26;
+  const wallDepth=walls.depth/100;
+  const wallCrest=x=>1-wallDepth+wallDepth*(.5+.5*Math.cos(x*2*Math.PI))**3;
+  for(let i=0;i<15;i++){
+    const travel=wallCrest(wallPhase+i/15), pulse=wallCrest(wallPhase);
+    const blend=walls.weights;
+    data[12+116*4+i]=blend ? blend.travel*travel+blend.pulse*pulse+blend.steady*.72
+        : walls.pattern==='travel' ? travel : walls.pattern==='pulse' ? pulse : .72;
   }
 };

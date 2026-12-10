@@ -1,10 +1,12 @@
 #include "SportMatch.h"
+#include "RulePoseReplay.h"
 #include <fstream>
 #include <iomanip>
+#include <iostream>
 #include <sstream>
 #include <string>
 
-int WriteBallTrace(const char *Cases, const char *Output)
+int WriteBallTrace(const char *Cases, const char *Output, bool WithSockets, const FRulePoseStep& AfterStep)
 {
     using namespace Skirmball;
     std::ifstream Scenarios(Cases);
@@ -14,6 +16,7 @@ int WriteBallTrace(const char *Cases, const char *Output)
     {
         return 2;
     }
+    std::cout << std::setprecision(9);
     Drawings << std::setprecision(9);
     Trace << std::setprecision(9);
     std::string Line;
@@ -32,6 +35,8 @@ int WriteBallTrace(const char *Cases, const char *Output)
         {
             return 2;
         }
+        FPoint CarrierStart;
+        const bool PlaceCarrier = bool(Row >> CarrierStart.X >> CarrierStart.Y);
         FSportMatch Match(2);
         Match.Transport(0, {}, false);
         Match.Transport(1, Mate, false);
@@ -62,7 +67,9 @@ int WriteBallTrace(const char *Cases, const char *Output)
             {
                 Inputs[1].Move = {0, 1};
             }
+            if (PlaceCarrier && Step == 1) { Match.Transport(0, CarrierStart, false); }
             Match.StepLocal(Inputs, 15);
+            if (AfterStep) { AfterStep(Match, Step); }
             for (int Seat = 0; Seat < Match.NumPlayers(); ++Seat)
             {
                 float Channels[32]{};
@@ -74,6 +81,20 @@ int WriteBallTrace(const char *Cases, const char *Output)
                     Drawings << ' ' << Channel;
                 }
                 Drawings << '\n';
+                if (WithSockets)
+                {
+                    std::cout << Name << ' ' << Step << ' ' << Seat;
+                    for (float Channel : Channels) { std::cout << ' ' << Channel; }
+                    std::cout << std::endl;
+                    FChallengerSockets Sockets;
+                    if (!(std::cin >> Sockets.Carry.X >> Sockets.Carry.Y >> Sockets.Outlet.X >> Sockets.Outlet.Y
+                          >> Sockets.Direction.X >> Sockets.Direction.Y >> Sockets.Seconds >> Sockets.Equipment)
+                        || Sockets.Seconds != Channels[0])
+                    {
+                        return 2;
+                    }
+                    Match.CompleteChallengerPose(Seat, Sockets);
+                }
             }
             const auto &B = Match.Ball();
             const auto &Player = Match.Player(0);

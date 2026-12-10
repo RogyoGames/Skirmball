@@ -4,6 +4,18 @@ The launch plan as of 2026-12-06 is a self-published, paid digital release on **
 
 The shipping clients should already contain the complete online flows. The authoritative service should be deployed, tested and ready to admit matches on launch day. Opening either mode should take minutes and work with the installed client. This is a delivery target. Console approval, network performance and hosting capacity still need validation. The cloud provider and measured capacity remain open.
 
+The December reference port introduced protocol 9, followed by protocol 10 for court-boundary reactions and protocol 11 for rescue phases, anchored knockout events and optical scans. Only active scanning vehicles carry scan timing and geometry. Both the local and the network renderer build the hover motion, team glyph and scan from that state. Protocol 13 carries robot-specific presentation state, including turret aim, track travel, the barricade's extension and the recovery cue. Protocol 14 adds wreck identity, soot variant, clearing progress and the active fall animation. Remote cleaner tracks use the authoritative boost and wipe states. Goalkeeper prediction also uses the player’s team and the dash speed. Protocol 15 transmits the stock cycle, its last refresh tick and the referee’s six gate states. Door positions, locker plan geometry and the signal animation sequence come from the shared court or client media. Both endpoints must use the same revision. Match frames carry the authority’s regulation clock, winner, celebration time, team restart priority, loadouts, deployed-equipment state and projectile fade. The finished frame also carries each player's results. These additions use the existing input, snapshot and presentation clocks. The human 4v4 acceptance below remains tied to its protocol 8 build.
+
+Protocol 16 carries the authoritative projectile and effect state used by the local and remote ordnance renderers. Clients place and animate the court and projectile art using their presentation clock. The network input sender now uses monotonic elapsed wall time at 60 Hz. This keeps independent seats on cadence even when Unreal's headless frame delta differs from elapsed time. The lab records sender rate per seat and checks it against the referee cadence across couch and independent-client layouts. [Packaged verification](delivery-verification.md#approved-unity-port-9-december-2026)
+
+The protocol 17 client can recover the onset of a confirmed ball charge from the next sample's quantized charge and the existing possession history. Arena-80 also uses shared rotation and decay arithmetic for authority and local rules. Its regulation 4v4 reproduces the approved player's recorded gameplay state on Windows and Ubuntu. This is separate from network display timing and hosted capacity. [Gameplay and online measurements](delivery-verification.md#approved-unity-port-9-december-2026)
+
+Protocol 18 uses two bits per seat to identify an inactive assist, locked target, equipment placement or manual correction. A lock carries a packed entity identifier. Placement and manual correction each carry two signed centimetre coordinates. The client composes the markers for the local seats and derives the radius and animation from the agreed artwork. Positions and robot identities use the same presentation timeline as the corresponding actors. Both peers must use protocol 18. [Couch and assist checks](unity-parity.md#port-against-the-approved-player-9-december-2026)
+
+Protocols 23 and 24 reduced repeated projectile appearance and identity data. Over 320 identical recorded states, the median packet payload fell from 823 to 656 bytes, the maximum from 1,168 to 865 and every decoded field agreed. Protocol 25 adds a single goal-limit flag to finished states, so all seats display the actual match-ending rule even for a custom limit. The regular playing frame keeps its protocol-24 payload. The current Ubuntu 26.04 referee package runs the approved pose geometry inside the process using V8; the same authored geometry also runs under QuickJS for comparison. The hosting decision still requires measured concurrent-match capacity. [Network and referee measurements](delivery-verification.md#foreground-match-series-9-december-2026)
+
+Protocol 26 represents ambulance pickup and delivery with the elapsed 120 Hz rule step, relative to the enclosing snapshot. Six bits cover all 49 transfer positions. Twelve bits describe the beam direction and the target retains its court-space centimetres. The active scan uses six fewer bits than in version 25. Every packet carries enough state to resume the effect after loss. This version requires a matching client and referee at connection time. [Approved-player and degraded-route checks](unity-parity.md)
+
 ## What opens and when
 
 | Stage | Player experience | Opening decision |
@@ -36,6 +48,28 @@ Run the Unreal dedicated server on Ubuntu 26.04 under WSL2. Independent Windows 
 
 Build the dedicated Server target and client from the same C++ sources. The authority owns movement, collision, robots, projectiles, abilities, clock and scoring. Clients own animation, camera, crowd, lighting and audio. Begin with Unreal networking and profile the cost of each replicated group before specializing. Benchmark matches per machine including process memory and networking. Compare compact game-specific messages against engine replication only on equivalent workloads.
 
+### Eight-player network conditions
+
+Repeat the 4v4 with one foreground observer and seven independent input clients against the local Ubuntu referee. Keep the link seed and robot level fixed to compare network changes, then vary the pressure and the observer seat. The local input continues through the player's own link. The baseline uses commit `358a8df` with clean seat 7 and seven impaired connections. All delay figures below are per direction; configurations are synthetic lab conditions.
+
+| Condition | Seat 7 and the other links |
+| --- | --- |
+| Clean control | All links use the real local path with zero injected delay. |
+| Accepted eight | Seat 7 is clean. Seats 0–6 use the original pessimistic latency, jitter, bursts, loss, reordering and duplication. |
+| All pessimistic | All eight use the original profile. Seat 7 adds 85 ms each way. |
+| Mixed eight | Eight distinct profiles from 12 to 72 ms, with increasing jitter and loss. |
+| Observer degraded | Seat 7 adds 65 ms, 18 ms jitter and 1.5% random loss. The others use their mixed profiles. |
+| Observer severe | Seat 7 adds 145 ms, 35 ms jitter, 5% random loss, bursts, duplication and reordering. |
+| Observer uplink | The observer sends through the severe path and receives through a 12 ms path. |
+| Observer downlink | The observer sends through a 12 ms path and receives through the severe path. |
+| Observer jitter | Seat 7 adds 65 ms with jitter up to 60 ms each way. |
+| Observer bursts | Seat 7 adds 35 ms with 4 ms jitter and three consecutive losses per 151 datagrams. |
+| All severe | Eight links range from 25 to 165 ms with 40 ms jitter, 4.5% random loss, bursts, duplication and reordering. |
+
+For a physical controller on the eighth connection, pass `observer-degraded`, `observer-severe`, `observer-uplink` or `observer-downlink` to the same `local-network.mjs` launcher with `play-continuous` and team layout `0/0/0/0/1/1/1/1`. Its ready receipt lists both directions for every seat. The original `play-continuous pessimistic` command preserves the human-approved clean eighth seat. The launch performance target is 120 FPS at a minimum viewport of 1920 × 1080 with rendering uncapped. Record the foreground window, the engine frame-time distribution, complete one-second frame counts and visible remote pose holds separately.
+
+Run `node tools/verification/review-match-matrix.mjs WINDOWS_CLIENT LINUX_SERVER [CONDITION ...]`. The launcher gives one match the desktop and ports at a time. `SKIRMBALL_MATCH_SECONDS`, `SKIRMBALL_FILM_ROBOTS` and `SKIRMBALL_LINK_SEED` control measured duration, robot danger and network randomness. Examine frame intervals, repeated moving drawings, input receipts and ordered actions on the same timeline. The last pushed configuration is a comparison point for future client changes. [Conditions](../tools/verification/match-conditions.mjs) · [Match runner](../tools/verification/review-match-matrix.mjs)
+
 ### Accepted netcode baseline (protocol 8)
 
 On 8 December 2026 the project owner accepted the perceived motion of remote Challengers during a playable 4v4 on this PC. Use this implementation as the baseline for the fuller gameplay port when the approved Unity reference arrives. Keep the two playtest conditions distinct when repeating that judgement. [Playtest conditions and measurements](delivery-verification.md#protocol-8-playtest-acceptance)
@@ -49,6 +83,12 @@ On 8 December 2026 the project owner accepted the perceived motion of remote Cha
 | Short gaps in remote running | The confirmed event clock stops at the last known tick. Ordinary running animation can coast for up to six ticks (100 ms). Position follows the last known velocity for one tick, then brakes within two ticks of travel. Small corrections under one metre blend over four confirmed ticks. Carrying, dashing, cover, locker transitions and kickoff have their own confirmed poses. Render the due exoskeleton sprite with its matching hand socket so the ball and hand stay on the same animation sample. |
 
 The rendering target is 120 FPS with an uncapped Windows client. A 60 Hz referee can deliver smooth remote movement because the client samples between authoritative ticks on every render frame. The cost of the remote buffer is that opponents appear slightly further in the past as their observed delivery becomes irregular. The referee retains the final say on contested receptions, collisions and scoring. [Input and reconciliation](../unreal/Source/Skirmball/Private/Network/MatchController.cpp) · [Remote playback](../unreal/Source/Skirmball/Private/Network/RemoteMatchHistory.cpp) · [Exoskeleton presentation](../unreal/Source/Skirmball/Private/Presentation/ChallengerPresentation.cpp)
+
+Protocol 16 clients can reconstruct the start of an already confirmed ball flight across a missed snapshot from the original release time and subsequent samples. Protocol 17 also sends the seat of the leading defender and, after a goal, the credited finisher and assistant. Each subject uses the roster size plus one possible value for an unassigned seat. The client aims its two lamps at the displayed player positions and animates the lamps, floor and LED show locally. Deploy matching client and referee protocol versions. The input format, 60 Hz referee cadence and presentation delays carry over from the previous package.
+
+Protocol 24 shares projectile appearance data within each complete snapshot and compresses consecutive identifiers and repeated birth ticks. On the same 320 match states, median and maximum encoded sizes were 656 and 865 bytes, compared with 726 and 1,014 under protocol 23. Windows and Ubuntu recovered the same data. The eleven eight-connection matches still included a 104 ms visible hold on the high-jitter observer, even though ten owner corrections arrived during the wider gap between world states. Treat full-world delivery and local input acknowledgement as separate measurements. [Protocol and match evidence](delivery-verification.md#december-9-viewport-and-input-measurements)
+
+The Linux referee also has a measured geometry-runtime comparison. Its full shared C++ simulation and the numeric inputs and outputs of each rig stay the same. In two 75-second eight-connection Development comparisons on this PC, V8 reduced total referee CPU while increasing resident memory by 51–56 MB. The existing QuickJS runtime remains the portable default. Compare both CPU and memory on the selected hosting hardware before projecting simultaneous matches or cost. [Linux geometry runtime evidence](delivery-verification.md#december-9-viewport-and-input-measurements)
 
 ### Further protocol experiments
 

@@ -8,6 +8,7 @@
 class AArenaGameMode;
 class AMatchController;
 class SConstraintCanvas;
+class SButton;
 namespace Skirmball { struct FMatchPreparation; class FLoadout; }
 
 class SMatchPreparationPanel final : public SCompoundWidget
@@ -26,12 +27,13 @@ private:
     using FTest = TAttribute<bool>;
     using FAction = TFunction<void()>;
     void DrawTeam();
+    void SetCapacityContent(const TSharedRef<SButton>& Button, TAttribute<int32> Item, FTest Selected, bool InSlot);
     void DrawFleet();
     void DrawAi();
     void Place(float X, float Y, float W, float H, const TSharedRef<SWidget>& Widget);
     void Box(float X, float Y, float W, float H, FLinearColor Color);
     void Label(float X, float Y, float W, float H, FCaption Text, float Size, bool bMuted = false);
-    TSharedRef<SWidget> Button(float X, float Y, float W, float H, FCaption Text, FAction Action, FTest Selected = false, FTest Enabled = true);
+    TSharedRef<SButton> Button(float X, float Y, float W, float H, FCaption Text, FAction Action, FTest Selected = false, FTest Enabled = true);
     FSlateFontInfo Font(float Size, int Face) const;
     Skirmball::FMatchPreparation& Draft() const;
     Skirmball::FLoadout& Kit() const;
@@ -39,11 +41,12 @@ private:
     TWeakObjectPtr<AMatchController> Owner;
     TWeakObjectPtr<AArenaGameMode> Mode;
     TSharedPtr<SConstraintCanvas> Canvas;
-    TSharedPtr<FCompositeFont> Fonts[3];
+    TWeakObjectPtr<class UMatchFonts> Fonts;
     FButtonStyle Buttons;
     FSliderStyle Sliders;
     bool bFleetModifier = false;
     FSlateRoundedBoxBrush PanelBrush {FLinearColor::White, 12.f};
-    FSlateBrush Portraits[9];
+    FSlateBrush Portraits[7];
+    FSlateBrush CapacityBrushes[10];
 };
 #endif

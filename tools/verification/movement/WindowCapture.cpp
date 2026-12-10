@@ -52,14 +52,20 @@ struct GameWindow
         Session.StartCapture();
     }
 
+    Capture::Direct3D11CaptureFrame NextFrame()
+    {
+        auto Frame = Pool.TryGetNextFrame();
+        if (!Frame || Frame.ContentSize().Width != Width || Frame.ContentSize().Height != Height) { return nullptr; }
+        Timestamp = Frame.SystemRelativeTime().count();
+        return Frame;
+    }
+
     bool Read(unsigned char* Pixels, int X, int Y, int Columns, int Rows, size_t Capacity, int64_t Earliest = 0)
     {
         if (!Pixels || X < 0 || Y < 0 || Columns < 1 || Rows < 1 || X > Width-Columns || Y > Height-Rows ||
             size_t(Columns) * Rows * 4 > Capacity) { return false; }
-        auto Frame = Pool.TryGetNextFrame();
-        if (!Frame || Frame.ContentSize().Width!=Width || Frame.ContentSize().Height!=Height) { return false; }
-        Timestamp = Frame.SystemRelativeTime().count();
-        if (Timestamp < Earliest) { return false; }
+        auto Frame = NextFrame();
+        if (!Frame || Timestamp < Earliest) { return false; }
         auto Access = Frame.Surface().as<Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
         com_ptr<ID3D11Texture2D> Texture;
         check_hresult(Access->GetInterface(__uuidof(ID3D11Texture2D),Texture.put_void()));
@@ -122,6 +128,13 @@ extern "C" __declspec(dllexport) int ReadGameWindowRegionAfter(GameWindow* Sourc
     int X, int Y, int Width, int Height, size_t Capacity, int64_t Earliest)
 {
     try { return Source->Read(Output, X, Y, Width, Height, Capacity, Earliest) ? 1 : 0; }
+    catch (...) { return -1; }
+}
+
+// Observe composition cadence without a synchronous GPU-to-CPU pixel transfer.
+extern "C" __declspec(dllexport) int64_t ReadGameWindowTime(GameWindow* Source)
+{
+    try { return Source->NextFrame() ? Source->Timestamp : 0; }
     catch (...) { return -1; }
 }
 
