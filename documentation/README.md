@@ -5,7 +5,6 @@ Start with the [Skirmball development manual](development-manual.md) for all pro
 - [Sport and responsibilities](game-rules.md)
 - [C++ conventions and platform architecture](cpp-architecture.md)
 - [Launch, online design, cost and schedule](launch-and-online-play.md)
-- [Reference experiments and porting evidence](skirmball-online-readiness.md)
 - [Verification](verification.md)
 - [Debugging from a player report to a measured cause](verification.md#investigating-a-visible-defect), [reproducing the network matches](verification.md#reproducing-the-foreground-network-investigation) and [closing an investigation](verification.md#reading-the-evidence-and-deciding-when-to-stop)
 - [Level authoring](level-authoring.md) and [stadium lighting](shutout-lighting-transitions.md)

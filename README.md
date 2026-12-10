@@ -1,6 +1,6 @@
 # Skirmball
 
-Skirmball is developed and validated in Unreal C++. Arena-178 is the accepted migration baseline. Unity was the first prototype and is archived.
+The Unreal C++ game is Skirmball’s sole product reference. Arena-178 is its accepted development baseline.
 
 Start every development or verification task with the [Skirmball development manual](documentation/development-manual.md). It is the entry point named « le manuel de développement ».
 
