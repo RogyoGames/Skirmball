@@ -1,11 +1,14 @@
 # Development record — change name
 
-Copy this file to a descriptive, lower-case, hyphenated filename in this directory. Replace the prompts with the actual record. Update it as work progresses. Link evidence under its existing owner and keep bulky or private data in its designated location. Follow the [development manual](../development-manual.md#authority-change-control-and-notification).
+Use this form at the record step of the [change workflow](../development-manual.md#change-workflow). Replace the prompts with observations from this change. Link to evidence under its existing owner and keep private data in its designated location.
+
+- Branch and starting revision:
+- Current status and remaining work:
 
 ## Request, baseline and notifications
 
 - Request, owner, scope, expected outcome and acceptance conditions.
-- Starting revision, branch, package versions, working-tree changes already present and applicable contracts.
+- Applicable package versions and contracts, and working-tree changes already present.
 - Dated notification history with request, decisions reported during work, any proposed rule or scope change, explicit owner decision if required, and delivery notification. Record the affected rule and disposition. Leave an unanswered proposal pending.
 
 ## Design and testable behavior
