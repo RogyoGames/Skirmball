@@ -32,17 +32,11 @@ An open lane lets the carrier run towards goal. A marked carrier can use a teamm
 
 ## Controller actions
 
-The independent [ball-handling study](C:/Users/user/Desktop/ILS/tmp/59ca85f2-ef55-49e0-9638-b85d92a61707/ballon/index.html) lets one person play or observe each situation. It includes a free 2v2 drill and 4v4 receiver-selection and relay setups. Keyboard, touch and a standard-mapped controller feed the same simulation. Pause before contact to take over, or replay a personal attempt and inspect its trajectory at quarter speed.
-
-Open **Terrain** to play. **Caméra ballon** follows the live ball beside the court. In observation, **Lâcher**, **Mi-vol** and **Contact** seek the actual throw in the selected drill. **Gestes du Challenger** compares the original, empty and carrying poses on the same stride. Both views use the accepted match shell, including its projection at the chest, the lifted flight profile and the neutral wake.
-
-One human controls the focused Challenger. The other players follow the drill or its 2v2 practice pilot. Match libre and the cover drills include two curved wing walls. The traffic drill features a neutral Diffuseur. Seven test capacities are available. Four local human players, the full stadium fleet and services, lighting, crowd cues, annexes and camp terminals belong to the integrated match.
-
-The approved match ball has an amber shell and a curved petrol panel. The editable vector reference preserves its outline and underside shading. [Illustrator artwork](C:/Users/user/Desktop/ILS/tmp/d4fe96d8-000b-4749-b312-7af0485ad125/ballon-ambre-petrole.ai)
+The approved match ball has an amber shell and a curved petrol panel. The editable vector reference preserves its outline and underside shading.
 
 The oval sits against the left pectoral as the chest turns through a walk, sprint or dash. The right hand operates the capacity and the left glove cups the ball. Long weapons use the rifle rail during a sprint. The pistol clips behind the right shoulder.
 
-Assisted and directed passes use the same eight release directions relative to the runner’s course. On forward and forward-diagonal passes the ball leaves its carried position directly. The bent arm opens as the ball tilts into flight. Side and rear passes leave the moving palm. A goal shot has its own charged shoulder wind-up and follow-through. The sharp-edged shadow stays on the floor and a single neutral trail follows the oval. A directed throw rises higher than an assisted pass and a goal shot travels faster and flatter. The selected flight and trail presets are **Plus levé** and **Filet neutre**. [Ball study](C:/Users/user/Desktop/ILS/tmp/d4fe96d8-000b-4749-b312-7af0485ad125/ballons/index.html)
+Assisted and directed passes use the same eight release directions relative to the runner’s course. On forward and forward-diagonal passes the ball leaves its carried position directly. The bent arm opens as the ball tilts into flight. Side and rear passes leave the moving palm. A goal shot has its own charged shoulder wind-up and follow-through. The sharp-edged shadow stays on the floor and a single neutral trail follows the oval. A directed throw rises higher than an assisted pass and a goal shot travels faster and flatter. The selected flight and trail presets are **Plus levé** and **Filet neutre**.
 
 ### Match controls by possession
 
@@ -73,7 +67,7 @@ The first web tuning reaches full power in **0.65 s**. In study court units per 
 
 **Where to test.** Both Observer and Jouer include 36 situations. Compare a tap with a fully charged Cross over the same lane in *Passe courte ou passe qui fuse*. Try *Passe en profondeur* and *Dégagement et ballon libre* for the two directed throws. *Marquer le porteur à distance*, *Intercepter et relancer*, *Longer le couvert en courbe* and *Recevoir à couvert* isolate the defensive transitions. *Match libre · 2 contre 2* brings the controls together. Keyboard equivalents are X, T, F and G for Cross, Triangle, Square and R3. Space dashes. Touch buttons follow possession.
 
-## Challenger handling and presentation to carry over
+## Challenger handling and presentation
 
 - Keep the articulated Challenger and exoskeleton, walk and run rhythms, progressive foot pivots, lean in turns and active-capacity stow/draw during fast running. Aim or fire takes priority over sprint. Preserve the responsiveness of the reviewed web study.
 - Partial L2 gives free aim. Full L2 adds acquisition when an opponent is available and keeps free aim otherwise. The right stick changes targets and easing L2 releases the lock. Aiming allows strafing. The Challenger can dash in any direction while aiming and firing, continue a burst and chain up to three timed dashes.
@@ -87,7 +81,7 @@ Use the production C++ input mapping and the [Challenger and fleet art guide](ar
 
 Use **graphite** as the stadium fleet's single hull livery. Combat robots threaten Challengers on either team, irrespective of possession. Their attacks can interrupt a run, force a pass or drop a carrier. Robots never collect or intercept the ball. Their danger comes from displacing or eliminating the players. Players can destroy a robot to clear a route or exploit its attack pattern to shake a marker. A change of possession leaves robot allegiance unchanged.
 
-| Robot | Role in the prototype |
+| Robot | Role in the arena |
 | --- | --- |
 | Lourd | Heavy combat robot with a visible red projectile. It brings a heavier threat to a route. |
 | Rapide | Fast mobile attacker with visible red projectiles. Also arrives as the Porteur's passenger. |

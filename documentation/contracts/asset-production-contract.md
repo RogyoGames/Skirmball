@@ -1,11 +1,11 @@
 # Asset production contract
 
-The active game target is Unreal. The Unity installation details below document the archived prototype pipeline. For new game deliveries follow the [Unreal development manual](development-manual.md) and verify the assets in the packaged Unreal client.
+For game deliveries follow the [Unreal development manual](../development-manual.md) and verify the assets in the packaged Unreal client.
 
 The bank is the sole authority for admitted source. Prepare proposals with the
 same format inside an owned active temporary space. User agreement is scoped to
 the reviewed revision/appearance in conversation; no acceptance registry substitutes
-for it. See the [production skill](../.agents/skills/asset-production/SKILL.md).
+for it. See the [production skill](../../.agents/skills/asset-production/SKILL.md).
 
 ## Vector source and generated delivery
 
@@ -102,10 +102,10 @@ Asset IDs are family/lower-kebab-name and match their source directory.
 Level placement belongs to versioned level documents and is edited in Level Editor.
 
 The accepted authoring direction for drawn assets is editable SVG, with a shared
-rasterization step preparing the selected resolution for inspection and Unity.
+rasterization step preparing the selected resolution for inspection and game delivery.
 SVG is intended to remain bank source; generated raster copies stay derived.
 The common preparer accepts SVG, PNG and WebP. SVG is consumed, hashed and retained
-by admission; only its PNG delivery goes to the viewer and Unity installation.
+by admission; the viewer consumes its PNG delivery.
 Do not admit only a flattened PNG and lose its editable drawing.
 
 Schema 1 sprite example:
@@ -149,11 +149,10 @@ named by `configurations[].atlases[].emission` in `delivery.json`. Read its red
 channel at the color sprite's UVs. Both pages use the same rectangles, offsets,
 pivots and gutters. An emitting frame carries `emissive:true`. A frame without
 a mask has zero coverage, and a selection without masks only delivers its color
-atlas. The portable ZIP and Unity install include all declared pages. The
-installer imports the mask as linear data. The game material supplies color and
+atlas. The portable ZIP includes all declared pages. Read the mask as linear data. The game material supplies color and
 intensity per robot. Light falling on nearby surfaces is a separate scene effect.
 
-Iron Live uses the status lens for steady red in combat and green at time expiry
+The combat artwork uses the status lens for steady red in combat and green at time expiry
 as surviving robots withdraw. Use separate artwork for weapon or ability lights
 with independent timing. The intermission cleaner retains its two amber service
 beams and red boost.
@@ -249,8 +248,6 @@ Each sprite revision also builds a deterministic `atlas.zip`, containing only
 No SVG, AI, private manifest or workstation path is included. The existing viewer
 download action offers the displayed PNG or the whole asset's atlas + JSON ZIP.
 ZIP GETs stream a published file; they never build/archive/rasterize on demand.
-Generated ZIPs participate in checked delivery reuse but are not copied into Unity.
+Generated ZIPs participate in checked delivery reuse.
 
-Unity installation accepts admitted bank source only and copies atlas textures
-without resizing plus the generated JSON. It does not create a runtime animation
-adapter, validate editor import, build a scene or claim console support.
+For a runtime change, verify the admitted art in the packaged Unreal game at the intended scale, orientation, frame rate and layer.

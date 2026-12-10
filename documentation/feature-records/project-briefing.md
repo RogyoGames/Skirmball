@@ -1,6 +1,6 @@
 # Development record — Skirmball project briefing
 
-On 10 December 2026 the owner requested a fresh conversation briefing when sending the project name alone. The local baseline was `303cf05` on `main`. The owner was informed that the global instructions covered ILS and omitted Skirmball.
+On 10 December 2026 the owner requested a fresh conversation briefing when sending the project name alone. The local baseline was `303cf05` on `main`. The owner was informed that the global instructions omitted Skirmball.
 
 The host's `~/.codex/AGENTS.md` now maps the case-insensitive name to the canonical desktop project. The [project instructions](../../AGENTS.md#project-briefing) own the reading order, read-only Git inspection, distinction between declared work and local edits, and closing question in French. This record and those two instruction files are the only paths changed. A bare-name briefing reads project evidence and asks the owner to choose the next task. A message naming a task proceeds with that task.
 

@@ -26,7 +26,7 @@ Multiple activities can share it, so the agent must account for all of them befo
 deleting the space. Useful unfinished source remains there until admitted, otherwise
 secured, or explicitly abandoned. An end of chat turn is not an end of ownership.
 
-Do not use `unity/` for scratch folders, proposal assets or experimental scenes.
+Keep scratch folders, proposal assets and experimental scenes in their owned temporary space.
 They belong to the owned space. Normal explicitly scoped production source changes,
 generated imports and editor caches retain their existing locations and contracts.
 
@@ -104,9 +104,9 @@ deletion as complete. JSON goes to stdout, diagnostics to stderr, success exit 0
 Persistent user notes/attachments live in local/viewer/, outside tmp/builds.
 Space deletion never removes unresolved feedback. The viewer reconciles missing
 or deleting spaces on reads/startup, including deletion while offline. See
-[viewer publication](../assets-bank/viewer/README.md#ownership-and-publication).
+[viewer publication](../../assets-bank/viewer/README.md).
 
-Archive/original reserve, authored production/Unity source, shared services and
+Archive/original reserve, authored production source, shared services and
 persistent viewer data are outside this ownership. Legacy .tmp/external experiments
 are not automatically owned; only an explicit verified transition can retire them.
 If useful work remains, report id/path/purpose/next step in HANDOFF.md. Otherwise

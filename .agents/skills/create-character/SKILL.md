@@ -1,15 +1,13 @@
 ---
 name: create-character
-description: Create or revise ILS true-top-down cartoon characters in native Illustrator, export their authored animation frames and attachment sockets, and publish reviewable proposals in the existing 2D Viewer. Use for the ILS crew, alongside asset-production.
+description: Create or revise Skirmball true-top-down cartoon characters in native Illustrator, export their authored animation frames and attachment sockets, and publish reviewable proposals in the existing 2D Viewer. Use for Skirmball characters, alongside asset-production.
 ---
 
-# ILS character production
+# Skirmball character production
 
 Read the user's current brief, HANDOFF.md and
-[the character contract](../../../documentation/character-production.md).
-The current numbered briefs and source locations are in
-[the cast document](../../../documentation/iron-live-shutout.md); read it when
-revising these characters rather than inferring approval from their publication.
+[the character contract](../../../documentation/contracts/character-production.md).
+Use the [match rules](../../../documentation/contracts/game-rules.md) and the approved bank revision for the requested role.
 Use the active local asset-production skill for proposal preparation, publication,
 revision, remarks and admission. The current character reference is the accepted
 v15 ginger human and modular held-equipment composition. A reference is not proof
@@ -97,4 +95,4 @@ master or SVG invalidates its old export relationship.
 
 Report which characters/actions were actually inspected and which remain proposed.
 Schema checks, browser inspection and user artistic approval are different. Do not
-silently admit, install in Unity, implement gameplay or create another viewer.
+silently admit artwork, implement gameplay or create another viewer.

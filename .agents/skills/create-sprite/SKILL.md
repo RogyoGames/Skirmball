@@ -1,13 +1,13 @@
 ---
 name: create-sprite
-description: Create or revise ILS 2D buildings, vehicles, people, props, boats, planes, terrain or effects as inspectable sprite source. Use for visible art, alongside asset-production.
+description: Create or revise Skirmball 2D arena art, characters, equipment or effects as inspectable sprite source. Use for visible art, alongside asset-production.
 ---
 
 # Create a sprite
 
-Read documentation/art-direction.md and the user's current visual brief.
+Read documentation/contracts/art-direction.md and the user's current visual brief.
 For characters in the accepted native Illustrator style, also use the active
-create-character skill and documentation/character-production.md. Its animation
+create-character skill and documentation/contracts/character-production.md. Its animation
 and equipment metadata uses this same common sprite pipeline.
 Editable vector drawing is the accepted production direction: exaggerated shapes,
 smooth curves and strong contrasts. Representative artwork remains exploratory;

@@ -4,7 +4,7 @@ Use the accepted Unreal build and the approved action timings when changing game
 
 ## Challenger locomotion
 
-The referee runs at 60 Hz with two 1/120 s gameplay steps per tick. Exercise analogue walking, full-speed reversal, aiming and strafing, chained dashes, entering cover on either side, following a curve and peeking. Compare the movement root, body and sight directions, boot placement and drawn pose. Include the airborne catch and release when verifying the hand socket. The accepted [Challenger drawing](../unreal/Source/Skirmball/Private/Presentation/ChallengerDrawing.h) uses a 424-texel square at 52 texels per metre. Check extremities and transparent margins during a full dash.
+The referee runs at 60 Hz with two 1/120 s gameplay steps per tick. Exercise analogue walking, full-speed reversal, aiming and strafing, chained dashes, entering cover on either side, following a curve and peeking. Compare the movement root, body and sight directions, boot placement and drawn pose. Include the airborne catch and release when verifying the hand socket. The accepted [Challenger drawing](../../unreal/Source/Skirmball/Private/Presentation/ChallengerDrawing.h) uses a 424-texel square at 52 texels per metre. Check extremities and transparent margins during a full dash.
 
 ## Reproducing the replay
 

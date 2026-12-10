@@ -1,0 +1,7 @@
+# Stadium lighting
+
+The accepted Unreal arena defines the court, wall and receiver lights. The winning goal couples the scoring side, goal position, crowd, lighting and sound. Keep those cues on the same match phase for couch seats and remote observers. A client recovering during a celebration needs the active phase and its age. A client arriving on the results screen should stay there in silence.
+
+The [stadium lighting implementation](../../unreal/Source/Skirmball/Private/Presentation/StadiumLight.cpp) draws the court and its light data. [Lighting direction](../../unreal/Source/Skirmball/Private/Presentation/StadiumLightDirection.cpp) owns the directional calculations. Use the existing [direction tests](../../unreal/Source/Skirmball/Private/Presentation/StadiumLightDirectionTests.cpp) and [goal scenario](../../unreal/Source/Skirmball/Private/Match/GoalLightingReview.cpp) when changing those paths. The production centre’s lighting desk is an authoring tool. Verify any change in the packaged arena at game scale.
+
+Capture the frame before the goal, the transition, the celebration and the first result frame. Exercise both teams, clean playback and recovery during and after the cue. Review the floor, suits, crowd and audible response at the same event time. Measure normal 1080p foreground frame times in a separate run. [Decisive-goal recovery](../releases/delivery-verification.md#recovering-the-decisive-goal-during-a-downstream-outage-10-december-2026)

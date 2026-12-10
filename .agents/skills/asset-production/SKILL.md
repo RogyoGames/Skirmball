@@ -1,11 +1,11 @@
 ---
 name: asset-production
-description: Prepare, publish, revise or admit Skirmball 2D asset proposals and requested Unity copies through the common bank pipeline. Use with create-sprite or create-audio for visible/audio content.
+description: Prepare, publish, revise or admit Skirmball 2D asset proposals through the common bank pipeline. Use with create-sprite or create-audio for visible/audio content.
 ---
 
 # Skirmball asset production
 
-Read documentation/asset-production-contract.md, asset-variation-contract.md,
+Read documentation/contracts/asset-production-contract.md, asset-variation-contract.md,
 asset-visual-review.md and the relevant family skill. Read the existing source
 before extending it. Do not inherit legacy meshing or character assembly rules.
 
@@ -44,8 +44,6 @@ reconstructed frames, timings and equipment before replacing accepted source.
   and atomically publishes the bank index. Preparation verifies/reuses intact
   deliveries; source changes or damaged exports trigger generation for that asset.
   No browser GET rebuilds content.
-- Unity installation only when requested: install-asset.py --asset FAMILY/ID, or
-  install-bank.py for unity/bank-selection.json. Never install a proposal.
 - After securing corrections, remove only the exact processed note using
   viewer-remarks.py delete --id UUID --version N. A conflict preserves newer edits.
 - Secure useful source, close owned inspection processes and delete the whole

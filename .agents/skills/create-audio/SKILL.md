@@ -1,6 +1,6 @@
 ---
 name: create-audio
-description: Create or revise ILS audio bank recordings and inspect them in the accepted double listening layout. Use for sound-source production alongside asset-production, not gameplay audio integration.
+description: Create or revise Skirmball audio bank recordings and inspect them in the accepted double listening layout. Use for sound-source production alongside asset-production, not gameplay audio integration.
 ---
 
 # Create audio

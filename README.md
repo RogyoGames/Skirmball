@@ -8,11 +8,11 @@ Skirmball is a paid overhead arena sport for solo, couch and online play. Two te
 
 Open the [production centre](https://apps.d.ewspace.in/skirmball-centre-de-production/#levels) to edit levels, rehearse Stadium, review sprites and audio, or search the wiki. Artwork and its editable sources live in assets-bank. Shared drawing identifiers preserve existing links. The Unreal project lives in unreal. Builds and private working data stay outside Git.
 
-- [Arena-178 playable delivery and Unreal development baseline](documentation/arena-178-handover.md)
-- [Match rules and controls](documentation/game-rules.md)
-- [Production C++ contract](documentation/cpp-architecture.md)
-- [Launch, operating costs and online design](documentation/launch-and-online-play.md)
-- [Acceptance and repeatable validation](documentation/verification.md)
-- [How to investigate a defect in play, rendering or network motion](documentation/verification.md#investigating-a-visible-defect)
+- [Arena-178 playable delivery and Unreal development baseline](documentation/releases/arena-178-handover.md)
+- [Match rules and controls](documentation/contracts/game-rules.md)
+- [Production C++ contract](documentation/contracts/cpp-architecture.md)
+- [Launch, operating costs and online design](documentation/studies/launch-and-online-play.md)
+- [Acceptance and repeatable validation](documentation/contracts/verification.md)
+- [How to investigate a defect in play, rendering or network motion](documentation/contracts/verification.md#investigating-a-visible-defect)
 - [Production documentation](documentation/README.md)
 - [Current delivery and outstanding verification](HANDOFF.md)

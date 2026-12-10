@@ -1,10 +1,10 @@
 # Production C++ for Skirmball
 
-This contract belongs to the [Skirmball development manual](development-manual.md), the project entry point for « lis le manuel de développement ». Use it for feature implementation, tests, network acceptance and change records.
+This contract belongs to the [Skirmball development manual](../development-manual.md), the project entry point for « lis le manuel de développement ». Use it for feature implementation, tests, network acceptance and change records.
 
 The offline game, online client and authoritative server ship from one codebase on main. A platform fix and its regression test land together. Release tags identify the exact sources used for a submission. A short-lived release branch can carry a correction while a candidate is in certification.
 
-Shared rule angles and decay use `MatchMath.h`. Its small-angle paths make repeated movement updates comparable across the Windows and Linux math libraries. Preserve the threshold, coefficient precision and final conversion when changing those paths. The packaged exhibition checks both a 120 Hz match-state signature and an independently stepped 60 Hz referee signature. The port originally derived the stored signatures from a Mono trace. For an intentional rule change, review the first differing event against the agreed rule and record independently justified expected values before updating the fixture. A signature covers only the channels listed in the exhibition trace. Test visual and input changes through their owning systems.
+Shared rule angles and decay use `MatchMath.h`. Its small-angle paths make repeated movement updates comparable across the Windows and Linux math libraries. Preserve the threshold, coefficient precision and final conversion when changing those paths. The packaged exhibition checks both a 120 Hz match-state signature and an independently stepped 60 Hz referee signature. For an intentional rule change, review the first differing event against the agreed rule and record independently justified expected values before updating the fixture. A signature covers only the channels listed in the exhibition trace. Test visual and input changes through their owning systems.
 
 ## Files and ownership
 
@@ -15,6 +15,14 @@ Give each state transition a single owner. A controller translates a physical ge
 ## Naming and readability
 
 Follow Epic conventions for reflected and native engine types, PascalCase for methods and variables, b for boolean members, A for actors, U for objects, E for enumerations and F for ordinary native engine types. Include units for ambiguous measurements such as ElapsedSeconds, RadiusMeters and ServerTick. Name commands for intent and methods for the operation. Keep public behavior first, private state last. Prefer one primary type per file and cohesive objects over dispatch classes or miscellaneous helpers. Use explicit method boundaries, whitespace between independent steps and braces for control flow. A reader should be able to trace acquisition, release and confirmation without following unrelated classes.
+
+### File and function style
+
+Apply one reading order across owned C++. Start each implementation with the declaring header and its direct dependencies. Keep a reflected header’s `.generated.h` as its last include. Put file-local helpers close to their caller, keep related definitions in declaration order, and separate distinct operations with a blank line. Lead a type with its public behavior and keep invariants and owned state together in its private section.
+
+Use four spaces, LF, Allman braces, a 120-column layout and type-bound references and pointers (`const FSeatSample& Input`). Give each state change its own statement, use braces even for a single branch, and split a compound condition at the decisions a reader can name. Use the same domain word for the same concept in rules, transport, presentation and tests. Distinguish a seat from a connection and a gameplay step from a referee tick. Prefer a short straight-line implementation. Add a type, abstraction, cache or buffer when a concrete responsibility or measurement justifies it. Comments explain timing, units, invariants or an otherwise surprising decision.
+
+Use the [C++ formatter](../../unreal/Source/.clang-format) on owned runtime and native test code. From the project root, check new files in full with `clang-format --style=file:unreal/Source/.clang-format --dry-run --Werror <file.cpp>` (validated with 19.1.5). For an existing file, check each changed range with `--lines=START:END` and review the surrounding function. Apply the same rules to headers. Generated output and third-party source follow their owners. Review the diff for ownership, names, lifetime, step order and performance after formatting. Resolve every deviation before delivery. A change to this convention goes through the manual’s change process.
 
 ## State, memory and time
 

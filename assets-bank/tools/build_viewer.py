@@ -12,11 +12,11 @@ def build(target=None):
         names += [p.relative_to(source).as_posix() for p in sorted((source / folder).rglob('*')) if p.is_file()]
     for name in names:
         atomic_write(target / name, (source / name).read_bytes())
-    # Use the exact same cue definitions, transitions and neon envelopes as the Unity show.
+    # Publish the light cues, transitions and neon envelopes used by the stadium desk.
     reference = ROOT / "tools/unity/stadium-show/reference"
     show_modules = ("lighting-library.js", "lighting-mix.js", "lighting-transition.js", "neon-wave.js")
     resources = [reference / module for module in show_modules]
-    resources.append(ROOT / "documentation/shutout-lighting-score.json")
+    resources.append(ROOT / "assets-bank/shared/stadium-lighting/shutout-lighting-score.json")
     for resource in resources:
         name = 'stadium/' + resource.name
         atomic_write(target / name, resource.read_bytes())

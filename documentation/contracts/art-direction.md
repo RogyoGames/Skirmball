@@ -1,8 +1,8 @@
 # Skirmball art direction
 
-Use the approved Iron Live court as the visual reference for stadium work. Keep its teal playing floor, ivory paint, warm safety lights and tiered audience. The centre-court mark belongs to the sport. Under-stand routes use illustrative scenery, lighting and nonverbal navigation marks. During play, scenery starts beyond the entrance threshold.
+Use the accepted Skirmball court as the visual reference for stadium work. Keep its teal playing floor, ivory paint, warm safety lights and tiered audience. The centre-court mark belongs to the sport. Under-stand routes use illustrative scenery, lighting and nonverbal navigation marks. During play, scenery starts beyond the entrance threshold.
 
-Sprites use a true overhead view, stable silhouettes, material-coloured outlines and a common physical scale. Compare changes against the accepted frame at gameplay size. Keep the approved robot liveries, moving components, emissive layers and timing in their existing packages. The design and roster decisions are in [Iron Live: Shutout](game-rules.md).
+Sprites use a true overhead view, stable silhouettes, material-coloured outlines and a common physical scale. Compare changes against the accepted frame at gameplay size. Keep the approved robot liveries, moving components, emissive layers and timing in their existing packages. The design and roster decisions are in [Skirmball match rules](game-rules.md).
 
 ## What worked in the Challenger and fleet passes
 
