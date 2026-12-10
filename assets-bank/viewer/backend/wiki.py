@@ -8,7 +8,7 @@ class WikiUnavailable(Exception):
 def read_wiki():
     root = Path(__file__).resolve().parents[3] / "documentation"
     articles = []
-    for name in ("game-rules", "level-authoring", "launch-and-online-play", "cpp-architecture", "verification"):
+    for name in ("game-rules", "level-authoring", "launch-and-online-play", "cpp-architecture", "verification", "development-manual"):
         try:
             content = (root / (name + ".md")).read_text(encoding="utf-8")
         except OSError as error:

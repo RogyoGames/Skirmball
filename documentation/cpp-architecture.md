@@ -1,5 +1,7 @@
 # Production C++ for Skirmball
 
+This contract belongs to the [Skirmball development manual](development-manual.md), the project entry point for « lis le manuel de développement ». Use it for feature implementation, tests, network acceptance and change records.
+
 The offline game, online client and authoritative server ship from one codebase on main. A platform fix and its regression test land together. Release tags identify the exact sources used for a submission. A short-lived release branch can carry a correction while a candidate is in certification.
 
 Shared rule angles and decay use `MatchMath.h`. Its small-angle paths make repeated movement updates comparable across the Windows and Linux math libraries. Preserve the threshold, coefficient precision and final conversion when changing those paths. The packaged exhibition checks both a 120 Hz match-state signature and an independently stepped 60 Hz referee signature. Regenerate the expected values from the approved Mono trace with `tools/verification/movement/compare_exhibition.py --signatures`. A signature covers only the channels listed in the exhibition trace. Test visual and input changes through their owning systems.

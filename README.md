@@ -1,5 +1,7 @@
 # Skirmball
 
+Start every development or verification task with the [Skirmball development manual](documentation/development-manual.md). It is the entry point named « le manuel de développement ».
+
 Skirmball is a paid overhead arena sport for solo, couch and online play. Two teams of Challengers contest the ball while a neutral robot fleet shares the field. Regulation lasts five minutes. A team that reaches 20 goals wins immediately. A tie at the end of regulation goes to golden goal.
 
 Open the [production centre](https://apps.d.ewspace.in/skirmball-centre-de-production/#levels) to edit levels, rehearse Stadium, review sprites and audio, or search the wiki. Artwork and its editable sources live in assets-bank. Shared drawing identifiers preserve existing links. The Unreal project lives in unreal. Builds and private working data stay outside Git.

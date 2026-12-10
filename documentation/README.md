@@ -1,5 +1,7 @@
 # Production documentation
 
+Start with the [Skirmball development manual](development-manual.md) for all production changes and tests. It connects the binding contracts, feature workflow, acceptance evidence and [work record](feature-records/template.md).
+
 - [Sport and responsibilities](game-rules.md)
 - [C++ conventions and platform architecture](cpp-architecture.md)
 - [Launch, online design, cost and schedule](launch-and-online-play.md)

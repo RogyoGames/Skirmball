@@ -1,5 +1,7 @@
 # Skirmball handoff
 
+Begin each new intervention with the [Skirmball development manual](documentation/development-manual.md), including test-only work. It identifies the source paths for the current network implementation and the required development record.
+
 Arena-178 is the accepted Unreal development baseline. Continue development in Unreal C++ and retain the approved Unity player as a read-only reference. The delivery includes the Windows Shipping game, the tested Linux referee and a local eight-seat practice launcher. [Play, measurements and next priorities](documentation/arena-178-handover.md)
 
 For the first unfamiliar hitch or disputed gameplay cue, follow the [investigation method](documentation/verification.md#investigating-a-visible-defect). It records how to distinguish a late input, stalled playback clock, late drawing and capture gap, along with experiments that changed a production decision.
