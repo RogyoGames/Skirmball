@@ -11,6 +11,8 @@ Accepted development baseline, 10 December 2026. Develop new gameplay, presentat
 
 ## What the tests established
 
+To investigate a future regression, use the [debugging method and worked cases](verification.md#investigating-a-visible-defect), the [foreground network recipes](verification.md#reproducing-the-foreground-network-investigation) and the [evidence and closure criteria](verification.md#reading-the-evidence-and-deciding-when-to-stop). These link the symptoms observed by a player to the exact clocks, game events and controls used in the lab.
+
 | Area | Evidence on this PC |
 | --- | --- |
 | Rules and authority | The Windows and Ubuntu referees reproduce the reference exhibition's eleven goals and its 5–6 golden goal at rule step 40,762. The match referee targets 60 Hz with gameplay substeps at 120 Hz. Clients send inputs at 60 Hz. The tested normal snapshot cadence is about 30 Hz. [Rule comparisons](unity-parity.md) |

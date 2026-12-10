@@ -9,5 +9,6 @@ Open the [production centre](https://apps.d.ewspace.in/skirmball-centre-de-produ
 - [Production C++ contract](documentation/cpp-architecture.md)
 - [Launch, operating costs and online design](documentation/launch-and-online-play.md)
 - [Acceptance and repeatable validation](documentation/verification.md)
+- [How to investigate a defect in play, rendering or network motion](documentation/verification.md#investigating-a-visible-defect)
 - [Production documentation](documentation/README.md)
 - [Current delivery and outstanding verification](HANDOFF.md)

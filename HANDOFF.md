@@ -2,6 +2,8 @@
 
 Arena-178 is the accepted Unreal development baseline. Continue development in Unreal C++ and retain the approved Unity player as a read-only reference. The delivery includes the Windows Shipping game, the tested Linux referee and a local eight-seat practice launcher. [Play, measurements and next priorities](documentation/arena-178-handover.md)
 
+For the first unfamiliar hitch or disputed gameplay cue, follow the [investigation method](documentation/verification.md#investigating-a-visible-defect). It records how to distinguish a late input, stalled playback clock, late drawing and capture gap, along with experiments that changed a production decision.
+
 Arena-178 fixed the missing remote crowd when an already connected player recovers during the deciding goal. Two real outages verified the recovery boundary. The 1.9 s case played one cheer. The 4.8 s case opened on the final result without playing stale sound. Both clients agreed with the Linux referee. [Deciding-goal evidence](documentation/delivery-verification.md#recovering-the-decisive-goal-during-a-downstream-outage-10-december-2026)
 
 The last complete eleven-profile series used an uncapped 1920 × 1080 observer, seven independent Windows input clients and the Ubuntu referee. Match means were 238.08–273.40 FPS. Of 183,395 frames, 360 exceeded 8.33 ms and one reached 19.648 ms. Arena-177 subsequently fixed a visible last-tick hold on a scoring shot. Across nine goals on three impaired routes the largest sampled error before impact fell to 0.534 cm. The 120 FPS frame budget, full parity and the remaining remote pose holds still need verification. [Frame distributions and goals](documentation/delivery-verification.md)
