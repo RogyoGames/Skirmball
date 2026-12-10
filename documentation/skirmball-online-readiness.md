@@ -1,5 +1,7 @@
 # Skirmball online readiness
 
+Historical feasibility study of the first prototype. Its Unity experiments and outstanding work describe that period. Current Unreal network implementation and acceptance are documented in the [development manual](development-manual.md).
+
 7 December 2026. The playable Windows match already has a referee that runs outside Unity. A standalone .NET process can take four or eight Challengers from kickoff to a final score using the production rules and court. The first network trials run entirely on the development PC. The target topology uses an Unreal dedicated server under WSL2 with separate Windows Unreal clients. See the [delivery report](delivery-verification.md) for the tested topology. The C# rules provide the offline reference for replay comparisons. [Local match guide](C:/Users/user/Desktop/ILS/documentation/skirmball-unity-match.md) · [Launch and online strategy](launch-and-online-play.md)
 
 ## What can carry over

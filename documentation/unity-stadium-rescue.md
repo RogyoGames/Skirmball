@@ -1,5 +1,7 @@
 # Stadium, rescue and recovery in the local Unity match
 
+Archive of the first prototype. The procedures below describe its historical builds. Current rescue gameplay and validation belong to Unreal.
+
 The [Plan B reference](../../ILS/documentation/skirmball-unity-plan-b.md) supersedes this revision for live rescue, capacity deployment, match lighting and HUD.
 
 Windows reference for the next local Unreal comparison, 8 December 2026. Launch [the Unity player](../../ILS/builds/game/skirmball-stadium-rescue/Skirmball.exe) with the adjacent data and plugins. The [earlier Unity comparison](unity-parity.md) covers Challenger controls, sport and combat. Match preparation offers 2v2 and 4v4.

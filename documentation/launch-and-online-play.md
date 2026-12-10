@@ -44,7 +44,7 @@ Each device receives one logical stream of relevant match state for all its view
 
 ## Match simulation and input
 
-Run the Unreal dedicated server on Ubuntu 26.04 under WSL2. Independent Windows Unreal clients represent separate households. Inject delay, jitter and loss in each direction and compare the same command recordings with the C# reference match. Hosted deployment and console qualification are release gates.
+Run the Unreal dedicated server on Ubuntu 26.04 under WSL2. Independent Windows Unreal clients represent separate households. Inject delay, jitter and loss in each direction and compare the candidate and accepted Unreal build using identical recorded commands and expected referee events. Hosted deployment and console qualification are release gates.
 
 Build the dedicated Server target and client from the same C++ sources. The authority owns movement, collision, robots, projectiles, abilities, clock and scoring. Clients own animation, camera, crowd, lighting and audio. Begin with Unreal networking and profile the cost of each replicated group before specializing. Benchmark matches per machine including process memory and networking. Compare compact game-specific messages against engine replication only on equivalent workloads.
 
@@ -72,7 +72,7 @@ Run `node tools/verification/review-match-matrix.mjs WINDOWS_CLIENT LINUX_SERVER
 
 ### Accepted netcode baseline (protocol 8)
 
-On 8 December 2026 the project owner accepted the perceived motion of remote Challengers during a playable 4v4 on this PC. Use this implementation as the baseline for the fuller gameplay port when the approved Unity reference arrives. Keep the two playtest conditions distinct when repeating that judgement. [Playtest conditions and measurements](delivery-verification.md#protocol-8-playtest-acceptance)
+On 8 December 2026 the project owner accepted the perceived motion of remote Challengers during a playable 4v4 on this PC. That build served as the initial network baseline during the migration. The accepted Unreal development baseline is documented in the [Arena-178 handover](arena-178-handover.md). Keep the two playtest conditions distinct when repeating that judgement. [Playtest conditions and measurements](delivery-verification.md#protocol-8-playtest-acceptance)
 
 | Path | Behaviour in the accepted build |
 | --- | --- |

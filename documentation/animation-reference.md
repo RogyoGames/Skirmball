@@ -1,6 +1,6 @@
 # In-game animation reference
 
-Use the shipped Skirmball sport match in the frozen Unity project as the visual reference. Preserve motion, event timing, orientation, dimensions, contacts, transitions, layering and camera framing. The HUD can change its layout. Preserve each action, HUD state and input method. Improve raster sharpness from the approved artwork at the same in-game size.
+Use the accepted Unreal game, authored assets and approved action timing for current animation work. The Unity measurements and replay commands below document the completed port and apply only to historical investigations. Preserve motion, event timing, orientation, dimensions, contacts, transitions, layering and camera framing. The HUD can change its layout. Preserve each action, HUD state and input method. Improve raster sharpness from the approved artwork at the same in-game size.
 
 ## Challenger locomotion
 
@@ -49,7 +49,7 @@ Arena-18 ties the opponent's animation clock to the interval between confirmed r
 
 The screenshot verifier reproduces the four-texel bilinear lookup at each physical pixel centre on the actual fractional screen rectangle. It compares opaque actor pixels with both the authored orientation and a vertical reflection, with no image shift or registration search. An image-library resize had previously averaged over extra texels when the tactical view reduced the actor to 36 pixels, which inflated the measured difference. The original clean screenshots reproduce the discrepancy with the old filter. The corrected verifier also ran in fresh network sessions.
 
-Across those two sessions, the correctly oriented upload had an average absolute RGB difference of 0.89–1.34 levels per sample out of 255. The vertically mirrored uploads measured 29.94–41.17. On the impaired path the opponent's paint timestamps were 33.3–74.3 ms behind its latest observed referee tick. The owner's predicted pose was 67.2–134.4 ms ahead of its latest observed tick. These intervals compare two simulation clocks and exclude display scanout and physical input latency. The upstream Unity oracle remains necessary to establish the authored movement itself. Evidence directories are local/validation/linux-dedicated-clean-1796650712371 and local/validation/linux-dedicated-unstable-1796650744081.
+Across those two sessions, the correctly oriented upload had an average absolute RGB difference of 0.89–1.34 levels per sample out of 255. The vertically mirrored uploads measured 29.94–41.17. On the impaired path the opponent's paint timestamps were 33.3–74.3 ms behind its latest observed referee tick. The owner's predicted pose was 67.2–134.4 ms ahead of its latest observed tick. These intervals compare two simulation clocks and exclude display scanout and physical input latency. The port investigated authored movement separately from these transport and upload measurements. Evidence directories are local/validation/linux-dedicated-clean-1796650712371 and local/validation/linux-dedicated-unstable-1796650744081.
 
 The [sport parity inventory](unity-parity.md) identifies the source paths and remote acceptance cases for each cue and match subsystem.
 

@@ -1,5 +1,7 @@
 # Shutout lighting transitions for Unity
 
+Archived prototype lighting notes. These cue studies document the original experiment. Current in-game lighting decisions and validation belong to the Unreal project.
+
 Open the match rehearsal to see the timing at half, normal or double speed. It starts with the house lights, passes through two short bursts of action, interrupts the last alert and returns the desk to its original look. The rehearsal schedules lighting events only. The Unity combat director also recalls these cues from gate, warning, blast and wave-clear events.
 
 ## Importable reference

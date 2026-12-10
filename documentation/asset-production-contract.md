@@ -1,5 +1,7 @@
 # Asset production contract
 
+The active game target is Unreal. The Unity installation details below document the archived prototype pipeline. For new game deliveries follow the [Unreal development manual](development-manual.md) and verify the assets in the packaged Unreal client.
+
 The bank is the sole authority for admitted source. Prepare proposals with the
 same format inside an owned active temporary space. User agreement is scoped to
 the reviewed revision/appearance in conversation; no acceptance registry substitutes

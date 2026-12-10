@@ -11,5 +11,5 @@ exact version. Processed remarks may be deleted only after their requested sourc
 correction is secured; concurrent edits must survive.
 
 Technical fixtures demonstrate software behavior only. Automated checks, browser
-observation, user artistic approval, Unity runtime and console evidence are
+observation, user artistic approval, Unreal runtime and console evidence are
 different. Do not publish fixture art as accepted content.

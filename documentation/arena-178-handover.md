@@ -1,6 +1,6 @@
 # Arena-178 development handover
 
-Accepted development baseline, 10 December 2026. Develop new gameplay, presentation and network features in Unreal C++. Keep the signed-off Unity player read-only for a disputed rule, visual or input sequence. The accepted milestone is the switch of development to Unreal. Store certification and final visual sign-off are later milestones.
+Accepted development baseline, 10 December 2026. Develop new gameplay, presentation and network features in Unreal C++. Unity is the archived first prototype. The comparison campaign ended at handover. Resolve current questions using the agreed Skirmball rules, accepted Unreal behavior and owner decisions. The accepted milestone is the switch of development to Unreal. Store certification and final visual sign-off are later milestones.
 
 ## Play and reproduce
 
@@ -30,4 +30,4 @@ The delivery-stage Windows D3D12 and network suites were run again after restori
 3. Revisit frame pacing when new effects, art or AI materially change the scene. The budget of 8.33 ms is occasionally exceeded. Trace the game thread, render thread and swap chain separately. Development garbage collection and waits for Canvas rendering were observed in earlier traces. A Windows capture gap alone does not establish a game hitch. Exercise the isolated Ubuntu server for capacity measurements before selecting infrastructure.
 4. Steam, Epic, Xbox Series and PS5 remain the release targets. Console hardware validation, storefront submission, public matchmaking population and cloud capacity remain outside this PC handover. Keep the user-visible network rollout behind the documented feature controls. [Launch strategy](launch-and-online-play.md)
 
-Detailed comparisons, captures and historical limitations are indexed in the [visual parity record](unity-parity.md) and [delivery verification](delivery-verification.md). Local evidence and binaries stay on this PC.
+Historical port comparisons, captures and measured limitations are indexed in the [archived visual comparison record](unity-parity.md) and [delivery verification](delivery-verification.md). Local evidence and binaries stay on this PC.

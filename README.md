@@ -1,5 +1,7 @@
 # Skirmball
 
+Skirmball is developed and validated in Unreal C++. Arena-178 is the accepted migration baseline. Unity was the first prototype and is archived.
+
 Start every development or verification task with the [Skirmball development manual](documentation/development-manual.md). It is the entry point named « le manuel de développement ».
 
 Skirmball is a paid overhead arena sport for solo, couch and online play. Two teams of Challengers contest the ball while a neutral robot fleet shares the field. Regulation lasts five minutes. A team that reaches 20 goals wins immediately. A tie at the end of regulation goes to golden goal.
