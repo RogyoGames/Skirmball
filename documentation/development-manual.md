@@ -21,7 +21,7 @@ Notify the owner in the working conversation at the start, on findings or decisi
 
 ## Starting an implementation
 
-For a production takeover, use the [read-only developer rehearsal](contracts/developer-onboarding.md) to demonstrate the code style, authority model and test method on an unfamiliar interaction.
+For a production takeover, use the [read-only developer rehearsal](contracts/developer-onboarding.md) to demonstrate the code style, authority model and test method on an unfamiliar interaction. The examiner writes the assessment in the [private rehearsal report directory](contracts/developer-onboarding.md#private-rehearsal-reports). Edits to the rehearsal procedure or its tools follow the [normal change workflow](#change-workflow).
 
 Find the closest shipped interaction. Trace one ordinary input through its real callers and read the regression that could catch a mistake. For example, a charged shot goes through `FSportMatch::AdvanceBall` and `LaunchBall`. The observer samples `FMatchView::SampleBall`; `Skirmball.Network.ConfirmedBallLaunch` checks a release whose first packet was lost. Record the owner of the change, the invariant and the smallest discriminating test. If the change is solely a controller prompt, follow the binding and HUD paths and keep the wire format untouched. [Worked shot example](#from-a-ball-reception-to-a-shot) · [C++ file style](contracts/cpp-architecture.md#file-and-function-style)
 
