@@ -4,6 +4,7 @@ import {SpriteWorkspace} from './SpriteWorkspace.js';
 import {AudioWorkspace} from './AudioWorkspace.js';
 import {LevelEditor} from './LevelEditor.js';
 import {StadiumWorkspace} from '../stadium/workspace.js';
+import {VestiaireWorkspace} from '../vestiaire/workspace.js';
 import {WikiWorkspace} from './WikiWorkspace.js';
 
 // The application retains one workspace per tool and connects the published catalogue.
@@ -34,7 +35,7 @@ class ProductionBoard {
                 if (this.active === 'wiki') this.pages.get('wiki').route();
                 else this.show('wiki');
             } else if(location.hash.startsWith('#levels/')&&this.active==='levels')this.pages.get('levels').route();
-            else this.show(['#audio','#sprites','#stadium'].includes(location.hash)?location.hash.slice(1):'levels');
+            else this.show(['#audio','#sprites','#stadium','#vestiaire'].includes(location.hash)?location.hash.slice(1):'levels');
         };
         window.addEventListener('hashchange',this.onRoute);
         this.onRoute();
@@ -68,7 +69,7 @@ class ProductionBoard {
             history.pushState(null,'','#'+id);
         let page = this.pages.get(id);
         if (!page) {
-            const Workspace = {sprites:SpriteWorkspace, audio:AudioWorkspace, levels:LevelEditor, stadium:StadiumWorkspace, wiki:WikiWorkspace}[id];
+            const Workspace = {sprites:SpriteWorkspace, audio:AudioWorkspace, levels:LevelEditor, stadium:StadiumWorkspace, vestiaire:VestiaireWorkspace, wiki:WikiWorkspace}[id];
             page = new Workspace(this);
             this.pages.set(id,page);
         }
