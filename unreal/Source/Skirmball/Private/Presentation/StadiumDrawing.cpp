@@ -2,6 +2,8 @@
 #include "StadiumLight.h"
 #include "SpriteViewport.h"
 #include "Engine/Canvas.h"
+#include "CanvasItem.h"
+#include "GlobalRenderResources.h"
 #include "Misc/Paths.h"
 #include "ChallengerMarkers.h"
 #include "../Match/SportCourt.h"
@@ -13,6 +15,60 @@
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonSerializer.h"
 #include "UObject/GCObject.h"
+
+namespace
+{
+void DrawCentreJumpStrips(UCanvas& Canvas, FVector2D Centre, float Scale)
+{
+    using Skirmball::FSportCourt;
+    constexpr int Segments = 32;
+    const float Radius = FSportCourt::CentreJumpRadius() * Scale;
+    const float HalfWidth = FSportCourt::CentreJumpBandWidth * Scale * .5f;
+    const FLinearColor Light(1.f, .94f, .76f, .95f);
+    const FLinearColor Edge(.62f, .52f, .36f, .55f);
+    FCanvasTriangleItem Batch(FVector2D::ZeroVector, FVector2D::ZeroVector, FVector2D::ZeroVector, GWhiteTexture);
+    Batch.BlendMode = SE_BLEND_Translucent;
+    Batch.TriangleList.Reset(8 * Segments);
+    const auto Triangle =
+        [&](FVector2D A, FVector2D B, FVector2D C, FLinearColor First, FLinearColor Second, FLinearColor Third)
+    {
+        auto& Tri = Batch.TriangleList.AddDefaulted_GetRef();
+        Tri.V0_Pos = A;
+        Tri.V1_Pos = B;
+        Tri.V2_Pos = C;
+        Tri.V0_Color = First;
+        Tri.V1_Color = Second;
+        Tri.V2_Color = Third;
+    };
+
+    for (const float Side : {-1.f, 1.f})
+    {
+        FVector2D Previous;
+        for (int I = 0; I <= Segments; ++I)
+        {
+            const float Angle = FSportCourt::CentreJumpHalfArc * (2.f * I / Segments - 1.f);
+            float Sin, Cos;
+            FMath::SinCos(&Sin, &Cos, Angle);
+            const FVector2D Direction(Side * Cos, Sin);
+            if (I > 0)
+            {
+                const auto A = Centre + Previous * Radius;
+                const auto B = Centre + Direction * Radius;
+                const auto InnerA = A - Previous * HalfWidth;
+                const auto InnerB = B - Direction * HalfWidth;
+                const auto OuterA = A + Previous * HalfWidth;
+                const auto OuterB = B + Direction * HalfWidth;
+                Triangle(A, B, InnerA, Light, Light, Edge);
+                Triangle(InnerA, B, InnerB, Edge, Light, Edge);
+                Triangle(A, B, OuterA, Light, Light, Edge);
+                Triangle(OuterA, B, OuterB, Edge, Light, Edge);
+            }
+            Previous = Direction;
+        }
+    }
+    Canvas.DrawItem(Batch);
+}
+}
 
 FLinearColor FStadiumDrawing::RestartColor(const FMatchFrame& Frame)
 {
@@ -183,6 +239,10 @@ void FStadiumDrawing::Draw(UCanvas& Canvas, const FMatchFrame &Frame, FVector2D 
     }
     const int Team = Frame.RestartTeam;
     const bool HasPriority = Team >= 0 && (Delivering || !Frame.bWaitingForKickoff) && !Frame.bFinished;
+    if (Local ? Local->CentreJumpStripsOpen() : Frame.bCentreJumpStripsOpen)
+    {
+        DrawCentreJumpStrips(Canvas, Center, Scale);
+    }
     const FLinearColor LedColor = RestartColor(Frame);
     if (Delivering || HasPriority)
     {

@@ -28,6 +28,10 @@ public:
     static float Height();
     static float GoalLine();
     static float RestartRadius();
+    static float CentreJumpRadius();
+    static constexpr float CentreJumpHalfArc = 1.22173048f; // 70 degrees from the centre of each half.
+    static constexpr float CentreJumpBandWidth = .30f;
+    static constexpr int CentreJumpExitClearanceCentimetres = 100;
     static float AreaRadius();
     static float AreaCentreX();
     static bool EnemyCampEdge(FPoint Position, FPoint Previous, float AttackSide, FPoint& Contact, FPoint& Normal);

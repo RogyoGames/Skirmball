@@ -16,6 +16,14 @@ The client frame-time histogram is visible at startup. Press **Ctrl+D** in prepa
 Keep the overhead view, stadium crowd, stands, broadcast lighting and team colours. Aim for a fast arcade sport, with the physical energy of American baseball and the off-ball movement of basketball. A solo run into an open scoring position is legitimate. Passing in any direction, making a run before receiving, marking a receiver and shooting to open a lane should all be useful. There is no minimum pass count.
 
 
+## Crossing the centre after a goal
+
+After a goal that leaves the match in play, two neutral LED strips light up along the outside of the centre circle when the ball lift starts. They stay lit until the conceding side takes its reserved first pickup or the 4.5-second pickup priority expires. Both teams may use either strip. The ends leave room to run around the circle.
+
+Move inward across a lit strip to take off. The point of entry sets the landing lane. The Challenger crosses in 0.4 seconds and lands past the opposite strip at the same lateral position. A dash in progress gives way to the jump. A Challenger in flight can use their equipment and remains vulnerable to damage. They pass over ground contacts and cannot collect, catch or steal the ball in flight. A flight already in progress finishes after the lights go out. A knockout or the end of the match stops it.
+
+The opening kickoff and the neutral return of a ball from a camp have no jump strips. The conceding team keeps the existing right of first pickup after a goal.
+
 ## Free carrying and possession
 
 A Challenger can carry the ball anywhere on the playable court for as long as they keep possession. Walking, sprinting, changing direction and chaining dashes are all available from the first touch. Assisted pass range is measured from the carrier’s current position.

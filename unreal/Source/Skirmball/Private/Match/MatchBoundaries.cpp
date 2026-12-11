@@ -5,8 +5,49 @@
 
 namespace Skirmball
 {
+bool FSportMatch::CentreJumpStripsOpen() const
+{
+    return !IsFinished() && ((DeliveringBall() && RestartPickupTeam >= 0) || MatchBall.PickupTeam >= 0);
+}
+
+void FSportMatch::TryCentreJump(int Seat, FPoint Move)
+{
+    auto& Player = Players[Seat];
+    if (!CentreJumpStripsOpen() || MatchBall.Carrier == Seat || Player.Cover >= 0 || Player.Recoil.Remaining > 0.f)
+    {
+        return;
+    }
+    const float Radius = FSportCourt::CentreJumpRadius();
+    if (Player.Previous.LengthSquared() < Radius * Radius)
+    {
+        return;
+    }
+    float Contact;
+    if (!FirstContact(Player.Previous, Player.Position, {}, {}, Radius, Contact))
+    {
+        return;
+    }
+    const FPoint Entry = Player.Previous.InterpolateTo(Player.Position, Contact);
+    if (std::abs(Entry.X) < Radius * MatchMath::Cos(FSportCourt::CentreJumpHalfArc) || Move.X * Entry.X >= 0.f ||
+        (Player.Position - Player.Previous).Dot(Entry) >= 0.f)
+    {
+        return;
+    }
+
+    const float Exit = -Entry.X - std::copysign(FSportCourt::CentreJumpExitClearanceCentimetres * .01f, Entry.X);
+    Player.Position = Entry;
+    Player.CentreJump = {static_cast<int16_t>(std::lround(Exit * 100.f)), FCentreJump::Duration};
+    Player.DashSeconds = 0.f;
+    Player.bAdvancedByDash = false;
+    Player.Velocity = {};
+}
+
 void FSportMatch::EnforceRestartCircle(FChallenger& Player)
 {
+    if (Player.CentreJump.StepsLeft > 0)
+    {
+        return;
+    }
     const bool Blocked = DeliveringBall() || (MatchBall.PickupTeam >= 0 && MatchBall.PickupTeam != Player.Team);
     auto& Recoil = Player.Recoil;
     if (Player.IsDown() || Player.bInLocker || !Blocked)

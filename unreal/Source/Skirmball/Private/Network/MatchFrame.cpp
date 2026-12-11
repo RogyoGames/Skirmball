@@ -161,6 +161,32 @@ void Gesture(FArchive& Ar, FChallengerGesture& G)
         if (!CourtPoint(Ar, G.AimPoint)) { Ar.SetError(); }
     }
     else if (Ar.IsLoading()) { G.AimPoint = FIntPoint::ZeroValue; }
+    if constexpr (Compact)
+    {
+        bool Jumping = G.CentreJumpSteps > 0;
+        Ar.SerializeBits(&Jumping, 1);
+        if (Jumping)
+        {
+            if (Ar.IsSaving() && G.CentreJumpSteps > Skirmball::FCentreJump::Duration)
+            {
+                Ar.SetError();
+                return;
+            }
+            Ar.SerializeBits(&G.CentreJumpSteps, 6);
+            if (G.CentreJumpSteps == 0 || G.CentreJumpSteps > Skirmball::FCentreJump::Duration)
+            {
+                Ar.SetError();
+            }
+        }
+        else if (Ar.IsLoading())
+        {
+            G.CentreJumpSteps = 0;
+        }
+    }
+    else if (Ar.IsLoading())
+    {
+        G.CentreJumpSteps = 0;
+    }
     Ar.SerializeBits(&G.Boundary, 2);
     if (G.Boundary)
     {
@@ -275,6 +301,14 @@ bool Transfer(FArchive& Ar, FMatchFrame& F)
     Ar << F.BallHeight << F.BallFlight << F.BallLaunchTick << F.BallBearing << F.BallRotation << F.BallCharge << F.ChargePower;
     Ar.SerializeBits(&F.bWaitingForKickoff, 1);
     Ar << F.RestartTeam;
+    if constexpr (Compact)
+    {
+        Ar.SerializeBits(&F.bCentreJumpStripsOpen, 1);
+    }
+    else if (Ar.IsLoading())
+    {
+        F.bCentreJumpStripsOpen = false;
+    }
     if (!F.bWaitingForKickoff && F.RestartTeam >= 0) { Ar << F.PriorityStepsLeft; }
     else if (Ar.IsLoading()) { F.PriorityStepsLeft = 0; }
     Ar.SerializeBits(&F.CampExitPhase, 2);

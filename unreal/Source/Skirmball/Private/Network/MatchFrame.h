@@ -42,6 +42,8 @@ struct FChallengerGesture
     UPROPERTY() uint8 HealDose = 90;
     UPROPERTY() uint8 HealMount = 0;
     UPROPERTY() uint8 FieldReserve = 255;
+    UPROPERTY()
+    uint8 CentreJumpSteps = 0;
     UPROPERTY() uint8 Boundary = 0;
     UPROPERTY() FIntPoint RecoilStart = FIntPoint::ZeroValue;
     UPROPERTY() FIntPoint RecoilEnd = FIntPoint::ZeroValue;
@@ -194,6 +196,8 @@ struct FMatchFrame
     UPROPERTY() uint8 BallFlight = 0;
     UPROPERTY() uint16 BallLaunchTick = 0;
     UPROPERTY() bool bWaitingForKickoff = false;
+    UPROPERTY()
+    bool bCentreJumpStripsOpen = false;
     UPROPERTY() uint16 RestartStepsLeft = 0;
     UPROPERTY() uint16 PriorityStepsLeft = 0;
     UPROPERTY() uint8 CampExitPhase = 0;

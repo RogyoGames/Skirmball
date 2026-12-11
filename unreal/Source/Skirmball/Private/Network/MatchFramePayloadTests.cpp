@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "MatchFrame.h"
+#include "../Match/SportMatch.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/CommandLine.h"
@@ -153,6 +154,8 @@ bool FSkirmballSnapshotPayloadTest::RunTest(const FString&)
     for (const uint8 Flag : {uint8(FChallengerGesture::BallContact | FChallengerGesture::HandReception), uint8(FChallengerGesture::BallContact), uint8(0)})
     {
         Caught.Effects = Flag;
+        Caught.CentreJumpSteps = Flag == FChallengerGesture::BallContact ? 29 : 0;
+        CatchFrame.bCentreJumpStripsOpen = Flag == FChallengerGesture::BallContact;
         FBitWriter Wire(0, true);
         bool Complete = false;
         CatchFrame.NetSerialize(Wire, nullptr, Complete);
@@ -162,9 +165,18 @@ bool FSkirmballSnapshotPayloadTest::RunTest(const FString&)
         if (!TestTrue(TEXT("Reads contact snapshot"), Complete && Received.Gestures.Num() == 1)) { return false; }
         const auto& Decoded = Received.Gestures[0];
         TestEqual(TEXT("Keeps the contact type"), Decoded.Effects, Flag);
+        TestEqual(TEXT("Jump presence replaces the previous frame"), Decoded.CentreJumpSteps, Caught.CentreJumpSteps);
+        TestEqual(TEXT("Strip state replaces the previous frame"), Received.bCentreJumpStripsOpen,
+                  CatchFrame.bCentreJumpStripsOpen);
         TestTrue(TEXT("Contact location and yaw survive only while active"),
             Decoded.Contact == (Flag ? Caught.Contact : FIntPoint::ZeroValue) && Decoded.ContactYaw == (Flag ? Caught.ContactYaw : 0));
     }
+
+    Caught.CentreJumpSteps = Skirmball::FCentreJump::Duration + 1;
+    FBitWriter InvalidJump(0, true);
+    bool EncodedJump = true;
+    CatchFrame.NetSerialize(InvalidJump, nullptr, EncodedJump);
+    TestTrue(TEXT("World frame rejects an out-of-range jump duration"), !EncodedJump && InvalidJump.IsError());
 
     // Exercise deliberate short reads through a bounded memory archive without invoking a bit-reader overflow ensure.
     for (int Case = 0; Case < 4; ++Case)

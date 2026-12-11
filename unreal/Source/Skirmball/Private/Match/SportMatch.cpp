@@ -136,10 +136,18 @@ void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command, bool Human)
         Player.bGroundAim = Player.bWeaponCursor = Player.bCursorHeld = Player.bManualCursor = Player.bAimFlick = false;
     }
     else { Look = ResolveAimDirection(Index, Command, Human); }
+    const bool WasJumping = Player.CentreJump.StepsLeft > 0;
     AdvanceMovementHalf(Player, Command, Look, MatchBall.Carrier == Index, Players.data(), PlayerCount);
+    if (!WasJumping)
+    {
+        TryCentreJump(Index, Command.Move);
+    }
     if (Player.ImpulseSeconds > 0)
     {
-        Player.Position = FSportCourt::Constrain(Player.Position + Player.Impulse * RuleSeconds, .49f);
+        if (!WasJumping && Player.CentreJump.StepsLeft == 0)
+        {
+            Player.Position = FSportCourt::Constrain(Player.Position + Player.Impulse * RuleSeconds, .49f);
+        }
         Player.ImpulseSeconds -= RuleSeconds;
     }
     EnforceGoalArea(Index);
@@ -377,6 +385,7 @@ int FSportMatch::ApplyDamage(int Seat, int Amount, int CreditedSeat, bool Facing
         Player.KnockoutTick = TickNumber;
         Player.KnockoutPosition = Player.Position;
         Player.KnockoutFacing = Player.Facing;
+        Player.CentreJump = {};
         Player.DownAge = 0.f;
         Player.Personal.Healing = Player.bGuard = Player.bPeeking = false;
         Player.bGroundAim = Player.bWeaponCursor = Player.bManualCursor = Player.bCursorHeld = false;
@@ -404,7 +413,10 @@ int FSportMatch::ApplyDamage(int Seat, int Amount, int CreditedSeat, bool Facing
 void FSportMatch::PushPlayer(int Seat,FPoint Offset)
 {
     auto& Player=Players[Seat];
-    Player.Position=FSportCourt::Constrain(Player.Position+Offset,.49f);
+    if (Player.CentreJump.StepsLeft == 0)
+    {
+        Player.Position = FSportCourt::Constrain(Player.Position + Offset, .49f);
+    }
 }
 
 bool FSportMatch::SetLockerApproach(int Seat)
@@ -530,11 +542,17 @@ void FSportMatch::ResolveContacts()
     for (int I=0; I<PlayerCount; ++I)
     {
         auto& P=Players[I];
-        if (P.IsDown() || P.bInLocker || P.Cover>=0 || P.DashSeconds>0) { continue; }
+        if (P.IsDown() || P.bInLocker || P.Cover >= 0 || P.DashSeconds > 0 || P.CentreJump.StepsLeft > 0)
+        {
+            continue;
+        }
         for (int J=0; J<I; ++J)
         {
             auto& Q=Players[J];
-            if (Q.IsDown() || Q.bInLocker || Q.Cover>=0 || Q.DashSeconds>0) { continue; }
+            if (Q.IsDown() || Q.bInLocker || Q.Cover >= 0 || Q.DashSeconds > 0 || Q.CentreJump.StepsLeft > 0)
+            {
+                continue;
+            }
             const auto Gap=P.Position-Q.Position;
             const float Distance=std::sqrt(Gap.LengthSquared());
             if (Distance>=.95f) { continue; }
@@ -693,6 +711,10 @@ void FSportMatch::AdvanceRules(const std::array<FSeatCommand,MaxPlayers>& Input,
     {
         FinishedAtTick = TickNumber;
         RestartRemaining = 0.f;
+        for (int I = 0; I < PlayerCount; ++I)
+        {
+            Players[I].CentreJump = {};
+        }
     }
 }
 }

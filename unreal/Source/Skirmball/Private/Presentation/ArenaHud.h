@@ -92,6 +92,7 @@ private:
         float Time = -1.f, FellAt = 0.f;
         FVector2D DashHeading = FVector2D::ZeroVector;
         float DashTravel = 0.f;
+        float JumpHeight = 0.f;
         int Capacity = -1;
         bool Down = false, Carried = false, DeliveryScan = false, Settled = false;
         bool Ready = false, Remote = false;

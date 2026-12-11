@@ -331,7 +331,9 @@ void FSportMatch::AdvanceBall(const std::array<FSeatCommand, MaxPlayers> &Input)
     {
         float At;
         const auto &P = Players[I];
-        if (P.IsDown() || P.bInLocker || P.Recoil.Remaining > 0.f || (Ball.PickupTeam >= 0 && P.Team != Ball.PickupTeam) || (Ball.Thrower == I && Ball.FlightAge < .19f) || MinT > MaxT)
+        if (P.IsDown() || P.bInLocker || P.Recoil.Remaining > 0.f || P.CentreJump.StepsLeft > 0 ||
+            (Ball.PickupTeam >= 0 && P.Team != Ball.PickupTeam) || (Ball.Thrower == I && Ball.FlightAge < .19f) ||
+            MinT > MaxT)
         {
             continue;
         }

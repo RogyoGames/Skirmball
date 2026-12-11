@@ -12,6 +12,8 @@ The last complete eleven-profile series used an uncapped 1920 × 1080 observer, 
 
 The active Windows and Ubuntu builds advanced to protocol 26 together. The local rescue scanner uses the approved mission geometry and the online scanner retains the authored half-tick. The Ubuntu network suite passed ten tests, including the 320-frame archival corpus. During a focused eight-connection match, 307 samples of 56 remote transfers agreed with independent referee timing to the recorder's precision (0.002 ms). A separate CPU trace identified garbage collection and waits for rendering work in frames exceeding 8.33 ms. Frame pacing remains a measured Unreal limitation. [Slow-frame measurements](documentation/releases/delivery-verification.md)
 
+The centre-circle jump strips candidate lights two neutral arcs during the post-goal restriction. Crossing either arc inward triggers a short jump with the same landing lane. The referee preserves first pickup for the conceding side. The Development candidate uses protocol 27 and has shared-rule and snapshot evidence, a clean-link jump and downstream recovery traces. Foreground controller and full network-matrix qualification remain open. [Change and evidence](documentation/feature-records/center-circle-jump-strips.md)
+
 The maintained project is C:/Users/user/Desktop/Skirmball. Work on local Git main. The game repository is independent of the private Unreal Engine source checkout. The ball-design investigation has its own owner.
 
 The Windows client renders uncapped with VSync disabled. The performance histogram is visible from match preparation. Ctrl+D toggles it. Use the actual display cadence and per-pose age alongside engine frame times when evaluating the camera or exoskeleton.

@@ -1,4 +1,5 @@
 #include "SportMatch.h"
+#include "SportCourt.h"
 #include "RulePoseReplay.h"
 
 #include <chrono>
@@ -284,6 +285,134 @@ static void CheckEndlessPractice()
     }
 }
 
+static void CheckCentreJumpStrips(bool Local)
+{
+    FSportMatch Match(2);
+    Match.EnableFleet(false);
+    std::array<FSeatCommand, FSportMatch::MaxPlayers> Input{};
+    const auto Tick = [&]
+    {
+        if (Local)
+        {
+            Match.StepLocal(Input, 15);
+            for (auto& Command : Input)
+            {
+                Command.Pressed = Command.Released = 0;
+            }
+            Match.StepLocal(Input, 15);
+        }
+        else
+        {
+            Match.Step(Input, 15);
+        }
+    };
+
+    const float Radius = FSportCourt::CentreJumpRadius();
+    Match.Transport(1, {-Radius - .75f, 3.f}, false);
+    Input[1].Move = {1, 0};
+    for (int I = 0; I < 20; ++I)
+    {
+        Tick();
+        Require(!Match.CentreJumpStripsOpen() && !Match.Player(1).CentreJump.StepsLeft, "Kickoff opened a jump strip");
+    }
+    Require(Match.Player(1).Position.LengthSquared() < Radius * Radius, "Kickoff control missed the strip");
+    Input = {};
+    Match.Transport(0, {}, false);
+    Tick();
+    Require(Match.Ball().Carrier == 0, "Jump fixture failed to gather");
+    Match.Transport(0, {24.95f, 0}, false);
+    Input[0].Aim = {1, 0};
+    Input[0].Pressed = Input[0].Held = Shot;
+    Tick();
+    Input[0].Pressed = 0;
+    for (int I = 0; I < 26; ++I)
+    {
+        Tick();
+    }
+    Input[0].Held = 0;
+    Input[0].Released = Shot;
+    Tick();
+    Input = {};
+    for (int I = 0; I < 90 && Match.Score(0) == 0; ++I)
+    {
+        Tick();
+    }
+    Require(Match.Score(0) == 1 && !Match.CentreJumpStripsOpen(), "Strips lit before centre closure");
+    for (int I = 0; I < 210 && Match.WaitingForKickoff(); ++I)
+    {
+        Tick();
+    }
+    Require(Match.CentreJumpStripsOpen() && Match.Ball().PickupTeam == 1, "Post-goal priority did not open the strips");
+
+    Match.Transport(0, {-Radius - .75f, 2.75f}, false);
+    Match.Transport(1, {-Radius - .75f, 8.2f}, false);
+    Match.Transport(2, {Radius + .75f, 0.f}, false);
+    Match.Transport(3, {Radius + 2.f, -5.f}, false);
+    Input[0].Move = Input[1].Move = {1, 0};
+    Input[2].Move = {-1, 0};
+    uint8_t Started = 0;
+    bool CrossedCentreInFlight = false;
+    for (int I = 0; I < 46; ++I)
+    {
+        Tick();
+        for (const int Seat : {0, 2})
+        {
+            const auto& Player = Match.Player(Seat);
+            if (!Player.CentreJump.StepsLeft)
+            {
+                continue;
+            }
+            Started |= 1u << Seat;
+            Require(Player.Position.Y == (Seat == 0 ? 2.75f : 0.f), "Jump drifted from its entry lane");
+            Require(Player.Recoil.Remaining == 0.f, "Jump triggered centre rebound");
+        }
+        const auto& Runner = Match.Player(2);
+        if (Runner.CentreJump.StepsLeft && std::abs(Runner.Position.X) < .5f)
+        {
+            CrossedCentreInFlight = true;
+        }
+        Require(Match.Ball().Carrier == -1 && Match.Ball().PickupTeam == 1, "Flying seat used up the first pickup");
+        Require(!Match.Player(1).CentreJump.StepsLeft, "A jump filled the gap at the end of the strips");
+    }
+    Require(Started == 5 && CrossedCentreInFlight && Match.Player(1).Position.X > -7.f,
+            "Neutral launches or open-end control failed");
+    for (const int Seat : {0, 2})
+    {
+        const auto& Player = Match.Player(Seat);
+        Require(!Player.CentreJump.StepsLeft && (Seat == 0 ? Player.Position.X : -Player.Position.X) > 8.f,
+                "Jump failed to land beyond the opposite arc");
+    }
+
+    Input = {};
+    Match.Transport(0, {-Radius - .1f, 0.f}, false);
+    Match.Transport(1, {-Radius - .1f, -2.5f}, false);
+    Input[0].Move = Input[1].Move = {1, 0};
+    for (int I = 0; I < 24 && (!Match.Player(0).CentreJump.StepsLeft || !Match.Player(1).CentreJump.StepsLeft); ++I)
+    {
+        Tick();
+    }
+    Require(Match.Player(0).CentreJump.StepsLeft && Match.Player(1).CentreJump.StepsLeft,
+            "Second pair failed to launch");
+    Match.ApplyDamage(1, FPersonalCapacity::MaximumHealth);
+    Require(Match.Player(1).IsDown() && !Match.Player(1).CentreJump.StepsLeft, "Knockout did not interrupt the jump");
+
+    Match.Transport(3, {}, false);
+    Input = {};
+    Tick();
+    Require(Match.Ball().Carrier == 3 && !Match.CentreJumpStripsOpen() && Match.Player(0).CentreJump.StepsLeft,
+            "The correct pickup must close the strips without cancelling a jump");
+    auto Player = Match.Player(0);
+    for (int I = 0; I < 24; ++I)
+    {
+        FSportMatch::AdvanceMovement(Player, {});
+        Tick();
+        Require(Player.CentreJump.StepsLeft == Match.Player(0).CentreJump.StepsLeft &&
+                    std::abs(Player.Position.X - Match.Player(0).Position.X) < .001f,
+                "Owner movement replay diverged from the authoritative flight");
+    }
+    Require(!Player.CentreJump.StepsLeft && Player.Position.X > Radius, "A jump did not finish after reopening");
+}
+
 static void CheckLocalPresentation()
 {
     FSportMatch Match;
@@ -374,6 +503,8 @@ int main(int Argc, char** Argv)
     CheckLocalPresentation();
     CheckRegulation();
     CheckEndlessPractice();
+    CheckCentreJumpStrips(false);
+    CheckCentreJumpStrips(true);
     CheckTeamPracticeTactics();
     int Hits = 0;
     for (int I = 0; I <= 300; ++I)

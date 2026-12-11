@@ -1,5 +1,6 @@
 #include "OwnerMovement.h"
 #include "../Match/SportMatch.h"
+#include "../Match/SportCourt.h"
 
 namespace
 {
@@ -42,6 +43,23 @@ bool FOwnerMovement::NetSerialize(FArchive &Archive, UPackageMap *, bool &Succes
     else if (Archive.IsLoading()) { DashSpeed = 1780; }
     if (Flags & 16) { Archive << RecoilDirection << RecoilRemaining << RecoilScale; }
     else if (Archive.IsLoading()) { RecoilDirection = 0; RecoilRemaining = RecoilScale = 0; }
+    if (Flags & 128)
+    {
+        Archive << CentreJumpExit << CentreJumpSteps;
+        const int32 Exit = FMath::Abs(int32(CentreJumpExit));
+        const int32 Clearance = Skirmball::FSportCourt::CentreJumpExitClearanceCentimetres;
+        const int32 MaxExit = FMath::RoundToInt(Skirmball::FSportCourt::CentreJumpRadius() * 100.f) + Clearance;
+        if (CentreJumpSteps == 0 || CentreJumpSteps > Skirmball::FCentreJump::Duration || Exit <= Clearance ||
+            Exit > MaxExit)
+        {
+            Archive.SetError();
+        }
+    }
+    else if (Archive.IsLoading())
+    {
+        CentreJumpExit = 0;
+        CentreJumpSteps = 0;
+    }
     Archive << Cover;
     if (Cover >= 0)
     {
@@ -83,11 +101,14 @@ void FOwnerMovement::Capture(uint32 At, uint32 Sequence, const Skirmball::FChall
     RecoilRemaining = Milliseconds(Body.Recoil.Remaining);
     RecoilDirection = Bearing(Body.Recoil.Axis);
     RecoilScale = FMath::Clamp(FMath::RoundToInt(Body.Recoil.Scale * 256.f), 0, 65535);
+    CentreJumpExit = Body.CentreJump.ExitCentimetres;
+    CentreJumpSteps = Body.CentreJump.StepsLeft;
     Focus = Body.Focus;
     MoveX = FMath::RoundToInt(Body.LastMove.X * 127.f);
     MoveY = FMath::RoundToInt(Body.LastMove.Y * 127.f);
     Flags = (HasBall ? 1 : 0) | (Body.Health && !Body.bInLocker && !Finished ? 2 : 0) | (Body.bPeeking ? 4 : 0) |
-            (Body.bGuard ? 8 : 0) | (RecoilRemaining ? 16 : 0) | (Body.Team ? 32 : 0) | (DashRemaining && DashSpeed != 1780 ? 64 : 0);
+            (Body.bGuard ? 8 : 0) | (RecoilRemaining ? 16 : 0) | (Body.Team ? 32 : 0) |
+            (DashRemaining && DashSpeed != 1780 ? 64 : 0) | (CentreJumpSteps ? 128 : 0);
 }
 
 void FOwnerMovement::Restore(Skirmball::FChallenger &Body) const
@@ -113,6 +134,7 @@ void FOwnerMovement::Restore(Skirmball::FChallenger &Body) const
     Body.Recoil.Remaining = RecoilRemaining * .001f;
     Body.Recoil.Scale = RecoilScale / 256.f;
     Body.Recoil.Axis = Direction(RecoilDirection);
+    Body.CentreJump = {CentreJumpExit, CentreJumpSteps};
     Body.Focus = Focus;
     Body.LastMove = {MoveX / 127.f, MoveY / 127.f};
     Body.bPeeking = (Flags & 4) != 0;

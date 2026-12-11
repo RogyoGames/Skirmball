@@ -38,12 +38,26 @@ struct FBoundaryRecoil
     ECourtBoundary Boundary = ECourtBoundary::Centre;
 };
 
+struct FCentreJump
+{
+    static constexpr uint8_t Duration = 48;
+    int16_t ExitCentimetres = 0;
+    uint8_t StepsLeft = 0;
+
+    static float Height(float RemainingSteps)
+    {
+        const float Phase = std::clamp(RemainingSteps / Duration, 0.f, 1.f);
+        return 6.f * Phase * (1.f - Phase);
+    }
+};
+
 struct FChallenger
 {
     static constexpr float RunningSpeed = 6.1f;
     static constexpr float CounterDashSpeedLimit = 38.f;
     static constexpr float ReflectorRadius = 1.215f;
     FBoundaryRecoil Recoil;
+    FCentreJump CentreJump;
     void Repel(FPoint ContactPoint, FPoint Outward, float Now, ECourtBoundary Boundary);
     void Knock(FPoint Axis, float Speed);
     FPoint Position;
@@ -307,6 +321,7 @@ public:
     bool DeliveringBall() const { return !IsFinished() && WaitingForKickoff() && RestartRemaining <= 1.25f; }
     float RestartSeconds() const { return RestartRemaining; }
     int RestartTeam() const { return RestartPickupTeam; }
+    bool CentreJumpStripsOpen() const;
     bool DoorOpen(int Index) const;
     float GoalHeightOnCourt() const { return ImpactY; }
     const FCampBallExit& LastCampExit() const { return LastBallExit; }
@@ -356,6 +371,7 @@ private:
     FMatchRandom DamageRandom, RefereeRandom;
     void EnforceGoalArea(int Seat);
     void EnforceRestartCircle(FChallenger& Player);
+    void TryCentreJump(int Seat, FPoint Move);
     FPoint EjectionLanding(FPoint Edge, float AttackSide);
     void EjectCarrier(int Seat, FPoint Edge, FPoint Landing);
     void AdvanceWarnings();

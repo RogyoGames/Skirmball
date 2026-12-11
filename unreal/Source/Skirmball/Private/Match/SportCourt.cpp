@@ -276,6 +276,10 @@ float FSportCourt::BallCampExit(FPoint From, FPoint To, float StartHeight, float
 }
 
 float FSportCourt::RestartRadius() { return CentreRadius; }
+float FSportCourt::CentreJumpRadius()
+{
+    return CentreRadius + .90f;
+}
 float FSportCourt::AreaRadius() { return GoalAreaRadius; }
 float FSportCourt::AreaCentreX() { return GoalAreaX; }
 

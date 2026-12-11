@@ -164,6 +164,7 @@ void AMatchState::Capture(const Skirmball::FSportMatch& Match)
     Frame.BallFlight = Ball.FlightSeconds > 0 ? Ball.FlightKind : 0;
     Frame.BallLaunchTick = static_cast<uint16>(Ball.LaunchTick);
     Frame.bWaitingForKickoff = Match.WaitingForKickoff();
+    Frame.bCentreJumpStripsOpen = Match.CentreJumpStripsOpen();
     Frame.RestartStepsLeft = FMath::Max(0, FMath::RoundToInt(Match.RestartSeconds() * 120.f));
     Frame.RestartTeam = Frame.bWaitingForKickoff ? Match.RestartTeam() : Ball.PickupTeam;
     Frame.PriorityStepsLeft = FMath::Max(0, FMath::RoundToInt(Ball.PrioritySeconds * 120.f));
@@ -210,6 +211,7 @@ void AMatchState::Capture(const Skirmball::FSportMatch& Match)
         Frame.Players[I] = Centimeters(Match.Player(I).Position);
         const auto& Player = Match.Player(I);
         auto& Gesture = Frame.Gestures[I];
+        Gesture.CentreJumpSteps = Player.CentreJump.StepsLeft;
         Gesture.LockerCredits = Player.bInLocker ? static_cast<uint8>(Player.Kit.Credits()) : 0;
         Gesture.LockerStation = Player.bInLocker ? static_cast<int8>(Match.Room(Player.Team).OfferInReach(
             I - (Player.Team ? Frame.HomeSize : 0), Player.Position, Player.Facing)) : -1;

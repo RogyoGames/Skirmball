@@ -76,6 +76,7 @@ public:
         Add(G.LastShot); Add(G.Kind); Add(G.Power); Add(G.Direction); Add(G.Effects);
         Add(G.Shield); Add(G.Reflector); Add(G.Deflection); Add(G.DashHeading); Add(G.Target); Add(G.Receiver); Add(G.Loadout);
         Add(G.LockerCredits); Add(G.LockerStation);
+        Add(G.CentreJumpSteps);
         Add(G.AimKind); Add(G.AimPoint);
         Add(G.KnockoutTick); Add(G.HealDose); Add(G.HealMount); Add(G.FieldReserve); Add(G.Boundary);
         if (G.Boundary) { Add(G.RecoilTick); Add(G.TrailEndTick); Add(G.RecoilStart); Add(G.RecoilEnd); Add(G.RecoilContact); }
@@ -269,7 +270,11 @@ void RecordSnapshot(const FMatchFrame& F)
         Digest.Add(Row.Goals); Digest.Add(Row.Assists); Digest.Add(Row.Saves);
         Digest.Add(Row.Steals); Digest.Add(Row.OpponentsKnockedOut); Digest.Add(Row.TimesKnockedOut);
     }
-    Digest.Add(F.RestartTeam); Digest.Add(F.RestartStepsLeft); Digest.Add(F.PriorityStepsLeft); Digest.Add(F.CampExitPhase);
+    Digest.Add(F.RestartTeam);
+    Digest.Add(F.bCentreJumpStripsOpen);
+    Digest.Add(F.RestartStepsLeft);
+    Digest.Add(F.PriorityStepsLeft);
+    Digest.Add(F.CampExitPhase);
     if (F.CampExitPhase == 2)
     {
         Digest.Add(F.CampExitAt); Digest.Add(F.CampExitTick); Digest.Add(F.CampExitHeight); Digest.Add(F.CampExitYaw); Digest.Add(F.CampExitFlight);
