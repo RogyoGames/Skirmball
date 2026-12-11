@@ -18,8 +18,8 @@ bool FSkirmballCentreJumpNetTest::RunTest(const FString&)
 {
     FOwnerMovement Sent, Received;
     Skirmball::FChallenger Body;
-    Body.Position = {1.f, 2.75f};
-    Body.CentreJump = {-893, 25};
+    Body.Position = {1.f, 4.95f};
+    Body.CentreJump = {-663, 25};
     for (uint32 Tick : {300u, 301u})
     {
         Sent.Capture(Tick, 40, Body, false, false);
@@ -47,18 +47,18 @@ bool FSkirmballCentreJumpNetTest::RunTest(const FString&)
 
     FMatchFrame Before, Flying, Landed;
     Before.Tick = 290;
-    Before.Players = {{840, 0}};
+    Before.Players = {{1040, 495}};
     Before.Heading = {0};
     Before.Pose = {0};
     Before.Velocities = {{-610, 0}};
     Before.Gestures.SetNum(1);
     Flying = Before;
     Flying.Tick = 306;
-    Flying.Players[0] = {-40, 0};
+    Flying.Players[0] = {-40, 495};
     Flying.Gestures[0].CentreJumpSteps = 24;
     Landed = Before;
     Landed.Tick = 324;
-    Landed.Players[0] = {-940, 0};
+    Landed.Players[0] = {-663, 495};
     FMatchView Ahead{Before, Flying, 291., .0625f};
     TestEqual(TEXT("A future confirmed jump has no early lift"), Ahead.Player(0).JumpHeight, 0.f);
     FMatchView Recovered{Before, Flying, 305., .9375f};

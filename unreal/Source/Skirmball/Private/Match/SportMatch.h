@@ -321,7 +321,7 @@ public:
     bool DeliveringBall() const { return !IsFinished() && WaitingForKickoff() && RestartRemaining <= 1.25f; }
     float RestartSeconds() const { return RestartRemaining; }
     int RestartTeam() const { return RestartPickupTeam; }
-    bool CentreJumpStripsOpen() const;
+    bool ReturnPropulsorsOpen() const;
     bool DoorOpen(int Index) const;
     float GoalHeightOnCourt() const { return ImpactY; }
     const FCampBallExit& LastCampExit() const { return LastBallExit; }
@@ -371,7 +371,8 @@ private:
     FMatchRandom DamageRandom, RefereeRandom;
     void EnforceGoalArea(int Seat);
     void EnforceRestartCircle(FChallenger& Player);
-    void TryCentreJump(int Seat, FPoint Move);
+    void RecordReturnPropulsorSeats();
+    void TryReturnPropulsor(int Seat, FPoint Move);
     FPoint EjectionLanding(FPoint Edge, float AttackSide);
     void EjectCarrier(int Seat, FPoint Edge, FPoint Landing);
     void AdvanceWarnings();
@@ -397,6 +398,7 @@ private:
     int Finisher = -1;
     int Assistant = -1;
     int RestartPickupTeam = -1;
+    uint8_t ReturnPropulsorSeats = 0;
     uint32_t LastGoal = 0;
     float ImpactY = 0;
     float LastGoalTime = -100.f, RestartRemaining = 0.f;

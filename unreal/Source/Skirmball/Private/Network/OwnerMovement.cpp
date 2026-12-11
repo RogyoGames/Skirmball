@@ -47,8 +47,8 @@ bool FOwnerMovement::NetSerialize(FArchive &Archive, UPackageMap *, bool &Succes
     {
         Archive << CentreJumpExit << CentreJumpSteps;
         const int32 Exit = FMath::Abs(int32(CentreJumpExit));
-        const int32 Clearance = Skirmball::FSportCourt::CentreJumpExitClearanceCentimetres;
-        const int32 MaxExit = FMath::RoundToInt(Skirmball::FSportCourt::CentreJumpRadius() * 100.f) + Clearance;
+        const int32 Clearance = FMath::RoundToInt(Skirmball::FSportCourt::ReturnPropulsorExitClearance * 100.f);
+        const int32 MaxExit = FMath::RoundToInt(Skirmball::FSportCourt::RestartRadius() * 100.f) + Clearance;
         if (CentreJumpSteps == 0 || CentreJumpSteps > Skirmball::FCentreJump::Duration || Exit <= Clearance ||
             Exit > MaxExit)
         {

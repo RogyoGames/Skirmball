@@ -5,36 +5,50 @@
 
 namespace Skirmball
 {
-bool FSportMatch::CentreJumpStripsOpen() const
+bool FSportMatch::ReturnPropulsorsOpen() const
 {
     return !IsFinished() && ((DeliveringBall() && RestartPickupTeam >= 0) || MatchBall.PickupTeam >= 0);
 }
 
-void FSportMatch::TryCentreJump(int Seat, FPoint Move)
+void FSportMatch::RecordReturnPropulsorSeats()
+{
+    ReturnPropulsorSeats = 0;
+    for (int Seat = 0; Seat < PlayerCount; ++Seat)
+    {
+        const auto& Player = Players[Seat];
+        if (!Player.IsDown() && !Player.bInLocker &&
+            Player.Position.X * FSportCourt::ReturnPropulsorDirection(Player.Team) < 0.f)
+        {
+            ReturnPropulsorSeats |= 1u << Seat;
+        }
+    }
+}
+
+void FSportMatch::TryReturnPropulsor(int Seat, FPoint Move)
 {
     auto& Player = Players[Seat];
-    if (!CentreJumpStripsOpen() || MatchBall.Carrier == Seat || Player.Cover >= 0 || Player.Recoil.Remaining > 0.f)
+    const auto SeatBit = 1u << Seat;
+    if (!(ReturnPropulsorSeats & SeatBit) || !ReturnPropulsorsOpen() || MatchBall.Carrier == Seat ||
+        Player.Cover >= 0 || Player.Recoil.Remaining > 0.f)
     {
         return;
     }
-    const float Radius = FSportCourt::CentreJumpRadius();
-    if (Player.Previous.LengthSquared() < Radius * Radius)
+    const float Direction = FSportCourt::ReturnPropulsorDirection(Player.Team);
+    if (Move.X * Direction <= 0.f)
     {
         return;
     }
-    float Contact;
-    if (!FirstContact(Player.Previous, Player.Position, {}, {}, Radius, Contact))
-    {
-        return;
-    }
-    const FPoint Entry = Player.Previous.InterpolateTo(Player.Position, Contact);
-    if (std::abs(Entry.X) < Radius * MatchMath::Cos(FSportCourt::CentreJumpHalfArc) || Move.X * Entry.X >= 0.f ||
-        (Player.Position - Player.Previous).Dot(Entry) >= 0.f)
+    const float Contact = FSportCourt::FirstReturnPropulsorEntry(Player.Previous, Player.Position, Player.Team);
+    if (Contact > 1.f)
     {
         return;
     }
 
-    const float Exit = -Entry.X - std::copysign(FSportCourt::CentreJumpExitClearanceCentimetres * .01f, Entry.X);
+    const FPoint Entry = Player.Previous.InterpolateTo(Player.Position, Contact);
+    const float Radius = FSportCourt::RestartRadius();
+    const float Exit =
+        Direction * (std::sqrt(Radius * Radius - Entry.Y * Entry.Y) + FSportCourt::ReturnPropulsorExitClearance);
+    ReturnPropulsorSeats &= ~SeatBit;
     Player.Position = Entry;
     Player.CentreJump = {static_cast<int16_t>(std::lround(Exit * 100.f)), FCentreJump::Duration};
     Player.DashSeconds = 0.f;

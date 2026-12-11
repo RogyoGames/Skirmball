@@ -197,7 +197,7 @@ struct FMatchFrame
     UPROPERTY() uint16 BallLaunchTick = 0;
     UPROPERTY() bool bWaitingForKickoff = false;
     UPROPERTY()
-    bool bCentreJumpStripsOpen = false;
+    bool bReturnPropulsorsOpen = false;
     UPROPERTY() uint16 RestartStepsLeft = 0;
     UPROPERTY() uint16 PriorityStepsLeft = 0;
     UPROPERTY() uint8 CampExitPhase = 0;

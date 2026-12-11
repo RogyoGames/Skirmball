@@ -155,7 +155,7 @@ bool FSkirmballSnapshotPayloadTest::RunTest(const FString&)
     {
         Caught.Effects = Flag;
         Caught.CentreJumpSteps = Flag == FChallengerGesture::BallContact ? 29 : 0;
-        CatchFrame.bCentreJumpStripsOpen = Flag == FChallengerGesture::BallContact;
+        CatchFrame.bReturnPropulsorsOpen = Flag == FChallengerGesture::BallContact;
         FBitWriter Wire(0, true);
         bool Complete = false;
         CatchFrame.NetSerialize(Wire, nullptr, Complete);
@@ -166,8 +166,8 @@ bool FSkirmballSnapshotPayloadTest::RunTest(const FString&)
         const auto& Decoded = Received.Gestures[0];
         TestEqual(TEXT("Keeps the contact type"), Decoded.Effects, Flag);
         TestEqual(TEXT("Jump presence replaces the previous frame"), Decoded.CentreJumpSteps, Caught.CentreJumpSteps);
-        TestEqual(TEXT("Strip state replaces the previous frame"), Received.bCentreJumpStripsOpen,
-                  CatchFrame.bCentreJumpStripsOpen);
+        TestEqual(TEXT("Propulsor state replaces the previous frame"), Received.bReturnPropulsorsOpen,
+                  CatchFrame.bReturnPropulsorsOpen);
         TestTrue(TEXT("Contact location and yaw survive only while active"),
             Decoded.Contact == (Flag ? Caught.Contact : FIntPoint::ZeroValue) && Decoded.ContactYaw == (Flag ? Caught.ContactYaw : 0));
     }

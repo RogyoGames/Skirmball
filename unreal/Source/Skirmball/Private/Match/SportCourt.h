@@ -28,10 +28,18 @@ public:
     static float Height();
     static float GoalLine();
     static float RestartRadius();
-    static float CentreJumpRadius();
-    static constexpr float CentreJumpHalfArc = 1.22173048f; // 70 degrees from the centre of each half.
-    static constexpr float CentreJumpBandWidth = .30f;
-    static constexpr int CentreJumpExitClearanceCentimetres = 100;
+    static constexpr float ReturnPropulsorUnitsPerMetre = 9.f;
+    static constexpr float ReturnPropulsorExitClearance = 1.f;
+    // The flush plate's outline in its drawing units, facing positive X.
+    static constexpr FPoint ReturnPropulsorOutline[] = {{-10.5f, -7}, {5.5f, -7},   {7.4f, -6.2f}, {12, -1.8f},
+                                                        {12, 1.8f},   {7.4f, 6.2f}, {5.5f, 7},     {-10.5f, 7},
+                                                        {-12, 5.5f},  {-12, -5.5f}};
+    static constexpr float ReturnPropulsorDirection(int Team)
+    {
+        return Team == 0 ? -1.f : 1.f;
+    }
+    static FPoint ReturnPropulsorCentre(int Team, int Lane);
+    static float FirstReturnPropulsorEntry(FPoint From, FPoint To, int Team);
     static float AreaRadius();
     static float AreaCentreX();
     static bool EnemyCampEdge(FPoint Position, FPoint Previous, float AttackSide, FPoint& Contact, FPoint& Normal);

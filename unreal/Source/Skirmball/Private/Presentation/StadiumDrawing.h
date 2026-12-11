@@ -28,7 +28,7 @@ private:
     FLinearColor Tint = FLinearColor::White;
     TArray<TObjectPtr<UTexture2D>> Doors;
     TArray<TObjectPtr<UTexture2D>> Nets;
-    TObjectPtr<UTexture2D> Lift, RestartCircle, RestartLeds;
+    TObjectPtr<UTexture2D> Lift, RestartCircle, RestartLeds, ReturnChevrons;
     TArray<TObjectPtr<UTexture2D>> Approaches;
     TArray<TObjectPtr<UTexture2D>> Shutters;
     TArray<TObjectPtr<UTexture2D>> LockerSignals;

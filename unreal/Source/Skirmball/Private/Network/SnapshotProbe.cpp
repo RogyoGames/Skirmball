@@ -271,7 +271,7 @@ void RecordSnapshot(const FMatchFrame& F)
         Digest.Add(Row.Steals); Digest.Add(Row.OpponentsKnockedOut); Digest.Add(Row.TimesKnockedOut);
     }
     Digest.Add(F.RestartTeam);
-    Digest.Add(F.bCentreJumpStripsOpen);
+    Digest.Add(F.bReturnPropulsorsOpen);
     Digest.Add(F.RestartStepsLeft);
     Digest.Add(F.PriorityStepsLeft);
     Digest.Add(F.CampExitPhase);

@@ -164,7 +164,7 @@ void AMatchState::Capture(const Skirmball::FSportMatch& Match)
     Frame.BallFlight = Ball.FlightSeconds > 0 ? Ball.FlightKind : 0;
     Frame.BallLaunchTick = static_cast<uint16>(Ball.LaunchTick);
     Frame.bWaitingForKickoff = Match.WaitingForKickoff();
-    Frame.bCentreJumpStripsOpen = Match.CentreJumpStripsOpen();
+    Frame.bReturnPropulsorsOpen = Match.ReturnPropulsorsOpen();
     Frame.RestartStepsLeft = FMath::Max(0, FMath::RoundToInt(Match.RestartSeconds() * 120.f));
     Frame.RestartTeam = Frame.bWaitingForKickoff ? Match.RestartTeam() : Ball.PickupTeam;
     Frame.PriorityStepsLeft = FMath::Max(0, FMath::RoundToInt(Ball.PrioritySeconds * 120.f));

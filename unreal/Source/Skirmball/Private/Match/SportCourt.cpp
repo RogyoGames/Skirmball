@@ -10,8 +10,9 @@ namespace
 struct FBarrier { FPoint Points[15]; float Stations[15]; float Radius; FPoint Min, Max; };
 #include "CourtData.inl"
 
-template<size_t Count>
-float FirstCrossing(FPoint From, FPoint To, const FPoint (&Points)[Count], bool Closed, float First)
+template <size_t Count>
+float FirstCrossing(FPoint From, FPoint To, const FPoint (&Points)[Count], bool Closed, float First,
+                    bool EnteringOnly = false)
 {
     const FPoint Travel = To - From;
     const auto Cross = [](FPoint A, FPoint B) { return A.X * B.Y - A.Y * B.X; };
@@ -22,7 +23,10 @@ float FirstCrossing(FPoint From, FPoint To, const FPoint (&Points)[Count], bool 
         const auto Offset = Points[Previous] - From;
         Previous = I;
         const float Divisor = Cross(Travel, Edge);
-        if (std::abs(Divisor) < .000001f) { continue; }
+        if (std::abs(Divisor) < .000001f || (EnteringOnly && Divisor > 0.f))
+        {
+            continue;
+        }
         const float Along = Cross(Offset, Edge) / Divisor, Across = Cross(Offset, Travel) / Divisor;
         if (Along >= 0.f && Along <= 1.f && Along < First && Across >= 0.f && Across <= 1.f) { First = Along; }
     }
@@ -276,9 +280,34 @@ float FSportCourt::BallCampExit(FPoint From, FPoint To, float StartHeight, float
 }
 
 float FSportCourt::RestartRadius() { return CentreRadius; }
-float FSportCourt::CentreJumpRadius()
+FPoint FSportCourt::ReturnPropulsorCentre(int Team, int Lane)
 {
-    return CentreRadius + .90f;
+    return {-ReturnPropulsorDirection(Team) * 8.85254f, Lane == 0 ? -4.95f : 4.95f};
+}
+
+float FSportCourt::FirstReturnPropulsorEntry(FPoint From, FPoint To, int Team)
+{
+    const float Direction = ReturnPropulsorDirection(Team);
+    float First = 2.f;
+    if ((To.X - From.X) * Direction <= 0.f)
+    {
+        return First;
+    }
+    constexpr float HalfLength = 12.f / ReturnPropulsorUnitsPerMetre;
+    constexpr float HalfWidth = 7.f / ReturnPropulsorUnitsPerMetre;
+    for (int Lane = 0; Lane < 2; ++Lane)
+    {
+        const FPoint Centre = ReturnPropulsorCentre(Team, Lane);
+        if (std::min(From.X, To.X) > Centre.X + HalfLength || std::max(From.X, To.X) < Centre.X - HalfLength ||
+            std::min(From.Y, To.Y) > Centre.Y + HalfWidth || std::max(From.Y, To.Y) < Centre.Y - HalfWidth)
+        {
+            continue;
+        }
+        const float LocalScale = Direction * ReturnPropulsorUnitsPerMetre;
+        First = FirstCrossing((From - Centre) * LocalScale, (To - Centre) * LocalScale, ReturnPropulsorOutline, true,
+                              First, true);
+    }
+    return First;
 }
 float FSportCourt::AreaRadius() { return GoalAreaRadius; }
 float FSportCourt::AreaCentreX() { return GoalAreaX; }

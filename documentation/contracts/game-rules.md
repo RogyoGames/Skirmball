@@ -18,11 +18,11 @@ Keep the overhead view, stadium crowd, stands, broadcast lighting and team colou
 
 ## Crossing the centre after a goal
 
-After a goal that leaves the match in play, two neutral LED strips light up along the outside of the centre circle when the ball lift starts. They stay lit until the conceding side takes its reserved first pickup or the 4.5-second pickup priority expires. Both teams may use either strip. The ends leave room to run around the circle.
+Four flush propulsors sit outside the centre circle. The two Aqua plates in the Corail half point towards Aqua. The two Corail plates in the Aqua half point towards Corail. After a goal that leaves the match in play, both pairs light up when the ball lift starts. They go dark when the conceding side takes its reserved first pickup or the 4.5-second pickup priority expires. The housings and their tinted lenses stay visible at rest.
 
-Move inward across a lit strip to take off. The point of entry sets the landing lane. The Challenger crosses in 0.4 seconds and lands past the opposite strip at the same lateral position. A dash in progress gives way to the jump. A Challenger in flight can use their equipment and remains vulnerable to damage. They pass over ground contacts and cannot collect, catch or steal the ball in flight. A flight already in progress finishes after the lights go out. A knockout or the end of the match stops it.
+An active Challenger in the opposing half when the goal was awarded can move towards their camp and enter a lit plate of their team to make one return. Reaching home or being knocked out ends this opportunity. The point of entry sets the landing lane. The Challenger crosses in 0.4 seconds and lands 1 m past the circle in that lane. A dash in progress gives way to the jump. A Challenger in flight can use their equipment and remains vulnerable to damage. They pass over ground contacts and cannot collect, catch or steal the ball in flight. A flight already in progress finishes after the lights go out. A knockout or the end of the match stops it.
 
-The opening kickoff and the neutral return of a ball from a camp have no jump strips. The conceding team keeps the existing right of first pickup after a goal.
+The opening kickoff and a neutral return of the ball from a camp leave the propulsors unlit. The conceding team keeps the existing right of first pickup after a goal.
 
 ## Free carrying and possession
 

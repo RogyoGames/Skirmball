@@ -303,11 +303,11 @@ bool Transfer(FArchive& Ar, FMatchFrame& F)
     Ar << F.RestartTeam;
     if constexpr (Compact)
     {
-        Ar.SerializeBits(&F.bCentreJumpStripsOpen, 1);
+        Ar.SerializeBits(&F.bReturnPropulsorsOpen, 1);
     }
     else if (Ar.IsLoading())
     {
-        F.bCentreJumpStripsOpen = false;
+        F.bReturnPropulsorsOpen = false;
     }
     if (!F.bWaitingForKickoff && F.RestartTeam >= 0) { Ar << F.PriorityStepsLeft; }
     else if (Ar.IsLoading()) { F.PriorityStepsLeft = 0; }

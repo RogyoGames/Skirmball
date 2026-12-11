@@ -37,6 +37,7 @@ void FSportMatch::ApplyPreparation(const FMatchPreparation& Setup)
 void FSportMatch::Kickoff()
 {
     MatchBall = {};
+    ReturnPropulsorSeats = 0;
     ShotCount = 0;
     for (int I = 0; I < PlayerCount; ++I)
     {
@@ -140,7 +141,7 @@ void FSportMatch::MovePlayer(int Index, const FSeatCommand& Command, bool Human)
     AdvanceMovementHalf(Player, Command, Look, MatchBall.Carrier == Index, Players.data(), PlayerCount);
     if (!WasJumping)
     {
-        TryCentreJump(Index, Command.Move);
+        TryReturnPropulsor(Index, Command.Move);
     }
     if (Player.ImpulseSeconds > 0)
     {
@@ -386,6 +387,7 @@ int FSportMatch::ApplyDamage(int Seat, int Amount, int CreditedSeat, bool Facing
         Player.KnockoutPosition = Player.Position;
         Player.KnockoutFacing = Player.Facing;
         Player.CentreJump = {};
+        ReturnPropulsorSeats &= ~(1u << Seat);
         Player.DownAge = 0.f;
         Player.Personal.Healing = Player.bGuard = Player.bPeeking = false;
         Player.bGroundAim = Player.bWeaponCursor = Player.bManualCursor = Player.bCursorHeld = false;
@@ -701,6 +703,11 @@ void FSportMatch::AdvanceRules(const std::array<FSeatCommand,MaxPlayers>& Input,
     {
         EnforceGoalArea(I);
         EnforceRestartCircle(Players[I]);
+        if (ReturnPropulsorSeats &&
+            Players[I].Position.X * FSportCourt::ReturnPropulsorDirection(Players[I].Team) >= 0.f)
+        {
+            ReturnPropulsorSeats &= ~(1u << I);
+        }
         Players[I].bThroughHeld = (Commands[I].Held & Through) != 0;
         Players[I].LastMove = Commands[I].Move;
     }
@@ -711,6 +718,7 @@ void FSportMatch::AdvanceRules(const std::array<FSeatCommand,MaxPlayers>& Input,
     {
         FinishedAtTick = TickNumber;
         RestartRemaining = 0.f;
+        ReturnPropulsorSeats = 0;
         for (int I = 0; I < PlayerCount; ++I)
         {
             Players[I].CentreJump = {};

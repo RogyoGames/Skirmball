@@ -122,6 +122,16 @@ async function bake(motionOnly,hatchesOnly){
   pictures['Goal'+lane]=a.toDataURL();
  }
  if(motionOnly)return {pictures};
+ // Use one white mask for both orientations and both light states.
+ const chevrons = canvas(48, 28);
+ const lens = chevrons.getContext('2d');
+ lens.translate(24, 14);
+ lens.scale(2, 2);
+ lens.strokeStyle = 'white';
+ lens.lineJoin = lens.lineCap = 'round';
+ lens.lineWidth = 2.15;
+ lens.stroke(new Path2D('M-6.7 -3L-3.5 0 -6.7 3M-.5 -3L2.7 0 -.5 3'));
+ pictures.ReturnChevrons = chevrons.toDataURL();
  const point=([x,y])=>({x:x/9,y:-y/9});
  const marks=canvas(Math.round(W*2),Math.round(H*2)),ink=marks.getContext('2d');ink.scale(2,2);ink.translate(-v.x,-v.y);ink.lineWidth=1.8;ink.strokeStyle='white';ink.lineCap='round';for(const led of art.scoreLeds)ink.stroke(led.path);
  pictures.Markings=marks.toDataURL();
