@@ -60,6 +60,12 @@ Each clean candidate run recorded one interval above 16.67 ms. Both reference ru
 
 The foreground PC ran Windows 11 and Ubuntu 26.04 under WSL2 on a Ryzen 5 5600G with an RTX 4060 Ti. The lowest complete second across the eleven candidate windows contained 175 game frames. The in-game histogram recorded 2.251 all-green seconds across the series. These are separate measurements of game frames and the HUD history.
 
+## Playtest visibility follow-up
+
+The owner reported difficulty finding the jump LEDs during the balanced 4v4 session. That session had already closed. Its ordinary logs identify the candidate and network profile without exposing the strip flag or the exact observed goal. The follow-up ran the same Development packages, eight independent seats, 30 ms per direction and the default camera. The usual automated match inputs supplied the scoring and return runs. The follow-up added observation only, including a raw referee corpus and a sequence of engine screenshots after the confirmed crowd cue on the visible client.
+
+In `local/validation/linux-dedicated-balanced-1797013264286`, the referee awarded the first goal at tick 1597. The 15-tick corpus sampled closed strips at 1695, open strips at 1710 through 2040 and closed strips at 2055. There was no carrier on the per-tick referee view through that interval, so this was an expiry. The second complete goal window had the same sequence from tick 3087, with open samples 3195 through 3525 and the first closed sample at 3540. The corpus contains jump samples from three seats in each window. All eight clients agreed with the referee on common snapshot ticks. In `local/validation/centre-jump-strips/visibility-balanced-20261211-192104155/Saved/Screenshots/Windows`, `ScreenShot00000.png`, `ScreenShot00009.png` and `ScreenShot00027.png` show the first goal before, during and after the strip window. The active cue is a thin, solid ivory arc on each side of the dotted circle. It resembles existing field markings during play. The reproduction verifies the drawn phases and leaves the owner's legibility report open. No gameplay or rendering settings changed in the candidate.
+
 ## Delivery and reopening
 
 - Windows Development candidate SHA-256 `0a75810b43811c9d4b99bf0dfdbe043efc0f8d70ff802076decb45a42cdb684b`. Ubuntu V8 referee SHA-256 `ce8d1b5e719b032b75fff0d86a6bdf633c8209fc35f671a56c902ff05c507bbf`. Both reuse Arena-178 cooked content. Arena-178 remains the accepted release baseline.
