@@ -1,14 +1,15 @@
 """Publish the Skirmball production centre with a finite CMT static inventory."""
 from pathlib import Path
 import json
-from production.files import ROOT, atomic_write, read_json, write_json
+from production.files import ROOT, atomic_write, write_json
+from production.vestiaire import study_resources
 
 
 def build(target=None):
     source = ROOT / "assets-bank/viewer/frontend"
     target = Path(target) if target else ROOT / "builds/viewer"
     names = ["index.html", *["scripts/" + path.name for path in sorted((source / "scripts").glob("*.js"))]]
-    for folder in ('level', 'stadium'):
+    for folder in ('level', 'stadium', 'vestiaire'):
         names += [p.relative_to(source).as_posix() for p in sorted((source / folder).rglob('*')) if p.is_file()]
     for name in names:
         atomic_write(target / name, (source / name).read_bytes())
@@ -20,6 +21,9 @@ def build(target=None):
     for resource in resources:
         name = 'stadium/' + resource.name
         atomic_write(target / name, resource.read_bytes())
+        names.append(name)
+    for name, data in study_resources():
+        atomic_write(target / name, data)
         names.append(name)
     styles = ["base", "workspace", "catalog", "media", "production", "navigation", "sprites", "wiki"]
     atomic_write(target / "app.css", "\n".join((source / "styles" / (name + ".css")).read_text(encoding="utf-8") for name in styles).encode())

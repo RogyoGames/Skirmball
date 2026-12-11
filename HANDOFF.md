@@ -37,3 +37,5 @@ Run the shared rule suite from tools/match-checks using CMake, followed by match
 ## Production centre
 
 The new production-centre publication uses its own authenticated URL, loopback service and local state. The asset bank, playable levels, wiki and proposals survived the move. Keep the Xbox glyph set in visual review until accepted. Verify each claimed runtime outcome, platform and frame budget in its respective test. Update the linked verification report with each measured result.
+
+The production-centre source includes the [Vestiaire browser study](documentation/vestiaire-workspace.md). The isolated viewer verified the WASM study and its four-seat purchase and replay flows. The published centre continues to use its normal deployment procedure.
