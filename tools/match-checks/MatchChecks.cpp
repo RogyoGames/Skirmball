@@ -1,4 +1,5 @@
 #include "SportMatch.h"
+#include "SportCourt.h"
 #include "RulePoseReplay.h"
 
 #include <chrono>
@@ -284,6 +285,165 @@ static void CheckEndlessPractice()
     }
 }
 
+static void CheckReturnPropulsors(bool Local)
+{
+    FSportMatch Match(3);
+    Match.EnableFleet(false);
+    std::array<FSeatCommand, FSportMatch::MaxPlayers> Input{};
+    const auto Tick = [&]
+    {
+        if (Local)
+        {
+            Match.StepLocal(Input, 63);
+            for (auto& Command : Input)
+            {
+                Command.Pressed = Command.Released = 0;
+            }
+            Match.StepLocal(Input, 63);
+        }
+        else
+        {
+            Match.Step(Input, 63);
+        }
+    };
+
+    constexpr float Start = 10.65f, Lane = 4.95f;
+    Match.Transport(3, {-Start, -Lane}, false);
+    Input[3].Move = {1, 0};
+    for (int I = 0; I < 20; ++I)
+    {
+        Tick();
+        Require(!Match.ReturnPropulsorsOpen() && !Match.Player(3).CentreJump.StepsLeft, "Kickoff opened a propulsor");
+    }
+    Require(Match.Player(3).Position.X > -9.8f, "Kickoff control missed the propulsor");
+    Input = {};
+    Match.Transport(0, {}, false);
+    Tick();
+    Require(Match.Ball().Carrier == 0, "Jump fixture failed to gather");
+    Match.Transport(0, {24.95f, 0}, false);
+    Match.Transport(1, {-Start - 2.f, -Lane}, false);
+    Match.Transport(2, {Start, 0}, false);
+    Match.Transport(3, {-Start, -Lane}, false);
+    Match.Transport(4, {Start, -Lane}, false);
+    Match.Transport(5, {-Start, Lane}, false);
+    Input[0].Aim = {1, 0};
+    Input[0].Pressed = Input[0].Held = Shot;
+    Tick();
+    Input[0].Pressed = 0;
+    for (int I = 0; I < 26; ++I)
+    {
+        Tick();
+    }
+    Input[0].Held = 0;
+    Input[0].Released = Shot;
+    Tick();
+    Input = {};
+    for (int I = 0; I < 90 && Match.Score(0) == 0; ++I)
+    {
+        Tick();
+    }
+    Require(Match.Score(0) == 1 && !Match.ReturnPropulsorsOpen(), "Propulsors lit before centre closure");
+    for (int I = 0; I < 210 && Match.WaitingForKickoff(); ++I)
+    {
+        Tick();
+    }
+    Require(Match.ReturnPropulsorsOpen() && Match.Ball().PickupTeam == 1,
+            "Post-goal priority did not open the propulsors");
+
+    Match.Transport(1, {-Start, -Lane}, false);
+    Match.Transport(3, {-15, -Lane}, false);
+    Match.Transport(5, {-15, Lane}, false);
+    // This player leaves home after the goal and reaches a plate of the correct colour.
+    Match.Transport(4, {-Start, Lane}, false);
+    Input[2].Move = {-1, 0};
+    Input[1].Move = Input[4].Move = {1, 0};
+    for (int I = 0; I < 26; ++I)
+    {
+        Tick();
+        Require(!Match.Player(1).CentreJump.StepsLeft, "A player used an opponent's propulsor");
+        Require(!Match.Player(2).CentreJump.StepsLeft, "A player jumped between the plates");
+        Require(!Match.Player(4).CentreJump.StepsLeft, "A late invader used a return propulsor");
+    }
+    Require(Match.Player(1).Position.X > -9.8f && Match.Player(2).Position.X < 9.8f &&
+                Match.Player(4).Position.X > -9.8f,
+            "The negative controls did not reach their crossings");
+
+    Input = {};
+    Match.Transport(1, {-15, 9}, false);
+    Match.Transport(2, {15, 9}, false);
+    Match.Transport(4, {15, -9}, false);
+    Match.Transport(0, {Start, Lane}, false);
+    Match.Transport(3, {-Start, -Lane}, false);
+    Input[0].Move = {-1, 0};
+    Input[3].Move = {1, 0};
+    for (int I = 0; I < 20 && (!Match.Player(0).CentreJump.StepsLeft || !Match.Player(3).CentreJump.StepsLeft); ++I)
+    {
+        Tick();
+    }
+    Require(Match.Player(0).CentreJump.StepsLeft && Match.Player(3).CentreJump.StepsLeft,
+            "Both colours must provide a return after the same goal");
+    const int Interrupted = Local ? 0 : 3, Returning = Local ? 3 : 0;
+    Match.ApplyDamage(Interrupted, FPersonalCapacity::MaximumHealth);
+    Require(Match.Player(Interrupted).IsDown() && !Match.Player(Interrupted).CentreJump.StepsLeft,
+            "Knockout did not interrupt the jump");
+    Input[0].Move = Input[3].Move = {};
+    const float EntryLane = Match.Player(Returning).Position.Y;
+    bool CrossedCentreInFlight = false;
+    bool Landed = false;
+    for (int I = 0; I < 42; ++I)
+    {
+        Tick();
+        const auto& Runner = Match.Player(Returning);
+        CrossedCentreInFlight |= Runner.CentreJump.StepsLeft && std::abs(Runner.Position.X) < .5f;
+        if (Runner.CentreJump.StepsLeft)
+        {
+            Require(Runner.Position.Y == EntryLane, "Jump drifted from its entry lane");
+        }
+        else if (!Landed)
+        {
+            Require((Local ? Runner.Position.X : -Runner.Position.X) > 6.5f && std::abs(Runner.Position.X) < 6.8f,
+                    "A jump failed to land just beyond the circle in its home half");
+            Landed = true;
+        }
+        Require(Match.Ball().Carrier == -1 && Match.Ball().PickupTeam == 1, "A flight consumed the first pickup");
+    }
+    Require(CrossedCentreInFlight && Landed, "A return must cross the centre in flight and finish");
+
+    Input = {};
+    Match.Transport(Returning, {Local ? -Start : Start, Local ? -Lane : Lane}, false);
+    Input[Returning].Move = {Local ? 1.f : -1.f, 0};
+    for (int I = 0; I < 20; ++I)
+    {
+        Tick();
+        Require(!Match.Player(Returning).CentreJump.StepsLeft, "The same player reused a return before the next goal");
+    }
+    Require(Match.ReturnPropulsorsOpen(), "Reuse control missed the active window");
+
+    Input = {};
+    Match.Transport(5, {-Start, Lane}, false);
+    Input[5].Move = {1, 0};
+    for (int I = 0; I < 20 && !Match.Player(5).CentreJump.StepsLeft; ++I)
+    {
+        Tick();
+    }
+    Require(Match.Player(5).CentreJump.StepsLeft, "A different player must retain their own return");
+    Match.Transport(4, {}, false);
+    Input = {};
+    Tick();
+    Require(Match.Ball().Carrier == 4 && !Match.ReturnPropulsorsOpen() && Match.Player(5).CentreJump.StepsLeft,
+            "The correct pickup must close the propulsors and preserve a jump");
+    auto Player = Match.Player(5);
+    for (int I = 0; I < 24; ++I)
+    {
+        FSportMatch::AdvanceMovement(Player, {});
+        Tick();
+        Require(Player.CentreJump.StepsLeft == Match.Player(5).CentreJump.StepsLeft &&
+                    std::abs(Player.Position.X - Match.Player(5).Position.X) < .001f,
+                "Owner movement replay diverged from the authoritative flight");
+    }
+    Require(!Player.CentreJump.StepsLeft && Player.Position.X > 6.5f, "A jump did not finish after reopening");
+}
+
 static void CheckLocalPresentation()
 {
     FSportMatch Match;
@@ -374,6 +534,8 @@ int main(int Argc, char** Argv)
     CheckLocalPresentation();
     CheckRegulation();
     CheckEndlessPractice();
+    CheckReturnPropulsors(false);
+    CheckReturnPropulsors(true);
     CheckTeamPracticeTactics();
     int Hits = 0;
     for (int I = 0; I <= 300; ++I)

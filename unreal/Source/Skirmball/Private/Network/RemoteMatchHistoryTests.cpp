@@ -4,9 +4,78 @@
 #include "RemoteRobotMotion.h"
 #include "RemoteShotMotion.h"
 #include "MatchController.h"
+#include "../Match/SportMatch.h"
+#include "Serialization/BitReader.h"
+#include "Serialization/BitWriter.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 #include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSkirmballCentreJumpNetTest, "Skirmball.Network.CentreJump",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FSkirmballCentreJumpNetTest::RunTest(const FString&)
+{
+    FOwnerMovement Sent, Received;
+    Skirmball::FChallenger Body;
+    Body.Position = {1.f, 4.95f};
+    Body.CentreJump = {-663, 25};
+    for (uint32 Tick : {300u, 301u})
+    {
+        Sent.Capture(Tick, 40, Body, false, false);
+        FBitWriter Wire(0, true);
+        bool Complete = false;
+        Sent.NetSerialize(Wire, nullptr, Complete);
+        if (!TestTrue(TEXT("Owner correction encodes on its own stream"), Complete))
+        {
+            return false;
+        }
+        FBitReader Incoming(Wire.GetData(), Wire.GetNumBits());
+        Received.NetSerialize(Incoming, nullptr, Complete);
+        if (!TestTrue(TEXT("Owner correction decodes completely"), Complete && Incoming.GetBitsLeft() == 0))
+        {
+            return false;
+        }
+        Skirmball::FChallenger Replay;
+        Received.Restore(Replay);
+        TestEqual(TEXT("Owner restores or clears the remaining duration"), Replay.CentreJump.StepsLeft,
+                  Body.CentreJump.StepsLeft);
+        TestEqual(TEXT("Owner restores or clears the exit lane coordinate"), Replay.CentreJump.ExitCentimetres,
+                  Body.CentreJump.ExitCentimetres);
+        Body.CentreJump = {};
+    }
+
+    FMatchFrame Before, Flying, Landed;
+    Before.Tick = 290;
+    Before.Players = {{1040, 495}};
+    Before.Heading = {0};
+    Before.Pose = {0};
+    Before.Velocities = {{-610, 0}};
+    Before.Gestures.SetNum(1);
+    Flying = Before;
+    Flying.Tick = 306;
+    Flying.Players[0] = {-40, 495};
+    Flying.Gestures[0].CentreJumpSteps = 24;
+    Landed = Before;
+    Landed.Tick = 324;
+    Landed.Players[0] = {-663, 495};
+    FMatchView Ahead{Before, Flying, 291., .0625f};
+    TestEqual(TEXT("A future confirmed jump has no early lift"), Ahead.Player(0).JumpHeight, 0.f);
+    FMatchView Recovered{Before, Flying, 305., .9375f};
+    TestTrue(TEXT("The first received active frame can restore the flight phase"),
+             Recovered.Player(0).JumpHeight > 1.4f);
+    FMatchView Stale{Flying, Flying, 306., 0.f};
+    Stale.MotionTick = 317.;
+    const auto HeldPose = Stale.Player(0);
+    TestEqual(TEXT("A missing observer update holds confirmed lift"), HeldPose.JumpHeight, 1.5f);
+    TestEqual(TEXT("A missing observer update holds the last confirmed air position"), HeldPose.Position.X, -.4f,
+              .00001f);
+    FMatchView Expired{Flying, Landed, 322., 16.f / 18.f};
+    TestEqual(TEXT("An older airborne frame cannot lift a landed player"), Expired.Player(0).JumpHeight, 0.f);
+    FMatchView Missed{Before, Landed, 310., 20.f / 34.f};
+    TestEqual(TEXT("A fully missed jump does not replay at recovery"), Missed.Player(0).JumpHeight, 0.f);
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSkirmballRemoteMatchTest, "Skirmball.Network.Presentation",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)

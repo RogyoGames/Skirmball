@@ -42,6 +42,7 @@ void FSportMatch::TakeBall(int Seat, const FSeatCommand &Input, bool Ground)
     Player.Receiver = -1;
     Player.PreviousSelector = Input.Receiver;
     const int Passer = Ball.Passer;
+    ReturnPropulsorSeats = 0;
     Ball = {};
     if (Passer >= 0 && Passer != Seat && Players[Passer].Team == Player.Team) { Ball.Assistant = Passer; }
     Ball.Position = Player.Contact;
@@ -176,6 +177,7 @@ void FSportMatch::ReturnBallFromCamp(FPoint Contact, float Height)
     LastBallExit = {Contact, Height, MatchBall.OrientationRadians, SimulationSeconds, TickNumber, MatchBall.FlightKind};
     MatchBall = {};
     RestartPickupTeam = -1;
+    ReturnPropulsorSeats = 0;
     RestartRemaining = 1.25f;
 }
 
@@ -185,7 +187,11 @@ void FSportMatch::AdvanceBall(const std::array<FSeatCommand, MaxPlayers> &Input)
     if (Ball.PickupTeam >= 0)
     {
         Ball.PrioritySeconds = std::max(0.f, Ball.PrioritySeconds - RuleSeconds);
-        if (Ball.PrioritySeconds <= .00001f) { Ball.PickupTeam = -1; }
+        if (Ball.PrioritySeconds <= .00001f)
+        {
+            Ball.PickupTeam = -1;
+            ReturnPropulsorSeats = 0;
+        }
     }
     if (Ball.Thrower >= 0 && !(Input[Ball.Thrower].Held & (Shot | Through | Clear)))
     {
@@ -331,7 +337,9 @@ void FSportMatch::AdvanceBall(const std::array<FSeatCommand, MaxPlayers> &Input)
     {
         float At;
         const auto &P = Players[I];
-        if (P.IsDown() || P.bInLocker || P.Recoil.Remaining > 0.f || (Ball.PickupTeam >= 0 && P.Team != Ball.PickupTeam) || (Ball.Thrower == I && Ball.FlightAge < .19f) || MinT > MaxT)
+        if (P.IsDown() || P.bInLocker || P.Recoil.Remaining > 0.f || P.CentreJump.StepsLeft > 0 ||
+            (Ball.PickupTeam >= 0 && P.Team != Ball.PickupTeam) || (Ball.Thrower == I && Ball.FlightAge < .19f) ||
+            MinT > MaxT)
         {
             continue;
         }
@@ -395,6 +403,7 @@ void FSportMatch::AdvanceBall(const std::array<FSeatCommand, MaxPlayers> &Input)
         LastGoal = TickNumber;
         LastGoalTime = SimulationSeconds;
         RestartPickupTeam = 1 - LastScorer;
+        RecordReturnPropulsorSeats();
         RestartRemaining = FSportCourt::CollectionDelay(GoalY) + 1.25f;
         ImpactY = GoalY;
         Ball.Position = Start + (End - Start) * GoalTime;

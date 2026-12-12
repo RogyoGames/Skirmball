@@ -31,6 +31,10 @@ struct FOwnerMovement
     UPROPERTY() uint16 RecoilRemaining = 0;
     UPROPERTY() uint16 RecoilScale = 0;
     UPROPERTY() int16 RecoilDirection = 0;
+    UPROPERTY()
+    int16 CentreJumpExit = 0;
+    UPROPERTY()
+    uint8 CentreJumpSteps = 0;
     UPROPERTY() uint8 Flags = 0;
     UPROPERTY() uint8 Focus = 0;
     UPROPERTY() int8 MoveX = 0;

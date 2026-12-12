@@ -87,6 +87,7 @@ bool AArenaHud::PrepareChallengers(const FMatchView& View, FVector2D (&Positions
 
         auto& Last = Painted[I];
         float Channels[32] {};
+        Last.JumpHeight = 0.f;
         const bool Remote = bNetworkClient && !SeatController;
         bool Dashing = (Frame.Pose[I] & 1) != 0;
         if (bNetworkClient)
@@ -95,13 +96,18 @@ bool AArenaHud::PrepareChallengers(const FMatchView& View, FVector2D (&Positions
             if (SeatController && SeatController->PredictLocalPose(Pose, &Channels[0])) { Pose.Write(Channels); }
             Last.DashHeading = {Pose.DashDirection.X, -Pose.DashDirection.Y};
             Last.DashTravel = Pose.Dashing ? Pose.DashTravel : 0.f;
+            Last.JumpHeight = Pose.JumpHeight;
             Dashing = Pose.Dashing;
         }
         else if (const auto* Mode = GetWorld()->GetAuthGameMode<AArenaGameMode>())
         {
             Skirmball::FChallengerPose Sample;
             float Time = 0.f;
-            if (Mode->SampleLocalChallenger(I, Sample, Time)) { Mode->GetMatch().WriteChallengerDrawing(I, Sample, Time, Channels); }
+            if (Mode->SampleLocalChallenger(I, Sample, Time))
+            {
+                Mode->GetMatch().WriteChallengerDrawing(I, Sample, Time, Channels);
+                Last.JumpHeight = Sample.JumpHeight;
+            }
         }
         if (Dashing) { DashMask |= 1u << I; }
         Positions[I] = FVector2D(Channels[1], Channels[2]);

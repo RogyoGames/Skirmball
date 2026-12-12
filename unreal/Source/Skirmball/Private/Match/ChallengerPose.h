@@ -41,6 +41,7 @@ struct FChallengerPose
     float DashTravel = 0;
     bool Dashing = false, Aiming = false, Guard = false, Braced = false;
     FPoint DashDirection {};
+    float JumpHeight = 0.f;
     static FChallengerPose Read(const FChallenger& Body);
     static FChallengerPose Sample(const FChallengerPose& Start, const FChallengerPose& End, float Fraction);
     void Write(float (&Channels)[32]) const;

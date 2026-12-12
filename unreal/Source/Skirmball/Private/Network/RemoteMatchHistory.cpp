@@ -17,9 +17,10 @@ constexpr float MaximumRejoinDistance = 3.f;
 
 bool CanCoast(const FMatchFrame& Frame, int Seat)
 {
-    return Frame.Velocities.IsValidIndex(Seat) && Frame.Pose.IsValidIndex(Seat) && Frame.Gestures.IsValidIndex(Seat)
-        && (Frame.Pose[Seat] & (1 | 4 | 32)) == 0 && (Frame.Gestures[Seat].Effects & 64) == 0
-        && Frame.Gestures[Seat].Boundary == 0 && Frame.Carrier != Seat && !Frame.bWaitingForKickoff;
+    return Frame.Velocities.IsValidIndex(Seat) && Frame.Pose.IsValidIndex(Seat) && Frame.Gestures.IsValidIndex(Seat) &&
+           (Frame.Pose[Seat] & (1 | 4 | 32)) == 0 && (Frame.Gestures[Seat].Effects & 64) == 0 &&
+           Frame.Gestures[Seat].Boundary == 0 && Frame.Gestures[Seat].CentreJumpSteps == 0 && Frame.Carrier != Seat &&
+           !Frame.bWaitingForKickoff;
 }
 
 Skirmball::FPoint Direction(float Radians)
@@ -32,10 +33,30 @@ Skirmball::FChallengerPose ReadPose(const FMatchFrame& Frame, int Seat)
     const auto& Gesture = Frame.Gestures[Seat];
     const auto& At = Frame.Players[Seat];
     const uint8 Flags = Frame.Pose[Seat];
-    return {{At.X * .01f, At.Y * .01f}, Direction(Frame.Heading[Seat] * .0001f),
-            Direction(Gesture.Sight * .0001f), {Gesture.MoveX / 127.f, Gesture.MoveY / 127.f},
-            Gesture.DashAge * (19.f / 255.f), bool(Flags & 1), bool(Gesture.Effects & 1),
-            bool(Flags & 16), bool(Flags & 8), Direction(Gesture.DashHeading * (2.f * PI / 256.f))};
+    const auto Move =
+        Gesture.CentreJumpSteps ? Skirmball::FPoint{} : Skirmball::FPoint{Gesture.MoveX / 127.f, Gesture.MoveY / 127.f};
+    return {{At.X * .01f, At.Y * .01f},
+            Direction(Frame.Heading[Seat] * .0001f),
+            Direction(Gesture.Sight * .0001f),
+            Move,
+            Gesture.DashAge * (19.f / 255.f),
+            bool(Flags & 1),
+            bool(Gesture.Effects & 1),
+            bool(Flags & 16),
+            bool(Flags & 8),
+            Direction(Gesture.DashHeading * (2.f * PI / 256.f)),
+            Skirmball::FCentreJump::Height(Gesture.CentreJumpSteps)};
+}
+
+float JumpStepsAt(double DisplayTick, uint32 Tick, uint8 StepsLeft)
+{
+    if (!StepsLeft)
+    {
+        return 0.f;
+    }
+    constexpr double RulesPerTick = Skirmball::FSportMatch::StepSeconds / Skirmball::FSportMatch::RuleSeconds;
+    const double Steps = StepsLeft + (double(Tick) - DisplayTick) * RulesPerTick;
+    return Steps > 0. && Steps <= Skirmball::FCentreJump::Duration ? float(Steps) : 0.f;
 }
 
 FVector2D Position(FIntPoint A, FIntPoint B, float Fraction)
@@ -99,6 +120,7 @@ Skirmball::FChallengerPose FMatchView::Player(int Seat) const
             const float Approach = float((Tick - From.Tick) / (FallTick - From.Tick));
             auto Pose = Skirmball::FChallengerPose::Sample(A, B, Approach);
             Pose.Position = A.Position + (Ground - A.Position) * Approach;
+            Pose.JumpHeight = Skirmball::FCentreJump::Height(JumpStepsAt(Tick, From.Tick, Previous.CentreJumpSteps));
             return Pose;
         }
         auto Fallen = B;
@@ -109,6 +131,17 @@ Skirmball::FChallengerPose FMatchView::Player(int Seat) const
     // A long gap can span a whole dash or boundary recoil. A placement within one referee tick stays discrete.
     if (To.Tick - From.Tick <= 1 && (A.Position - B.Position).LengthSquared() > 16.f) { return A; }
     auto Pose = Skirmball::FChallengerPose::Sample(A, B, Fraction);
+    if (Previous.CentreJumpSteps || Next.CentreJumpSteps)
+    {
+        const float NextSteps = JumpStepsAt(Tick, To.Tick, Next.CentreJumpSteps);
+        const float Steps = NextSteps > 0.f ? NextSteps : JumpStepsAt(Tick, From.Tick, Previous.CentreJumpSteps);
+        Pose.JumpHeight = Skirmball::FCentreJump::Height(Steps);
+        if (Steps > 0.f)
+        {
+            Pose.Move = {};
+        }
+        return Pose;
+    }
     Pose.Position = SampleRecoil(*this, Seat, A.Position, B.Position, Pose.Position);
     if (!CanCoast(From, Seat)) { return Pose; }
     Skirmball::FPoint Offset;

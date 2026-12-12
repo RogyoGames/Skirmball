@@ -111,6 +111,20 @@ void StepAt120Hz(FChallenger &P, const FSeatCommand &Command, FPoint Look, uint8
     {
         P.DashChain = 0;
     }
+    if (P.CentreJump.StepsLeft > 0)
+    {
+        const float Exit = P.CentreJump.ExitCentimetres * .01f;
+        P.Position.X += (Exit - P.Position.X) / P.CentreJump.StepsLeft;
+        --P.CentreJump.StepsLeft;
+        P.Velocity = (P.Position - Start) / HalfStep;
+        P.Sight = Look;
+        if (P.CentreJump.StepsLeft == 0)
+        {
+            P.CentreJump = {};
+            P.Velocity = {};
+        }
+        return;
+    }
     const bool FireHeld = (Command.Held & EAction::Fire) != 0;
     const bool HasLook = Command.Aim.LengthSquared() > .025f;
     if (!P.bGuard) { P.Sight = Look; }
@@ -245,6 +259,7 @@ void FChallenger::CrossLockerThreshold(bool Inside)
 void FChallenger::Place(FPoint At)
 {
     Recoil = {};
+    CentreJump = {};
     Position = Previous = At;
     Velocity = {};
     DashSeconds = 0.f;

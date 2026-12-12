@@ -2,6 +2,8 @@
 #include "StadiumLight.h"
 #include "SpriteViewport.h"
 #include "Engine/Canvas.h"
+#include "CanvasItem.h"
+#include "GlobalRenderResources.h"
 #include "Misc/Paths.h"
 #include "ChallengerMarkers.h"
 #include "../Match/SportCourt.h"
@@ -62,6 +64,7 @@ void FStadiumDrawing::Load()
     Lift = FImageUtils::ImportFileAsTexture2D(Root / TEXT("Kickoff.png"));
     RestartCircle = FImageUtils::ImportFileAsTexture2D(Root / TEXT("RestartCircle.png"));
     RestartLeds = FImageUtils::ImportFileAsTexture2D(Root / TEXT("RestartLeds.png"));
+    ReturnChevrons = FImageUtils::ImportFileAsTexture2D(Root / TEXT("ReturnChevrons.png"));
 }
 
 void FStadiumDrawing::Collect(FReferenceCollector &Collector)
@@ -71,6 +74,7 @@ void FStadiumDrawing::Collect(FReferenceCollector &Collector)
     Collector.AddReferencedObject(Lift);
     Collector.AddReferencedObject(RestartCircle);
     Collector.AddReferencedObject(RestartLeds);
+    Collector.AddReferencedObject(ReturnChevrons);
     Collector.AddReferencedObjects(Approaches);
     Collector.AddReferencedObjects(Shutters);
     Collector.AddReferencedObjects(LockerSignals);
@@ -87,6 +91,74 @@ void DrawAtlas(UCanvas& Canvas, FVector2D Center, float Scale, UTexture2D* Atlas
     const double U = ((FrameIndex % Grid.X) + (Mirror ? 1 : 0)) / double(Grid.X);
     Canvas.K2_DrawTexture(Atlas, Corner, Size * Scale, {U, (FrameIndex / Grid.X) / double(Grid.Y)},
         {(Mirror ? -1.f : 1.f) / Grid.X, 1.f / Grid.Y}, Tint, BLEND_Translucent, Angle, Pivot);
+}
+
+void DrawReturnPropulsors(UCanvas& Canvas, FVector2D Centre, float Scale, bool bOpen, UTexture2D* Chevrons)
+{
+    using Skirmball::FPoint;
+    using Skirmball::FSportCourt;
+    const float DrawingScale = Scale / FSportCourt::ReturnPropulsorUnitsPerMetre;
+    const FLinearColor Seam(FColor(49, 88, 85));
+    const FLinearColor Plate(FColor(69, 110, 105));
+    const FColor TeamTrim[] = {{86, 199, 209}, {228, 99, 89}};
+    const FColor LitLens[] = {{167, 221, 214}, {241, 169, 152}};
+    const FColor DarkLens[] = {{83, 144, 140}, {116, 121, 112}};
+    const FColor DarkTrim[] = {{78, 136, 133}, {112, 112, 104}};
+    const FColor LitBed[] = {{64, 111, 109}, {78, 101, 97}};
+    constexpr FPoint Bed[] = {{-9.5f, -5}, {5, -5}, {9.5f, -1.5f}, {9.5f, 1.5f}, {5, 5}, {-9.5f, 5}};
+    FCanvasTriangleItem Batch(FVector2D::ZeroVector, FVector2D::ZeroVector, FVector2D::ZeroVector, GWhiteTexture);
+    Batch.BlendMode = SE_BLEND_Translucent;
+    Batch.TriangleList.Reset(4 * 26);
+    for (int Team = 0; Team < 2; ++Team)
+    {
+        const float FacingScale = FSportCourt::ReturnPropulsorDirection(Team) * DrawingScale;
+        const FLinearColor Trim(bOpen ? TeamTrim[Team] : DarkTrim[Team]);
+        const FLinearColor Recess(bOpen ? LitBed[Team] : FColor(61, 101, 98));
+        for (int Lane = 0; Lane < 2; ++Lane)
+        {
+            const FPoint Pad = FSportCourt::ReturnPropulsorCentre(Team, Lane);
+            const FVector2D Origin = Centre + FVector2D(Pad.X, -Pad.Y) * Scale;
+            const auto Place = [&](FPoint Point)
+            {
+                return Origin + FVector2D(Point.X, -Point.Y) * FacingScale;
+            };
+            const auto Fill = [&](TConstArrayView<FPoint> Points, FLinearColor Colour, float Inset = 1.f)
+            {
+                for (int Index = 1; Index + 1 < Points.Num(); ++Index)
+                {
+                    auto& Triangle = Batch.TriangleList.AddDefaulted_GetRef();
+                    Triangle.V0_Pos = Place(Points[0] * Inset);
+                    Triangle.V1_Pos = Place(Points[Index] * Inset);
+                    Triangle.V2_Pos = Place(Points[Index + 1] * Inset);
+                    Triangle.V0_Color = Triangle.V1_Color = Triangle.V2_Color = Colour;
+                }
+            };
+            Fill(FSportCourt::ReturnPropulsorOutline, Seam);
+            Fill(FSportCourt::ReturnPropulsorOutline, Plate, .93f);
+            Fill(Bed, Recess);
+            for (float Side : {-1.f, 1.f})
+            {
+                const float Y = Side * 5.8f;
+                const FPoint Rail[] = {{-8.5f, Y - .375f}, {4.4f, Y - .375f}, {4.4f, Y + .375f}, {-8.5f, Y + .375f}};
+                Fill(Rail, Trim);
+            }
+            constexpr FPoint Stop[] = {{6.125f, -1.55f}, {7.275f, -1.55f}, {7.275f, 1.55f}, {6.125f, 1.55f}};
+            Fill(Stop, Trim);
+        }
+    }
+    Canvas.DrawItem(Batch);
+
+    const FVector2D Size = FVector2D(24, 14) / FSportCourt::ReturnPropulsorUnitsPerMetre;
+    for (int Team = 0; Team < 2; ++Team)
+    {
+        const FLinearColor Lens(bOpen ? LitLens[Team] : DarkLens[Team]);
+        for (int Lane = 0; Lane < 2; ++Lane)
+        {
+            const FPoint Pad = FSportCourt::ReturnPropulsorCentre(Team, Lane);
+            DrawAtlas(Canvas, Centre, Scale, Chevrons, {1, 1}, 0, {Pad.X, Pad.Y}, Size, {.5, .5}, 0.f,
+                      FSportCourt::ReturnPropulsorDirection(Team) < 0.f, Lens);
+        }
+    }
 }
 
 void DrawDoorLayer(UCanvas& Canvas, FVector2D Center, float Scale, UTexture2D* Atlas, int GateIndex, int Frame, bool Approach, FLinearColor Tint)
@@ -183,6 +255,8 @@ void FStadiumDrawing::Draw(UCanvas& Canvas, const FMatchFrame &Frame, FVector2D 
     }
     const int Team = Frame.RestartTeam;
     const bool HasPriority = Team >= 0 && (Delivering || !Frame.bWaitingForKickoff) && !Frame.bFinished;
+    DrawReturnPropulsors(Canvas, Center, Scale, Local ? Local->ReturnPropulsorsOpen() : Frame.bReturnPropulsorsOpen,
+                         ReturnChevrons);
     const FLinearColor LedColor = RestartColor(Frame);
     if (Delivering || HasPriority)
     {

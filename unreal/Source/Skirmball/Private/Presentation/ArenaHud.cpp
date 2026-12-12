@@ -281,6 +281,13 @@ void AArenaHud::DrawHUD()
         }
     }
     Markers.DrawGround(*Canvas, Scale, GroundMarkers);
+    for (int I = 0; I < Frame.Players.Num() && I < UE_ARRAY_COUNT(LocalSlots); ++I)
+    {
+        if (Painted[I].JumpHeight > 0.f && !(Frame.Pose[I] & 4))
+        {
+            Effects.DrawFlightShadow(*this, Project(Positions[I].X, Positions[I].Y), 1.7f * Scale);
+        }
+    }
     const auto Field = CombatField.Project(*Canvas, Camera.Origin(), Scale);
     if (Match) { Effects.DrawGround(*this, Field, *Match, Camera.Origin(), Scale, Fraction); }
     else { Effects.DrawGround(*this, Field, View, Camera.Origin(), Scale); }
@@ -333,7 +340,8 @@ void AArenaHud::DrawHUD()
     {
         const float PoseTime = Painted[I].Remote ? float(View.MotionTick / 60.) : MatchSeconds;
         Drawing->Present(I, *RigTextures[I], PoseSockets[I], Painted[I].Remote ? PoseTime : MAX_flt);
-        Effects.DrawMuzzle(*this, I, View, Match, PoseSockets[I], Project(Positions[I].X, Positions[I].Y), Scale, PoseTime, Behind);
+        Effects.DrawMuzzle(*this, I, View, Match, PoseSockets[I],
+                           Project(Positions[I].X, Positions[I].Y + Painted[I].JumpHeight), Scale, PoseTime, Behind);
     }
     for (int I = 0; I < Frame.Players.Num() && I < UE_ARRAY_COUNT(LocalSlots); ++I)
     {
@@ -376,7 +384,7 @@ void AArenaHud::DrawHUD()
             const bool Down = (Gesture.Effects & 64) != 0;
             const float DownAge = Standalone ? Standalone->Player(I).DownAge : View.Age(Gesture.KnockoutTick);
             const float Fall = FMath::SmoothStep(0.f, 1.f, (DownAge - .045f) / .265f);
-            const float Lift = Down && DownAge < .31f ? .13f * FMath::Sin(PI * Fall) : 0.f;
+            const float Lift = Down ? (DownAge < .31f ? .13f * FMath::Sin(PI * Fall) : 0.f) : Painted[I].JumpHeight;
             const auto Corner = Project(Positions[I].X - Width*.5f, Positions[I].Y + Lift + Width*.5f);
 #if !UE_BUILD_SHIPPING && !UE_SERVER
             if (!MotionReviewPath.IsEmpty() && !NextMotionCapture)

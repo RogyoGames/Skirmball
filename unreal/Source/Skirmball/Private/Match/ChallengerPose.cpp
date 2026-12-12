@@ -38,9 +38,19 @@ FPoint FChallenger::DeploymentHand(float Seconds) const
 
 FChallengerPose FChallengerPose::Read(const FChallenger &Body)
 {
-    return {Body.Position,   Body.Facing,     Body.Sight,
-            Body.LastMove,   Body.DashTravel, Body.DashSeconds > 0.f,
-            Body.Focus > 33, Body.bGuard,     Body.Cover >= 0 && !Body.bPeeking, Body.DashDirection};
+    const float JumpHeight = FCentreJump::Height(Body.CentreJump.StepsLeft);
+    const FPoint Move = Body.CentreJump.StepsLeft ? FPoint{} : Body.LastMove;
+    return {Body.Position,
+            Body.Facing,
+            Body.Sight,
+            Move,
+            Body.DashTravel,
+            Body.DashSeconds > 0.f,
+            Body.Focus > 33,
+            Body.bGuard,
+            Body.Cover >= 0 && !Body.bPeeking,
+            Body.DashDirection,
+            JumpHeight};
 }
 
 FChallengerPose FChallengerPose::Sample(const FChallengerPose &Start, const FChallengerPose &End, float Fraction)
@@ -62,6 +72,7 @@ FChallengerPose FChallengerPose::Sample(const FChallengerPose &Start, const FCha
     Pose.Facing = Direction(Start.Facing, End.Facing);
     Pose.Sight = Direction(Start.Sight, End.Sight);
     Pose.DashTravel = Start.DashTravel + (End.DashTravel - Start.DashTravel) * Fraction;
+    Pose.JumpHeight = Start.JumpHeight + (End.JumpHeight - Start.JumpHeight) * Fraction;
     return Pose;
 }
 
